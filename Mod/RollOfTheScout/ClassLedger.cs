@@ -870,19 +870,10 @@ public static string Describe(ClassType type)
         // 「英文 · 中文」双语职业名缓存（按职业数值索引，避免每次调用都拼接字符串）。
         private static readonly string[] _bilingualNames = new string[64];
 
-        /// <summary>职业数值 → 「英文职业名 · 中文职业名」（如 <c>Qu · 区</c>）。</summary>
+        /// <summary>직업 번호를 한국어 직업명으로 변환합니다.</summary>
         public static string DescribeBilingual(ClassType type)
         {
-            int code = (int)type;
-            if (code > 0 && code < _bilingualNames.Length && _bilingualNames[code] != null)
-                return _bilingualNames[code];
-
-            string text = code <= 0
-                ? "None · 无职业"
-                : DescribeEnglish(type) + " · " + Describe(type);
-
-            if (code > 0 && code < _bilingualNames.Length) _bilingualNames[code] = text;
-            return text;
+            return Describe(type);
         }
     }
 }
