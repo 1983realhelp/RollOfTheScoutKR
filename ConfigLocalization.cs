@@ -710,12 +710,12 @@ namespace RollOfTheScout
             return UseEnglish && Entries.TryGetValue(Index(zhSection, zhKey), out var e) ? e.Key : zhKey;
         }
 
-        /// <summary>中文 Description → 当前语言的 Description（英文语言下未收录则回退中文）。</summary>
+
+        /// <summary>설정 설명을 한국어로 표시합니다.</summary>
         internal static string Desc(string zhSection, string zhKey, string zhDescription)
         {
-            return UseEnglish && Entries.TryGetValue(Index(zhSection, zhKey), out var e) ? e.Desc : zhDescription;
+            return zhDescription;
         }
-
         private static string Index(string zhSection, string zhKey) => zhSection + "|" + zhKey;
     }
 }
