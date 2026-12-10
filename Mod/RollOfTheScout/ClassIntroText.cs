@@ -13,40 +13,34 @@ namespace RollOfTheScout
     /// </summary>
     internal static class ClassIntroText
     {
-        /// <summary>当前语言下「职业介绍」板块的标题前缀（拼在职业名之前）。</summary>
+        
+        /// <summary>직업 소개 제목</summary>
         public static string TitlePrefix
         {
-            get { return "[职业介绍 / Class Intro] "; }
+            get { return "[직업 소개] "; }
         }
 
-        /// <summary>该职业的关键词原文（中英双语，两行；含 Keywords / 关键词 标签）。未知职业返回空字符串。</summary>
+        /// <summary>한국어 직업 키워드</summary>
         public static string Keywords(int code)
         {
-            string en = KeywordsEn(code);
-            string zh = KeywordsZh(code);
-            if (string.IsNullOrEmpty(en) && string.IsNullOrEmpty(zh)) return string.Empty;
-            if (string.IsNullOrEmpty(zh)) return "Keywords: " + en;
-            if (string.IsNullOrEmpty(en)) return "关键词：" + zh;
-            return "Keywords: " + en + "\n关键词：" + zh;
+            string ko = KeywordsZh(code);
+            if (string.IsNullOrEmpty(ko)) return string.Empty;
+            return "키워드: " + ko;
         }
 
-        /// <summary>该职业的简介原文（中英双语，两行；两行都自带「【名称】」前缀）。未知职业返回空字符串。</summary>
+        /// <summary>한국어 직업 소개</summary>
         public static string Intro(int code)
         {
-            string en = IntroEn(code);
-            string zh = IntroZh(code);
-            if (string.IsNullOrEmpty(en)) return zh;
-            if (string.IsNullOrEmpty(zh)) return en;
-            return en + "\n" + zh;
+            return IntroZh(code);
         }
 
-        /// <summary>关键词行（中英双语）。职业未知时返回空字符串。</summary>
+        /// <summary>한국어 키워드 표시</summary>
         public static string KeywordsLine(int code)
         {
             return Keywords(code);
         }
 
-        /// <summary>简介行（中英双语）。职业未知时返回空字符串。</summary>
+        /// <summary>한국어 직업 소개 표시</summary>
         public static string IntroLine(int code)
         {
             return Intro(code);
