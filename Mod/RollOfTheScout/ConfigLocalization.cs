@@ -916,7 +916,7 @@ namespace RollOfTheScout
                 chinese = IsSystemChinese();
             }
 
-            UseEnglish = !chinese;
+            UseEnglish = false;
         }
 
         private static bool IsSystemChinese()
