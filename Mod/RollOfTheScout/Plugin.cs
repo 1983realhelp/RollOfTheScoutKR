@@ -1,10 +1,13 @@
 using System;
 using System.Collections.Generic;
+using System.Reflection;
 using BepInEx;
+using BepInEx.Configuration;
 using BepInEx.Logging;
 using HarmonyLib;
 using RollOfTheScout.Patches;
 using Photon.Pun;
+using TMPro;
 using UnityEngine;
 
 namespace RollOfTheScout
@@ -14,6 +17,7 @@ namespace RollOfTheScout
     /// 主机执行完整职业逻辑；装有主模组的客机另通过共用组件处理本机残魂宝石结算。
     /// </summary>
     [BepInPlugin(Guid, "RollOfTheScout", "1.2.0")]
+    [BepInDependency("com.github.PEAKModding.PEAKLib.ModConfig", BepInDependency.DependencyFlags.SoftDependency)]
     public class Plugin : BaseUnityPlugin
     {
         public const string Guid = "com.peakmodding.RollOfTheScout";
@@ -180,7 +184,9 @@ namespace RollOfTheScout
                         changed = legacyIds.Contains(key);
                     }
 
-                    if (!changed) continue;
+                    // Explorer localization preserves the player's value even with an older defaults snapshot.
+                    if (!changed || def.Section == ConfigLocalization.Section(ConfigLocalization.ExplorerSection))
+                        continue;
 
                     entry.BoxedValue = entry.DefaultValue;
                     forced++;
@@ -397,6 +403,7 @@ namespace RollOfTheScout
 
             _harmony = new Harmony(Guid);
             HarmonyInstance = _harmony;
+            PatchExplorerConfigDisplay();
 
             // 关卡切换
             var lightRpc = AccessTools.Method(typeof(Campfire), "Light_Rpc");
@@ -852,6 +859,71 @@ namespace RollOfTheScout
                 if (loose == null) loose = m;
             }
             return loose;
+        }
+
+        private static MethodInfo _modConfigEntryGetter;
+        private static PropertyInfo _modConfigSectionTabs;
+        private static FieldInfo _modConfigTabs;
+
+        private void PatchExplorerConfigDisplay()
+        {
+            // PEAKLib.ModConfig is optional and reads labels directly from ConfigDefinition.
+            var menuType = AccessTools.TypeByName("PEAKLib.ModConfig.Components.ModSettingsMenu");
+            if (menuType == null) return;
+
+            _modConfigSectionTabs = AccessTools.Property(menuType, "SectionTabController");
+            _modConfigTabs = _modConfigSectionTabs == null
+                ? null
+                : AccessTools.Field(_modConfigSectionTabs.PropertyType, "Tabs");
+            var updateTabs = AccessTools.Method(menuType, "UpdateSectionTabs", new[] { typeof(string) });
+            if (_modConfigTabs != null)
+            {
+                TryPatch("ModConfig Explorer tab", updateTabs,
+                    postfix: AccessTools.Method(typeof(Plugin), nameof(LocalizeExplorerTab)));
+            }
+
+            var propertyType = AccessTools.TypeByName("PEAKLib.ModConfig.IBepInExProperty");
+            if (propertyType == null) return;
+            _modConfigEntryGetter = AccessTools.PropertyGetter(propertyType, "ConfigBase");
+            if (_modConfigEntryGetter == null) return;
+
+            var postfix = AccessTools.Method(typeof(Plugin), nameof(LocalizeExplorerSetting));
+            foreach (string typeName in new[] { "BepInExOffOn", "BepInExInt", "BepInExFloat" })
+            {
+                var settingType = menuType.Assembly.GetType("PEAKLib.ModConfig.SettingOptions." + typeName);
+                if (settingType == null) continue;
+                TryPatch("ModConfig " + typeName, AccessTools.DeclaredMethod(settingType, "GetDisplayName"),
+                    postfix: postfix);
+            }
+        }
+
+        private static void LocalizeExplorerSetting(object __instance, ref string __result)
+        {
+            var entry = _modConfigEntryGetter.Invoke(__instance, null) as ConfigEntryBase;
+            if (entry == null || entry.ConfigFile != ModConfig.File) return;
+
+            var definition = entry.Definition;
+            if (definition.Section == ConfigLocalization.Section(ConfigLocalization.ExplorerSection)
+                && ConfigLocalization.TryGetExplorerLabel(definition.Key, out string label))
+            {
+                __result = label;
+            }
+        }
+
+        private static void LocalizeExplorerTab(object __instance, string __0)
+        {
+            // PEAKLib inserts spaces in the plugin name and uses the GameObject name for filtering.
+            if (__0 != "Roll Of The Scout") return;
+
+            var controller = _modConfigSectionTabs.GetValue(__instance);
+            if (controller == null) return;
+            var tabs = _modConfigTabs.GetValue(controller) as List<GameObject>;
+            if (tabs == null) return;
+
+            string section = ConfigLocalization.Section(ConfigLocalization.ExplorerSection);
+            var tab = tabs.Find(item => item != null && item.name == section);
+            var text = tab != null ? tab.GetComponentInChildren<TextMeshProUGUI>(true) : null;
+            if (text != null) text.text = ConfigLocalization.ExplorerDisplayName;
         }
 
         private void TryPatch(string label, System.Reflection.MethodBase target,
