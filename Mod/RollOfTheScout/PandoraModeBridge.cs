@@ -92,9 +92,9 @@ namespace RollOfTheScout
         /// <summary>面板 / 广播使用的状态名（固定中英双语，与主模组其它面板措辞一致）。</summary>
         public static string StatusName(int status)
         {
-            if (status == 0) return "Alive · 存活";
-            if (status == 1) return "Dead · 死亡";
-            return "Error · 异常";
+            if (status == 0) return "생존";
+            if (status == 1) return "사망";
+            return "상태 확인 불가";
         }
 
         /// <summary>强制清空全部职业（保留物品与状态）。</summary>

@@ -1734,7 +1734,11 @@ namespace RollOfTheScout
         private void OnDestroy()
         {
             PhotonNetwork.RemoveCallbackTarget(this);
-            if (Instance == this) Instance = null;
+            if (Instance == this)
+            {
+                PeakNativeUi.NativeOverlay.Dispose();
+                Instance = null;
+            }
         }
 
         /// <summary>查询某角色当前被分配的职业（供「刺客·刺杀」的拾取补丁调用）。</summary>
@@ -14018,6 +14022,13 @@ namespace RollOfTheScout
             return ClassLedger.DescribeBilingual((ClassType)code);
         }
 
+        private string HudClassName(int code)
+        {
+            return System.Enum.IsDefined(typeof(ClassType), code)
+                ? ClassLedger.Describe((ClassType)code)
+                : RemoteClassNameOf(code);
+        }
+
         /// <summary>按 ActorNumber 取职业名（空字符串 = 无职业 / 未分配），供第三方头顶id显示模组兼容层使用。</summary>
         public string GetLocalClassNameByActor(int actor)
         {
@@ -14067,7 +14078,7 @@ namespace RollOfTheScout
                     var player = room != null ? room.GetPlayer(kv.Key) : null;
                     string name = player != null && !string.IsNullOrEmpty(player.NickName)
                         ? player.NickName : $"#{kv.Key}";
-                    lines.Add($"{name}：{(_hasRemoteMode ? PandoraModeBridge.StatusName(kv.Value) : RemoteClassNameOf(kv.Value))}");
+                    lines.Add($"{name}：{(_hasRemoteMode ? PandoraModeBridge.StatusName(kv.Value) : HudClassName(kv.Value))}");
                 }
             }
 
@@ -14347,6 +14358,35 @@ namespace RollOfTheScout
             return code == 0 ? string.Empty : RemoteClassNameOf(code);
         }
 
+        private const string ClassListHeading = "[직업 배정]";
+        private static readonly System.Lazy<string> HudHangul = new System.Lazy<string>(BuildHudHangul);
+
+        private static string BuildHudHangul()
+        {
+            var characters = new HashSet<char>();
+            void Collect(string text)
+            {
+                foreach (char character in text)
+                    if (PeakNativeUi.NativeOverlay.IsHangul(character)) characters.Add(character);
+            }
+
+            Collect(ClassListHeading);
+            Collect(ClassIntroText.TitlePrefix);
+            Collect(BackflipWarnText);
+            Collect("【치트】프로그램 복사: 효과를 획득했습니다.");
+            foreach (ClassType type in System.Enum.GetValues(typeof(ClassType)))
+            {
+                Collect(ClassLedger.Describe(type));
+                Collect(ClassIntroText.KeywordsLine((int)type));
+                Collect(ClassIntroText.IntroLine((int)type));
+                var effects = ProgrammerCopyEffectPool(type);
+                if (effects != null)
+                    foreach (string effect in effects) Collect(ProgrammerEffectDisplayName(effect));
+            }
+            foreach (int status in new[] { 0, 1, -1 }) Collect(PandoraModeBridge.StatusName(status));
+            return new string(new List<char>(characters).ToArray());
+        }
+
         private void OnGUI()
         {
             // 优先用「原生字体叠加层」绘制（与游戏同款 TMP 字体）；
@@ -14366,7 +14406,7 @@ namespace RollOfTheScout
         /// </summary>
         private void PushNativeOverlay()
         {
-            if (!PeakNativeUi.NativeOverlay.Ensure()) return;
+            if (!PeakNativeUi.NativeOverlay.Ensure(HudHangul.Value)) return;
 
             // Toast：带内容版本号推送 —— 内容未变时连字符串拼接都不做（消除每帧 GC 抖动）。
             PeakNativeUi.NativeOverlay.SetToast(_toasts, _toastVersion);
@@ -14463,7 +14503,7 @@ namespace RollOfTheScout
 
             _classIntroCacheCode = code;
             _classIntroCacheVersion = _classIntroVersion;
-            _classIntroCacheTitle = ClassIntroText.TitlePrefix + RemoteClassNameOf(code);
+            _classIntroCacheTitle = ClassIntroText.TitlePrefix + HudClassName(code);
             _classIntroCacheLines = list;
 
             title = _classIntroCacheTitle;
@@ -14482,7 +14522,7 @@ namespace RollOfTheScout
                 return _classListTitleCache;
 
             _classListTitleCacheKey = key;
-            return _classListTitleCache = $"[职业分配 / Class List] {key}";
+            return _classListTitleCache = $"{ClassListHeading} {key}";
         }
 
         private void DrawClassList()
@@ -14514,6 +14554,7 @@ namespace RollOfTheScout
                 int size = Mathf.Max(16, Mathf.RoundToInt(Screen.height / 48f));
                 _classListTitleStyle = new GUIStyle(GUI.skin.label)
                 {
+                    font = PeakNativeUi.NativeOverlay.GetImguiFont(HudHangul.Value) ?? GUI.skin.label.font,
                     fontSize = size,
                     fontStyle = FontStyle.Normal,
                     alignment = TextAnchor.MiddleLeft,
@@ -14521,6 +14562,7 @@ namespace RollOfTheScout
                 _classListTitleStyle.normal.textColor = new Color(1f, 0.9f, 0.4f);
                 _classListStyle = new GUIStyle(GUI.skin.label)
                 {
+                    font = _classListTitleStyle.font,
                     fontSize = size,
                     alignment = TextAnchor.MiddleLeft,
                 };
@@ -14560,6 +14602,7 @@ namespace RollOfTheScout
                 int size = Mathf.Max(16, Mathf.RoundToInt(Screen.height / 48f));
                 _classIntroTitleStyle = new GUIStyle(GUI.skin.label)
                 {
+                    font = PeakNativeUi.NativeOverlay.GetImguiFont(HudHangul.Value) ?? GUI.skin.label.font,
                     fontSize = size,
                     fontStyle = FontStyle.Normal,
                     alignment = TextAnchor.MiddleLeft,
@@ -14567,6 +14610,7 @@ namespace RollOfTheScout
                 _classIntroTitleStyle.normal.textColor = new Color(1f, 0.9f, 0.4f);
                 _classIntroStyle = new GUIStyle(GUI.skin.label)
                 {
+                    font = _classIntroTitleStyle.font,
                     fontSize = size,
                     alignment = TextAnchor.MiddleLeft,
                     wordWrap = true,
@@ -14598,6 +14642,7 @@ namespace RollOfTheScout
             {
                 _toastStyle = new GUIStyle(GUI.skin.label)
                 {
+                    font = PeakNativeUi.NativeOverlay.GetImguiFont(HudHangul.Value) ?? GUI.skin.label.font,
                     fontSize = Mathf.Max(16, Mathf.RoundToInt(Screen.height / 48f)),
                     fontStyle = FontStyle.Normal,
                     alignment = TextAnchor.MiddleLeft,
@@ -16038,7 +16083,7 @@ namespace RollOfTheScout
                     $"，立即给予并持续到下一次检测。");
                 if (ModConfig.Programmer.CheatCopyNotify.Value)
                     ShowToast(
-                        $"【치트】프로그램 복사: {Nick(p)}가 {ClassLedger.Describe(srcClass)}의 효과 【{effect}】를 획득했습니다.");
+                        $"【치트】프로그램 복사: {Nick(p)}가 {ClassLedger.Describe(srcClass)}의 효과 【{ProgrammerEffectDisplayName(effect)}】를 획득했습니다.");
             }
         }
 
@@ -16204,6 +16249,52 @@ namespace RollOfTheScout
                 case ClassType.Trickster:      return new[] { "发糖" };
                 default:                       return null;   // 潘多拉 / 死灵法师 / 舞王 / 和平主义者 / 独狼 / 程序员：无非负面效果，不作来源
             }
+        }
+
+        private static string ProgrammerEffectDisplayName(string effect)
+        {
+            return effect switch
+            {
+                "开路" => "길 개척",
+                "高代谢" => "초고속 대사",
+                "号召" => "격려",
+                "备战充分" => "철저한 준비",
+                "护理学" => "간호학",
+                "毒理学" => "독성학",
+                "刺杀" => "암살",
+                "后勤保障" => "보급 지원",
+                "享受" => "향유",
+                "耐受" => "내성",
+                "不拿拿" => "바나나",
+                "自然韧性" => "자연의 회복력",
+                "集体" => "단체 행동",
+                "行李" => "짐 꾸리기",
+                "执旗" => "깃발 들기",
+                "生产" => "알 생산",
+                "我们全都是" => "우리는 모두 다이하오",
+                "辟谷养生" => "단식 수련",
+                "完美主义" => "완벽주의",
+                "魔法卷轴" => "마법 두루마리",
+                "顶级玩家" => "최상급 플레이어",
+                "自带厨具" => "휴대용 조리 도구",
+                "破坏大师" => "파괴의 달인",
+                "我全都要" => "전부 내 거야",
+                "火线救援" => "긴급 구조",
+                "化妆盒" => "화장 도구",
+                "开炮" => "대포 발사",
+                "乐器" => "악기",
+                "封印解放" => "봉인 해방",
+                "好多区" => "수많은 취",
+                "区块链" => "블록체인",
+                "NASA" => "나사",
+                "轻飘飘" => "가벼운 몸",
+                "精品大果" => "특대 킹베리",
+                "传送" => "순간이동",
+                "破壳" => "껍질 깨기",
+                "守护" => "수호",
+                "发糖" => "사탕 나누기",
+                _ => "복사한 능력",
+            };
         }
 
         private static string PickProgrammerCopyEffect(ClassType cls)

@@ -135,6 +135,15 @@ namespace PeakNativeUi
     /// </summary>
     public static class NativeOverlay
     {
+        private const string KoreanFontName = "Korean Binggrae-Bold SDF";
+        private static TMP_FontAsset _hudFont;
+        private static TMP_FontAsset _koreanFont;
+        private static TMP_FontAsset _systemTmpFont;
+        private static Font _systemFont;
+        private static bool _checkedSystemFont;
+        private static bool _reportedFallback;
+        private static readonly HashSet<char> ReportedMissingHangul = new HashSet<char>();
+
         private sealed class Block
         {
             public RectTransform Root;
@@ -171,26 +180,152 @@ namespace PeakNativeUi
         }
 
         /// <summary>尝试解析字体并创建叠加层；返回 true 表示原生字体 UI 可用。</summary>
-        public static bool Ensure()
+        public static bool Ensure(string requiredHangul)
         {
-            if (Ready) return true;
-            if (Time.time < _nextTry) return false;
-            _nextTry = Time.time + 1f;
+            if (Ready && _koreanFont != null) return true;
+            if (Time.unscaledTime < _nextTry) return Ready;
+            _nextTry = Time.unscaledTime + (Ready ? 5f : 1f);
 
             try
             {
-                var font = NativeFont.Resolve();
-                if (font == null) return false;
-
-                Build(font);
-                _ready = true;
-                return true;
+                var korean = Array.Find(Resources.FindObjectsOfTypeAll<TMP_FontAsset>(),
+                    font => font != null && font.name == KoreanFontName);
+                if (!Ready || korean != null)
+                {
+                    var baseFont = NativeFont.Resolve() ?? TMP_Settings.defaultFontAsset ?? korean;
+                    if (baseFont == null) return Ready;
+                    var font = CreateHudFont(baseFont, korean, requiredHangul);
+                    var previous = _hudFont;
+                    if (Ready)
+                    {
+                        RefreshFont(_toast, font);
+                        RefreshFont(_panel, font);
+                        RefreshFont(_intro, font);
+                    }
+                    else
+                    {
+                        Build(font);
+                        _ready = true;
+                    }
+                    _hudFont = font;
+                    _koreanFont = korean;
+                    if (previous != null) UnityEngine.Object.Destroy(previous);
+                    if (korean != null)
+                        Debug.Log("[RollOfTheScout HUD] Using PEAK's Korean Binggrae-Bold SDF fallback.");
+                }
             }
             catch (Exception e)
             {
                 Debug.LogWarning("[PeakNativeUi] 创建原生字体叠加层失败（将回退旧绘制）：" + e.Message);
-                return false;
             }
+            return Ready;
+        }
+
+        public static Font GetImguiFont(string requiredHangul)
+        {
+            if (_checkedSystemFont) return _systemFont;
+            _checkedSystemFont = true;
+            try
+            {
+                var families = Font.GetOSInstalledFontNames();
+                if (Array.IndexOf(families, "Malgun Gothic") >= 0 || Array.IndexOf(families, "맑은 고딕") >= 0)
+                {
+                    var font = Font.CreateDynamicFontFromOSFont(new[] { "Malgun Gothic", "맑은 고딕" }, 16);
+                    if (font != null)
+                    {
+                        font.RequestCharactersInTexture(requiredHangul, 16);
+                        if (Array.TrueForAll(requiredHangul.ToCharArray(), font.HasCharacter))
+                            return _systemFont = font;
+                        UnityEngine.Object.Destroy(font);
+                    }
+                }
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning("[RollOfTheScout HUD] OS font initialization failed: " + e.Message);
+            }
+            Debug.LogWarning("[RollOfTheScout HUD] No verified Korean IMGUI font. IMGUI will use the default skin.");
+            return null;
+        }
+
+        private static TMP_FontAsset CreateHudFont(TMP_FontAsset baseFont, TMP_FontAsset korean, string requiredHangul)
+        {
+            var font = UnityEngine.Object.Instantiate(baseFont);
+            font.name = "RollOfTheScout HUD SDF";
+            // Preserve the base atlas and copy its fallback list before adding HUD-only assets.
+            font.atlasPopulationMode = AtlasPopulationMode.Static;
+            var fallbacks = baseFont.fallbackFontAssetTable != null
+                ? new List<TMP_FontAsset>(baseFont.fallbackFontAssetTable)
+                : new List<TMP_FontAsset>();
+            if (korean != null && korean != baseFont)
+            {
+                fallbacks.Remove(korean);
+                fallbacks.Insert(0, korean);
+            }
+            font.fallbackFontAssetTable = fallbacks;
+
+            string missing = MissingHangul(font, requiredHangul);
+            if (missing.Length > 0 || korean == null)
+            {
+                var system = GetImguiFont(requiredHangul);
+                if (system != null && _systemTmpFont == null)
+                {
+                    try
+                    {
+                        _systemTmpFont = TMP_FontAsset.CreateFontAsset(system);
+                        if (_systemTmpFont != null) _systemTmpFont.isMultiAtlasTexturesEnabled = true;
+                    }
+                    catch (Exception e)
+                    {
+                        Debug.LogWarning("[RollOfTheScout HUD] Dynamic TMP font creation failed: " + e.Message);
+                    }
+                }
+                if (_systemTmpFont != null)
+                {
+                    fallbacks.Add(_systemTmpFont);
+                    if (missing.Length > 0) _systemTmpFont.TryAddCharacters(missing);
+                }
+                if (!_reportedFallback)
+                {
+                    _reportedFallback = true;
+                    string reason = korean == null ? "PEAK's Korean font is not loaded" : "PEAK's font chain lacks some HUD glyphs";
+                    string fallback = _systemTmpFont != null ? "using the OS TMP fallback" : "OS TMP fallback unavailable";
+                    Debug.LogWarning($"[RollOfTheScout HUD] {reason}; {fallback}.");
+                }
+            }
+
+            ReportMissingHangul(font, requiredHangul);
+            return font;
+        }
+
+        internal static bool IsHangul(char c) =>
+            (c >= '\u1100' && c <= '\u11FF') || (c >= '\u3130' && c <= '\u318F')
+            || (c >= '\uA960' && c <= '\uA97F') || (c >= '\uAC00' && c <= '\uD7FF');
+
+        private static string MissingHangul(TMP_FontAsset font, string text)
+        {
+            var missing = new HashSet<char>();
+            foreach (char c in text)
+                if (IsHangul(c) && !font.HasCharacter(c, true, false)) missing.Add(c);
+            var result = new StringBuilder(missing.Count);
+            foreach (char c in missing) result.Append(c);
+            return result.ToString();
+        }
+
+        private static void ReportMissingHangul(TMP_FontAsset font, string text)
+        {
+            foreach (char c in MissingHangul(font, text))
+                if (ReportedMissingHangul.Add(c))
+                    Debug.LogWarning($"[RollOfTheScout HUD] Missing Hangul glyph U+{(int)c:X4}.");
+        }
+
+        private static void RefreshFont(Block block, TMP_FontAsset font)
+        {
+            block.Text.font = font;
+            block.Text.fontSharedMaterial = font.material;
+            string content = block.Last;
+            block.Last = null;
+            SetBlock(block, content, block.Bold);
         }
 
         /// <summary>左上角提示（与主机端 Toast 队列同一份文本；介绍面板显示时会自动下移到其下方）。</summary>
@@ -326,6 +461,22 @@ namespace PeakNativeUi
             _intro = null;
             _ready = false;
             _nextTry = 0f;
+            if (_hudFont != null) UnityEngine.Object.Destroy(_hudFont);
+            if (_systemTmpFont != null)
+            {
+                foreach (var atlas in _systemTmpFont.atlasTextures)
+                    if (atlas != null) UnityEngine.Object.Destroy(atlas);
+                if (_systemTmpFont.material != null) UnityEngine.Object.Destroy(_systemTmpFont.material);
+                UnityEngine.Object.Destroy(_systemTmpFont);
+            }
+            if (_systemFont != null) UnityEngine.Object.Destroy(_systemFont);
+            _hudFont = null;
+            _koreanFont = null;
+            _systemTmpFont = null;
+            _systemFont = null;
+            _checkedSystemFont = false;
+            _reportedFallback = false;
+            ReportedMissingHangul.Clear();
         }
 
         // ---------------------------------------------------------------
@@ -421,6 +572,7 @@ namespace PeakNativeUi
             var textRect = text.rectTransform;
             textRect.sizeDelta = new Vector2(width - 20f, 4000f);
             text.ForceMeshUpdate();
+            ReportMissingHangul(text.font, content);
 
             float height = text.preferredHeight;
             textRect.sizeDelta = new Vector2(width - 20f, height);
