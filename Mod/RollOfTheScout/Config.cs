@@ -285,33 +285,35 @@ HalloweenPumpkinHat = BindL(config, "通用", "万圣节-南瓜头", false,
 
             public void Initialize(ConfigFile config)
             {
-                Enabled = BindL(config, "先驱", "启用职业", true, "是否启用先驱职业。");
-                MaxPlayers = BindL(config, "先驱", "最大人数", 1,
-                    "先驱最多分配给几名玩家。设为 0 表示不限制。");
-                MinPlayers = BindL(config, "先驱", "最小人数", 0,
-                    "先驱最少分配给几名玩家。人数不足时会优先补齐该职业。");
-                Weight = BindL(config, "先驱", "抽取权重", 10, "随机分配时先驱被抽中的权重。");
-                BackpackItemCount = BindL(config, "先驱", "背包物品数", 4,
-                    "开路：每次进入新关卡时直接装备到该玩家身上的背包内装入几件物品（背包容量 4）。\n" +
-                    "物品在下方物品池中按权重「独立随机」抽取，允许重复。");
-                RopeSpoolWeight = BindL(config, "先驱", "物品权重-绳索", 10, "物品池权重：绳索 RopeSpool。");
-                ClimbingSpikeWeight = BindL(config, "先驱", "物品权重-岩钉", 7, "物品池权重：岩钉 ClimbingSpike。");
-                ScoutCookiesWeight = BindL(config, "先驱", "物品权重-童军饼干", 2, "物品池权重：童军饼干 ScoutCookies。");
-                ChainShooterWeight = BindL(config, "先驱", "物品权重-锁链发射器", 2, "物品池权重：锁链发射器 ChainShooter。");
-                RescueHookWeight = BindL(config, "先驱", "物品权重-救援抓钩", 2, "物品池权重：救援抓钩 RescueHook。");
-                AntiZookaWeight = BindL(config, "先驱", "物品权重-反重力炮", 1, "物品池权重：反重力炮 AntiZooka。");
-                HungerIntervalSeconds = BindL(config, "先驱", "高代谢-饥饿间隔", 20f,
-                    "高代谢：每隔多少秒给先驱注入一次饥饿（秒）。默认 20。\n" +
-                    "该注入会直接生效并清空原版的饥饿累积器，因此会「覆盖替换」游戏默认的饥饿自然增长。");
-                HungerPerTick = BindL(config, "先驱", "高代谢-每次饥饿", 0.025f,
-                    "高代谢：每次注入的饥饿量。0.025 = 显示 2.5 点（引擎最小有效步长）。");
-                SprintIntervalSeconds = BindL(config, "先驱", "高代谢-加速间隔", 40f,
-                    "高代谢：每隔多少秒让先驱获得一次加速（秒）。默认 40。\n" +
-                    "加速通过让先驱「饮用」一瓶能量饮料实现；时长由游戏内能量饮料自身决定（约 10 秒），\n" +
-                    "仅房主安装时无法改写该时长，实际值会打印到日志。");
-                DrowsyClearAmount = BindL(config, "先驱", "高代谢-加速后清除困倦", 0.25f,
-                    "高代谢：加速效果结束时，为先驱清除的困倦值（0.25 = 25 点）。\n" +
-                    "即抵消饮用能量饮料在加速结束时会附加的困倦效果。设为 0 关闭。");
+                
+Enabled = BindL(config, "先驱", "启用职业", true, "선구자 직업을 활성화할지 여부입니다.");
+MaxPlayers = BindL(config, "先驱", "最大人数", 1,
+    "선구자로 배정할 수 있는 최대 플레이어 수입니다. 0으로 설정하면 제한이 없습니다.");
+MinPlayers = BindL(config, "先驱", "最小人数", 0,
+    "선구자로 배정할 최소 플레이어 수입니다. 플레이어 수가 부족하면 이 직업을 우선 배정합니다.");
+Weight = BindL(config, "先驱", "抽取权重", 10, "무작위 직업 배정에서 선구자가 선택될 가중치입니다.");
+BackpackItemCount = BindL(config, "先驱", "背包物品数", 4,
+    "개척: 새 구역에 진입할 때 플레이어에게 직접 장착되는 배낭에 넣을 아이템 수입니다. 배낭 용량은 4개입니다.\n" +
+    "아래 아이템 목록에서 가중치에 따라 각각 독립적으로 무작위 추첨하며, 같은 아이템이 중복될 수 있습니다.");
+RopeSpoolWeight = BindL(config, "先驱", "物品权重-绳索", 10, "아이템 추첨 가중치: 로프(RopeSpool).");
+ClimbingSpikeWeight = BindL(config, "先驱", "物品权重-岩钉", 7, "아이템 추첨 가중치: 등반용 스파이크(ClimbingSpike).");
+ScoutCookiesWeight = BindL(config, "先驱", "物品权重-童军饼干", 2, "아이템 추첨 가중치: 정찰병 쿠키(ScoutCookies).");
+ChainShooterWeight = BindL(config, "先驱", "物品权重-锁链发射器", 2, "아이템 추첨 가중치: 체인 슈터(ChainShooter).");
+RescueHookWeight = BindL(config, "先驱", "物品权重-救援抓钩", 2, "아이템 추첨 가중치: 구조용 갈고리(RescueHook).");
+AntiZookaWeight = BindL(config, "先驱", "物品权重-反重力炮", 1, "아이템 추첨 가중치: 안티 주카(AntiZooka).");
+HungerIntervalSeconds = BindL(config, "先驱", "高代谢-饥饿间隔", 20f,
+    "고대사: 선구자에게 몇 초마다 허기를 부여할지 설정합니다. 기본값은 20초입니다.\n" +
+    "허기는 즉시 적용되며 기본 게임의 허기 누적값을 초기화합니다. 따라서 기본 게임의 자연적인 허기 증가를 덮어씁니다.");
+HungerPerTick = BindL(config, "先驱", "高代谢-每次饥饿", 0.025f,
+    "고대사: 한 번 허기를 부여할 때 증가하는 양입니다. 0.025는 화면에 표시되는 2.5점이며 엔진에서 유효한 최소 단위입니다.");
+SprintIntervalSeconds = BindL(config, "先驱", "高代谢-加速间隔", 40f,
+    "고대사: 선구자에게 몇 초마다 질주 효과를 부여할지 설정합니다. 기본값은 40초입니다.\n" +
+    "질주 효과는 선구자가 에너지 음료를 마시는 방식으로 적용됩니다. 지속 시간은 게임 내 에너지 음료 자체의 효과에 따라 결정되며 약 10초입니다.\n" +
+    "호스트만 모드를 설치한 경우 지속 시간을 변경할 수 없습니다. 실제 값은 로그에 출력됩니다.");
+DrowsyClearAmount = BindL(config, "先驱", "高代谢-加速后清除困倦", 0.25f,
+    "고대사: 질주 효과가 끝날 때 선구자의 졸음을 제거하는 양입니다. 0.25는 25점입니다.\n" +
+    "에너지 음료의 질주 효과가 끝날 때 발생하는 졸음을 상쇄합니다. 0으로 설정하면 비활성화됩니다.");
+
             }
         }
 
