@@ -3,17 +3,22 @@ using BepInEx.Configuration;
 
 namespace RollOfTheScout
 {
+    
     /// <summary>
-    /// 全部可调参数。只有主机（房主）的配置文件有意义，其他玩家即使安装了本模组也不会生效。
+    /// 모든 조정 가능한 설정입니다. 호스트(방장)의 설정 파일만 유효하며,
+    /// 다른 플레이어는 이 모드를 설치하더라도 설정이 적용되지 않습니다.
     ///
-    /// 中英双语：配置文件**固定为中英双语**（不再随游戏语言变化）——
-    /// Section / Key 由 <see cref="ConfigLocalization"/> 生成为「英文在前、中文在后」，
-    /// Description 为「英文一行 + 中文一行」。
-    /// Section / Key 必须如此，因为 PEAKLib.ModConfig 在局内配置界面里显示的正是
-    /// 「Section（分类页签）」与「Key（条目名）」。
-    /// 配置文件固定为插件自身的 <c>com.peakmodding.RollOfTheScout.cfg</c>，
-    /// 必须如此才能被 PEAKLib.ModConfig 枚举到 —— 它只读取各插件的 plugin.Config。
-    /// ⚠ 结构改动后由 <c>Plugin.ResetOutdatedConfig</c> 自动备份并重建旧 cfg（见 ConfigRevision）。
+    /// 중영문 병기: 설정 파일은 게임 언어와 관계없이 항상 영어와 중국어를 함께 표시합니다.
+    /// Section / Key는 <see cref="ConfigLocalization"/>에서
+    /// 「영어 먼저, 중국어 다음」 순서로 생성합니다.
+    /// Description은 「영어 한 줄 + 중국어 한 줄」 형식입니다.
+    /// Section / Key를 이렇게 표시하는 이유는 PEAKLib.ModConfig가
+    /// 게임 내 설정 화면에서 실제로 「Section(분류 탭)」과 「Key(항목 이름)」를 표시하기 때문입니다.
+    /// 설정 파일은 플러그인 자체의 <c>com.peakmodding.RollOfTheScout.cfg</c>로 고정됩니다.
+    /// PEAKLib.ModConfig는 각 플러그인의 plugin.Config만 읽어 설정 항목을 불러오기 때문에
+    /// 반드시 이 방식을 사용해야 합니다.
+    /// ⚠ 구조가 변경되면 <c>Plugin.ResetOutdatedConfig</c>가 기존 cfg를 자동으로 백업하고
+    /// 새로 생성합니다(ConfigRevision 참고).
     /// </summary>
     public static class ModConfig
     {
