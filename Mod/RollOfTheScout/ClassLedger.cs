@@ -781,47 +781,48 @@ namespace RollOfTheScout
             }
         }
 
-        public static string Describe(ClassType type)
-        {
-            switch (type)
-            {
-                case ClassType.Explorer: return "先驱";
-                case ClassType.Leader: return "领袖";
-                case ClassType.Logistician: return "后勤";
-                case ClassType.Doctor: return "医生";
-                case ClassType.Assassin: return "刺客";
-                case ClassType.Pandora: return "潘多拉之子";
-                case ClassType.Necromancer: return "死灵法师";
-                case ClassType.M: return "M";
-                case ClassType.Savage: return "野人";
-                case ClassType.Scout: return "童军";
-                case ClassType.StandardBearer: return "旗手";
-                case ClassType.Dancer: return "舞王";
-                case ClassType.Daihao: return "待皓";
-                case ClassType.Saint: return "圣人";
-                case ClassType.Mage: return "法师";
-                case ClassType.Challenger: return "挑战者";
-                case ClassType.MasterChef: return "特级厨师";
-                case ClassType.Cook: return "炊事员";
-                case ClassType.Pacifist: return "和平主义者";
-                case ClassType.Hamster: return "仓鼠";
-                case ClassType.Firefighter: return "救火队员";
-                case ClassType.Narcissist: return "自恋狂";
-                case ClassType.LoneWolf: return "独狼";
-                case ClassType.Gunner: return "炮手";
-                case ClassType.Band: return "乐队成员";
-                case ClassType.MilesSoul: return "迈尔斯残魂";
-                case ClassType.Qu: return "区";
-                case ClassType.Astronaut: return "太空人";
-                case ClassType.Langwang: return "榔王";
-                case ClassType.Programmer: return "程序员";
-                case ClassType.ChaosEnderman: return "混乱末影人";
-                case ClassType.Gargoyle: return "石像鬼";
-                case ClassType.Alchemist: return "炼金术士";
-                case ClassType.Trickster: return "捣蛋鬼";
-                default: return "无职业";
-            }
-        }
+        
+public static string Describe(ClassType type)
+{
+    switch (type)
+    {
+        case ClassType.Explorer: return "개척자";
+        case ClassType.Leader: return "리더";
+        case ClassType.Logistician: return "보급 담당";
+        case ClassType.Doctor: return "의사";
+        case ClassType.Assassin: return "암살자";
+        case ClassType.Pandora: return "판도라의 자식";
+        case ClassType.Necromancer: return "강령술사";
+        case ClassType.M: return "M";
+        case ClassType.Savage: return "야만인";
+        case ClassType.Scout: return "정찰병";
+        case ClassType.StandardBearer: return "기수";
+        case ClassType.Dancer: return "댄서";
+        case ClassType.Daihao: return "다이하오";
+        case ClassType.Saint: return "성자";
+        case ClassType.Mage: return "마법사";
+        case ClassType.Challenger: return "도전자";
+        case ClassType.MasterChef: return "특급 요리사";
+        case ClassType.Cook: return "요리사";
+        case ClassType.Pacifist: return "평화주의자";
+        case ClassType.Hamster: return "햄스터";
+        case ClassType.Firefighter: return "소방관";
+        case ClassType.Narcissist: return "나르시시스트";
+        case ClassType.LoneWolf: return "고독한 늑대";
+        case ClassType.Gunner: return "포병";
+        case ClassType.Band: return "밴드 멤버";
+        case ClassType.MilesSoul: return "마일스의 잔혼";
+        case ClassType.Qu: return "취";
+        case ClassType.Astronaut: return "우주비행사";
+        case ClassType.Langwang: return "랑왕";
+        case ClassType.Programmer: return "프로그래머";
+        case ClassType.ChaosEnderman: return "혼돈의 엔더맨";
+        case ClassType.Gargoyle: return "가고일";
+        case ClassType.Alchemist: return "연금술사";
+        case ClassType.Trickster: return "장난꾸러기";
+        default: return "무직업";
+    }
+}
 
         /// <summary>职业数值 → 英文职业名（用于面板 / 广播的「英文 · 中文」双语显示）。</summary>
         public static string DescribeEnglish(ClassType type)
