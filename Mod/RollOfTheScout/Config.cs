@@ -68,11 +68,13 @@ namespace RollOfTheScout
         {
             File = config;
 
-            // 先按游戏语言决定 Section / Key / Description 用中文还是英文，再绑定。
-            // ⚠ 必须使用 BepInEx 传入的「插件配置文件」本身（plugin.Config）：
-            //   PEAKLib.ModConfig 只枚举 Chainloader.PluginInfos 中各插件的 Instance.Config 来生成界面，
-            //   自建 ConfigFile 不会被它发现、也就读不到任何配置项。
-            //   因此本模组只有一份配置文件 com.peakmodding.RollOfTheScout.cfg，其内容语言随游戏语言变化。
+            // 먼저 게임 언어를 확인하여 Section / Key / Description의 표시 언어를 결정한 뒤 설정을 바인딩합니다.
+            // ⚠ 반드시 BepInEx가 전달한 플러그인 설정 파일(plugin.Config) 자체를 사용해야 합니다.
+            //   PEAKLib.ModConfig는 Chainloader.PluginInfos에 등록된 각 플러그인의 Instance.Config만
+            //   열거하여 게임 내 설정 화면을 생성합니다.
+            //   별도로 생성한 ConfigFile은 검색되지 않으므로 설정 항목을 읽어올 수 없습니다.
+            //   따라서 이 모드는 com.peakmodding.RollOfTheScout.cfg 설정 파일 하나만 사용하며,
+            //   파일에 저장되는 내용의 언어는 게임 언어에 따라 달라집니다.
             ConfigLocalization.DetectLanguage();
 
             General.Initialize(config);
@@ -111,24 +113,30 @@ namespace RollOfTheScout
             Alchemist.Initialize(config);
             Trickster.Initialize(config);
 
-            // 首次运行（或新增键）时立即落盘：确保 {GUID}.cfg 一定生成，ModConfig 才有文件可读。
+             // 최초 실행 또는 새 설정 항목이 추가된 경우 즉시 파일에 저장하여
+            // {GUID}.cfg 파일이 반드시 생성되도록 합니다. 그래야 ModConfig가 읽을 파일을 찾을 수 있습니다.
             config.Save();
 
-            // BepInEx 写盘时会按 Section 名排序（中文字段按 Unicode 码点 → 板块顺序被打乱），
-            // 这里再按「绑定时的业务顺序」把板块顺序修正回来（通用 → 先驱 → 领袖 → … → 程序员）。
+            // BepInEx는 파일을 저장할 때 Section 이름을 기준으로 정렬합니다.
+            // 중국어 항목은 유니코드 코드 포인트 순서로 정렬되어 원래의 분류 순서가 바뀔 수 있습니다.
+            // 여기서는 바인딩할 때 기록한 순서에 따라 분류 순서를 원래 업무 순서로 복원합니다.
+            // (일반 → 탐험가 → 리더 → … → 프로그래머)
             ConfigFileOrder.Apply(config, SectionOrder);
         }
 
         /// <summary>
-        /// 本地化版 <c>config.Bind</c>：按当前语言翻译 Section / Key / Description 后再绑定。
-        /// 中文语言下三者均为传入的中文原文；英文语言下改用英文分类名 / 小驼峰键 / 英文说明
-        /// （翻译表见 <see cref="ConfigLocalization"/>；未收录的条目自动回退为中文原文）。
+        /// 현지화된 <c>config.Bind</c> 메서드입니다.
+        /// 현재 언어에 맞게 Section / Key / Description을 변환한 뒤 설정을 바인딩합니다.
+        /// 중국어 환경에서는 전달받은 중국어 원문을 그대로 사용합니다.
+        /// 영어 환경에서는 영어 분류명 / 소문자 연결 형식의 키 / 영어 설명을 사용합니다.
+        /// (번역표는 <see cref="ConfigLocalization"/>을 참고하며,
+        /// 번역표에 없는 항목은 중국어 원문으로 자동 대체됩니다.)
         /// </summary>
         private static ConfigEntry<T> BindL<T>(ConfigFile config, string zhSection, string zhKey,
             T defaultValue, string zhDescription)
         {
             string section = ConfigLocalization.Section(zhSection);
-            if (!SectionOrder.Contains(section)) SectionOrder.Add(section);   // 记录板块的业务顺序
+            if (!SectionOrder.Contains(section)) SectionOrder.Add(section);   // 분류 항목의 원래 순서를 기록합니다.
             return config.Bind(
                 section,
                 ConfigLocalization.Key(zhSection, zhKey),
@@ -571,7 +579,7 @@ DrowsyClearAmount = BindL(config, "先驱", "高代谢-加速后清除困倦", 0
             public ConfigEntry<int> PickupBlowgunWeight { get; private set; }
             public ConfigEntry<string> PickupBlacklist { get; private set; }
 
-            // ---- 【契约】/【藏刃】（v1.2.0 新增）----
+            // ---- 【계약】/【숨겨진 칼날】(v1.2.0 추가) ----
             public ConfigEntry<float> ContractIntervalSeconds { get; private set; }
             public ConfigEntry<float> ContractRadius { get; private set; }
             public ConfigEntry<float> ContractAssassinStamina { get; private set; }
@@ -992,13 +1000,13 @@ public void Initialize(ConfigFile config)
             public ConfigEntry<int> MinPlayers { get; private set; }
             public ConfigEntry<int> Weight { get; private set; }
 
-            // ---- 行李 ----
+            // ---- 배낭 ----
             public ConfigEntry<bool> LuggageEnabled { get; private set; }
             public ConfigEntry<string> LuggageBackpack { get; private set; }
             public ConfigEntry<int> LuggageItemCount { get; private set; }
             public ConfigEntry<string> LuggageItemPool { get; private set; }
 
-            // ---- 集体（三档） ----
+            // ---- 집단 (3단계) ----
             public ConfigEntry<float> GroupRadius { get; private set; }
             public ConfigEntry<float> SoloIntervalSeconds { get; private set; }
             public ConfigEntry<float> SoloInjury { get; private set; }
@@ -1013,7 +1021,7 @@ public void Initialize(ConfigFile config)
             public ConfigEntry<float> AllyHungerReduce { get; private set; }
             public ConfigEntry<float> AllyExtraStamina { get; private set; }
 
-            // ---- 开箱 ----
+            // ---- 상자 열기 ----
             public ConfigEntry<float> OpenBoxHunger { get; private set; }
             public ConfigEntry<float> OpenBoxInjury { get; private set; }
 
@@ -1394,26 +1402,29 @@ public void Initialize(ConfigFile config)
         }
 
         /// <summary>
-        /// 法师（Mage）：魔法卷轴 / 黑魔法。
+                /// 마법사(Mage): 마법 두루마리 / 흑마법.
         ///
-        /// 【魔法卷轴】每「卷轴-发放间隔」秒获得 1 个卷轴（优先放入物品栏空位，全满则脚下生成）。
-        ///   · 人类形态：每次打开卷轴立即使自身 +「卷轴-人类石化」石化，并在「卷轴-延迟」秒后
-        ///     从 9 种人类效果中按权重随机触发 1 种；
-        ///   · 骷髅形态（黑魔法）：每次打开卷轴立即使自身 +「卷轴-骷髅诅咒」诅咒，
-        ///     随后从 8 种骷髅效果中按权重逐次触发：首次立即结算，之后每次按「卷轴-连锁概率」（默认 30%）
-        ///     判定是否继续、并以「卷轴-连锁间隔」（默认 1 秒）为间隔依次触发，已触发过的效果本串内不重复。
+        /// 【마법 두루마리】「두루마리-지급 간격」초마다 두루마리 1개를 획득합니다.
+        /// (인벤토리에 빈칸이 있으면 우선 배치하고, 빈칸이 없으면 발밑에 생성됩니다.)
+        ///   · 인간 형태: 두루마리를 열면 즉시 자신에게 「두루마리-인간 석화」만큼 석화가 적용되고,
+        ///     「두루마리-지연」초 후 9가지 인간 효과 중 하나가 가중치에 따라 무작위로 발동합니다.
+        ///   · 해골 형태(흑마법): 두루마리를 열면 즉시 자신에게 「두루마리-해골 저주」만큼 저주가 적용됩니다.
+        ///     이후 8가지 해골 효과가 가중치에 따라 차례로 발동합니다. 첫 효과는 즉시 적용되며,
+        ///     이후에는 「두루마리-연쇄 확률」(기본 30%)로 다음 효과의 발동 여부를 판정합니다.
+        ///     효과는 「두루마리-연쇄 간격」(기본 1초)마다 적용되며, 한 번 발동한 효과는 같은 연쇄에서 중복되지 않습니다.
         ///
-        /// 全部 17 种效果各有独立权重（默认均为 10）；权重为 0 的效果不会被抽中。
+        /// 총 17가지 효과는 각각 독립적인 가중치를 가집니다(기본값은 모두 10).
+        /// 가중치가 0인 효과는 추첨 대상에서 제외됩니다.
         /// </summary>
         public class MageConfig
         {
-            // ---- 基础 ----
+            // ---- 기본 ----
             public ConfigEntry<bool> Enabled { get; private set; }
             public ConfigEntry<int> MaxPlayers { get; private set; }
             public ConfigEntry<int> MinPlayers { get; private set; }
             public ConfigEntry<int> Weight { get; private set; }
 
-            // ---- 卷轴本体 ----
+            // ---- 두루마리 자체 설정 ----
             public ConfigEntry<float> ScrollIntervalSeconds { get; private set; }
             public ConfigEntry<string> ScrollItem { get; private set; }
             public ConfigEntry<float> HumanDelaySeconds { get; private set; }
@@ -1422,7 +1433,7 @@ public void Initialize(ConfigFile config)
             public ConfigEntry<float> ChainChance { get; private set; }
             public ConfigEntry<float> ChainIntervalSeconds { get; private set; }
 
-            // ---- 人类效果数值 ----
+            // ---- 인간 효과 수치 ----
             public ConfigEntry<float> BuffRadius { get; private set; }
             public ConfigEntry<float> StaminaRadius { get; private set; }
             public ConfigEntry<float> InvincibleRadius { get; private set; }
@@ -1442,7 +1453,7 @@ public void Initialize(ConfigFile config)
             public ConfigEntry<float> TeleportMinDistance { get; private set; }
             public ConfigEntry<float> ReviveDistance { get; private set; }
 
-            // ---- 骷髅（黑魔法）效果数值 ----
+            // ---- 해골(흑마법) 효과 수치 ----
             public ConfigEntry<float> BloodRadius { get; private set; }
             public ConfigEntry<float> BloodInjury { get; private set; }
             public ConfigEntry<float> BloodStamina { get; private set; }
@@ -1465,7 +1476,7 @@ public void Initialize(ConfigFile config)
             public ConfigEntry<float> BacklashCurse { get; private set; }
             public ConfigEntry<float> BacklashPetrify { get; private set; }
 
-            // ---- 17 种效果的抽取权重（默认均为 10）----
+            // ---- 17가지 효과의 추첨 가중치 (기본값 모두 10) ----
             public ConfigEntry<int> WeightBuff { get; private set; }
             public ConfigEntry<int> WeightStamina { get; private set; }
             public ConfigEntry<int> WeightInvincible { get; private set; }
@@ -1706,31 +1717,32 @@ public void Initialize(ConfigFile config)
         }
 
         /// <summary>
-        /// 挑战者（Challenger）。
-        /// 【极限】开局自带诅咒 / 石化，死亡复活后诅咒与石化都回到固定值；
-        /// 【顶级玩家】开局自带黄金抓钩与滑翔翼；
-        /// 【不屑】用抓钩钩到玩家时立刻给自己增加损伤，避免靠钩人取巧。
+        /// 도전자(Challenger).
+        /// 【극한】시작 시 저주와 석화를 보유하며, 사망 후 부활하면 저주와 석화가 지정된 수치로 초기화됩니다.
+        /// 【최고의 플레이어】시작 시 황금 갈고리와 글라이더를 보유합니다.
+        /// 【얕볼 수 없음】갈고리로 플레이어를 낚아채면 즉시 자신에게 손상이 추가되어,
+        /// 갈고리로 다른 플레이어를 낚아채는 방식의 편법을 방지합니다.
         /// </summary>
         public class ChallengerConfig
         {
-            // ---- 基础 ----
+            // ---- 기본 ----
             public ConfigEntry<bool> Enabled { get; private set; }
             public ConfigEntry<int> MaxPlayers { get; private set; }
             public ConfigEntry<int> MinPlayers { get; private set; }
             public ConfigEntry<int> Weight { get; private set; }
 
-            // ---- 极限 ----
+            // ---- 극한 ----
             public ConfigEntry<float> InitCurseAmount { get; private set; }
             public ConfigEntry<float> InitPetrifyAmount { get; private set; }
             public ConfigEntry<float> ReviveCurseFixed { get; private set; }
             public ConfigEntry<float> RevivePetrifyFixed { get; private set; }
 
-            // ---- 顶级玩家 ----
+            // ---- 최고의 플레이어 ----
             public ConfigEntry<int> GoldenHookCount { get; private set; }
             public ConfigEntry<int> GliderCount { get; private set; }
             public ConfigEntry<bool> TopPlayerPandoraImmune { get; private set; }
 
-            // ---- 不屑 ----
+            // ---- 얕볼 수 없음 ----
             public ConfigEntry<float> DisdainInjury { get; private set; }
             public ConfigEntry<bool> DisdainBoxDisappear { get; private set; }
 
@@ -1781,32 +1793,33 @@ public void Initialize(ConfigFile config)
         }
 
         /// <summary>
-        /// 特级厨师（MasterChef）：自带厨具 / 手暖炉 / 烹饪 / 煤气中毒 / 破坏大师。
-        /// 「厨具」即便携烤炉，预制体名 PortableStovetopItem（Silver 模组物品表核对：便携火炉）。
+        /// 특급 요리사(MasterChef): 기본 조리 도구 / 손난로 / 요리 / 가스 중독 / 파괴의 달인.
+        /// 「조리 도구」는 휴대용 조리대이며, 프리팹 이름은 PortableStovetopItem입니다.
+        /// Silver 모드의 아이템 목록을 확인한 결과, 해당 아이템은 휴대용 화로입니다.
         /// </summary>
         public class MasterChefConfig
         {
-            // ---- 基础 ----
+            // ---- 기본 ----
             public ConfigEntry<bool> Enabled { get; private set; }
             public ConfigEntry<int> MaxPlayers { get; private set; }
             public ConfigEntry<int> MinPlayers { get; private set; }
             public ConfigEntry<int> Weight { get; private set; }
 
-            // ---- 自带厨具 ----
+            // ---- 기본 조리 도구 ----
             public ConfigEntry<int> InitialStoveCount { get; private set; }
             public ConfigEntry<float> StoveIntervalSeconds { get; private set; }
             public ConfigEntry<int> StoveCountPerInterval { get; private set; }
 
-            // ---- 手暖炉 ----
+            // ---- 손난로 ----
             public ConfigEntry<float> HandWarmerIntervalSeconds { get; private set; }
             public ConfigEntry<float> HandWarmerHot { get; private set; }
 
-            // ---- 烹饪 / 煤气中毒 ----
+            // ---- 요리 / 가스 중독 ----
             public ConfigEntry<float> CookHungerReduce { get; private set; }
             public ConfigEntry<int> GasPoisonEveryCooks { get; private set; }
             public ConfigEntry<float> GasPoisonAmount { get; private set; }
 
-            // ---- 破坏大师 ----
+            // ---- 파괴의 달인 ----
             public ConfigEntry<float> BreakerIntervalSeconds { get; private set; }
             public ConfigEntry<float> BreakerStamina { get; private set; }
 
@@ -1857,18 +1870,19 @@ public void Initialize(ConfigFile config)
         }
 
         /// <summary>
-        /// 炊事员（Cook）：后勤保障 / 饮食供给 / 食品安全 / 创伤应激。
-        /// 「食物」判定沿用游戏原生组件 Action_RestoreHunger（与原版「恢复饥饿」一致）。
+        /// 요리사(Cook): 물자 지원 / 식량 공급 / 식품 안전 / 외상 후 스트레스.
+        /// 「음식」 판정은 게임 기본 구성 요소인 Action_RestoreHunger를 사용합니다.
+        /// (기본 게임의 「허기 회복」 판정과 동일합니다.)
         /// </summary>
         public class CookConfig
         {
-            // ---- 基础 ----
+            // ---- 기본 ----
             public ConfigEntry<bool> Enabled { get; private set; }
             public ConfigEntry<int> MaxPlayers { get; private set; }
             public ConfigEntry<int> MinPlayers { get; private set; }
             public ConfigEntry<int> Weight { get; private set; }
 
-            // ---- 后勤保障 ----
+            // ---- 물자 지원 ----
             public ConfigEntry<int> InitialStoveCount { get; private set; }
             public ConfigEntry<float> StoveIntervalSeconds { get; private set; }
             public ConfigEntry<int> StoveCountPerInterval { get; private set; }
@@ -1876,17 +1890,17 @@ public void Initialize(ConfigFile config)
             public ConfigEntry<float> FoodIntervalSeconds { get; private set; }
             public ConfigEntry<string> FoodPool { get; private set; }
 
-            // ---- 饮食供给 ----
+            // ---- 식량 공급 ----
             public ConfigEntry<float> SupplyRadius { get; private set; }
             public ConfigEntry<float> SupplyHungerReduce { get; private set; }
             public ConfigEntry<float> SupplyStamina { get; private set; }
 
-            // ---- 食品安全 ----
+            // ---- 식품 안전 ----
             public ConfigEntry<float> SafetyHungerReduce { get; private set; }
             public ConfigEntry<float> SafetyInjuryReduce { get; private set; }
             public ConfigEntry<float> SafetyStamina { get; private set; }
 
-            // ---- 创伤应激 ----
+            // ---- 외상 후 스트레스 ----
             public ConfigEntry<float> StressInjury { get; private set; }
             public ConfigEntry<float> StressPoison { get; private set; }
             public ConfigEntry<float> StressDrowsy { get; private set; }
@@ -1986,19 +2000,20 @@ public void Initialize(ConfigFile config)
         }
 
         /// <summary>
-        /// 和平主义者（Pacifist）：【和平？】开局初始诅咒 / 右键（原本拉人）改为踢人 / 踢中与未踢中的体力结算。
-        /// 「踢人」复用原版 <c>CharacterGrabbing</c> 的踢击（<c>RPCA_Kick</c> → 属主端 <c>KickCast</c>），
-        /// 命中与否由原版广播的 <c>RPCA_KickImpact</c> 判定。
+        /// 평화주의자(Pacifist): 【평화?】시작 시 기본 저주 / 마우스 오른쪽 버튼(기존에는 플레이어를 끌어당기는 동작)을 발차기로 변경 / 발차기 적중 여부에 따른 체력 처리.
+        /// 「발차기」는 기본 게임의 <c>CharacterGrabbing</c> 발차기 기능을 재사용합니다.
+        /// (<c>RPCA_Kick</c> → 소유자 측 <c>KickCast</c>)
+        /// 적중 여부는 기본 게임에서 전송하는 <c>RPCA_KickImpact</c>로 판정합니다.
         /// </summary>
         public class PacifistConfig
         {
-            // ---- 基础 ----
+            // ---- 기본 ----
             public ConfigEntry<bool> Enabled { get; private set; }
             public ConfigEntry<int> MaxPlayers { get; private set; }
             public ConfigEntry<int> MinPlayers { get; private set; }
             public ConfigEntry<int> Weight { get; private set; }
 
-            // ---- 和平？ ----
+            // ---- 평화? ----
             public ConfigEntry<float> InitCurseAmount { get; private set; }
             public ConfigEntry<float> HitStamina { get; private set; }
             public ConfigEntry<float> MissStamina { get; private set; }
@@ -2008,7 +2023,7 @@ public void Initialize(ConfigFile config)
             public ConfigEntry<float> KickAngle { get; private set; }
             public ConfigEntry<float> KickRagdollSeconds { get; private set; }
 
-            // ---- 和平！----
+            // ---- 평화! ----
             public ConfigEntry<float> DownedHealAmount { get; private set; }
             public ConfigEntry<int> StreakCount { get; private set; }
             public ConfigEntry<float> StreakWindow { get; private set; }
@@ -2064,18 +2079,19 @@ public void Initialize(ConfigFile config)
         }
 
         /// <summary>
-        /// 仓鼠（Hamster）：【我全都要】开局默认装备一个背包；自身负重达到阈值后，
-        /// 每隔若干秒获得一次「加速」（直接参考先驱【高代谢】的加速实现）。
+        /// 햄스터(Hamster): 【전부 내 거야】시작 시 기본적으로 배낭 하나를 장착합니다.
+        /// 자신의 무게가 기준치에 도달하면 일정 시간마다 「가속」 효과를 획득합니다.
+        /// (선구자의 【높은 대사율】 가속 구현 방식을 참고합니다.)
         /// </summary>
         public class HamsterConfig
         {
-            // ---- 基础 ----
+            // ---- 기본 ----
             public ConfigEntry<bool> Enabled { get; private set; }
             public ConfigEntry<int> MaxPlayers { get; private set; }
             public ConfigEntry<int> MinPlayers { get; private set; }
             public ConfigEntry<int> Weight { get; private set; }
 
-            // ---- 我全都要 ----
+            // ---- 전부 내 거야 ----
             public ConfigEntry<int> InitialBackpacks { get; private set; }
             public ConfigEntry<float> WeightThreshold { get; private set; }
             public ConfigEntry<float> SprintIntervalSeconds { get; private set; }
@@ -2083,7 +2099,7 @@ public void Initialize(ConfigFile config)
             public ConfigEntry<float> ExtraStaminaIntervalSeconds { get; private set; }
             public ConfigEntry<float> ExtraStamina { get; private set; }
 
-            // ---- 清仓止损 ----
+            // ---- 재고 정리 ----
             public ConfigEntry<float> CleanseInjuryThreshold { get; private set; }
             public ConfigEntry<float> CleanseCooldown { get; private set; }
             public ConfigEntry<bool> CleansePreferFood { get; private set; }
@@ -2136,24 +2152,27 @@ public void Initialize(ConfigFile config)
         }
 
         /// <summary>
-        /// 救火队员（Firefighter）：【温暖臂膀】背起玩家时周期性为「自身与所背玩家」治疗损伤；
-        /// 【火线救援】每有玩家进入昏迷（倒地，非死亡）时，为每名存活救火队员安排一次延迟救援 ——
-        /// 到点后施加一次无敌效果并传送到该昏迷玩家处，背起该玩家时再一次性给予加速与额外体力；
-        /// 【尽职尽责】每有「人类玩家」死亡，自身增加配置的石化值（带冷却；骷髅玩家死亡不触发）。
+        /// 소방관(Firefighter):
+        /// 【따뜻한 팔】플레이어를 등에 업으면 일정 주기마다 자신과 업힌 플레이어의 손상을 치료합니다.
+        /// 【화재 현장 구조】플레이어가 기절 상태(쓰러짐, 사망 제외)가 되면 생존한 소방관마다 지연 구조를 예약합니다.
+        /// 예약 시간이 되면 무적 효과를 한 번 적용하고 해당 기절 플레이어의 위치로 순간이동합니다.
+        /// 그 플레이어를 등에 업으면 가속과 추가 체력을 한 번 지급합니다.
+        /// 【맡은 바 임무】인간 플레이어가 사망할 때마다 자신의 석화 수치가 설정된 만큼 증가합니다.
+        /// (재사용 대기시간이 있으며, 해골 플레이어의 사망은 발동 조건에 포함되지 않습니다.)
         /// </summary>
         public class FirefighterConfig
         {
-            // ---- 基础 ----
+            // ---- 기본 ----
             public ConfigEntry<bool> Enabled { get; private set; }
             public ConfigEntry<int> MaxPlayers { get; private set; }
             public ConfigEntry<int> MinPlayers { get; private set; }
             public ConfigEntry<int> Weight { get; private set; }
 
-            // ---- 温暖臂膀 ----
+            // ---- 따뜻한 팔 ----
             public ConfigEntry<float> WarmIntervalSeconds { get; private set; }
             public ConfigEntry<float> WarmHealDebuff { get; private set; }
 
-            // ---- 火线救援 ----
+            // ---- 화재 현장 구조 ----
             public ConfigEntry<string> RescueInvincibleItem { get; private set; }
             public ConfigEntry<float> RescueSprintDrowsyClearAmount { get; private set; }
             public ConfigEntry<float> RescueDelaySeconds { get; private set; }
@@ -2161,19 +2180,19 @@ public void Initialize(ConfigFile config)
             public ConfigEntry<float> RescueCooldownSeconds { get; private set; }
             public ConfigEntry<int> RescuePetrifyReduce { get; private set; }
 
-            // ---- 尽职尽责 ----
+            // ---- 맡은 바 임무 ----
             public ConfigEntry<float> DutyPetrify { get; private set; }
             public ConfigEntry<float> DutyCooldownSeconds { get; private set; }
             public ConfigEntry<float> DutyDrowsyInstead { get; private set; }
             public ConfigEntry<float> DutyDrowsyPetrifyThreshold { get; private set; }
 
-            // ---- 精壮体魄 ----
+            // ---- 강인한 신체 ----
             public ConfigEntry<float> SturdyIntervalSeconds { get; private set; }
             public ConfigEntry<float> SturdyDebuffReduce { get; private set; }
 
             public void Initialize(ConfigFile config)
             {
-                // ---------------- 基础 ----------------
+                // ---------------- 기본 ----------------
                 Enabled = BindL(config, "救火队员", "启用职业", true,
                     "是否启用「救火队员」职业。");
                 MaxPlayers = BindL(config, "救火队员", "最大人数", 1,
@@ -2183,7 +2202,7 @@ public void Initialize(ConfigFile config)
                 Weight = BindL(config, "救火队员", "抽取权重", 10,
                     "随机分配时「救火队员」被抽中的权重。默认 10。");
 
-                // ---------------- 温暖臂膀 ----------------
+                // ---------------- 따뜻한 팔  ----------------
                 WarmIntervalSeconds = BindL(config, "救火队员", "温暖臂膀-间隔", 20f,
                     "【温暖臂膀】背起玩家时，每隔多少秒结算一次治疗（秒）。默认 20。设为 0 或负数关闭。");
                 WarmHealDebuff = BindL(config, "救火队员", "温暖臂膀-减负面", 0.025f,
@@ -2191,7 +2210,7 @@ public void Initialize(ConfigFile config)
                     "作用项：损伤 / 中毒 / 孢子 / 寒冷 / 炎热 / 困倦 / 蛛网 / 捕蝇草（不含饥饿、诅咒、石化）。\n" +
                     "荆棘与箭无法由主机下发，因此不在作用项内。只作用于被背者，不再治疗自身。");
 
-                // ---------------- 火线救援 ----------------
+                // ---------------- 화재 현장 구조 ----------------
                 RescueInvincibleItem = BindL(config, "救火队员", "火线救援-无敌物品", "FortifiedMilk",
                     "【火线救援】每有玩家进入昏迷（倒地，非死亡）时，发放给救火队员的无敌物品预制体名。\n" +
                     "默认 FortifiedMilk = 奶白金（原版无敌效果）。优先放入空物品栏，三栏全满时在脚下生成。");
@@ -2211,7 +2230,7 @@ public void Initialize(ConfigFile config)
                 RescuePetrifyReduce = BindL(config, "救火队员", "火线救援-减石化", 5,
                     "【火线救援】背起等待救援的昏迷玩家时，救火队员自身立即降低的石化（整数百分比，默认 5 = 5 点）。设为 0 关闭。");
 
-                // ---------------- 尽职尽责 ----------------
+                // ---------------- 맡은 바 임무 ----------------
                 DutyPetrify = BindL(config, "救火队员", "尽职尽责-石化", 0.10f, "【尽职尽责】每有「人类玩家」死亡（真正死亡，昏迷不算；骷髅玩家不算）时，所有救火队员各自增加的石化值（0.10 = 10 点）。默认 0.10。设为 0 关闭。\n本局内每名玩家的「首次死亡」不触发此效果（按人头各自豁免）。");
                 DutyCooldownSeconds = BindL(config, "救火队员", "尽职尽责-冷却", 30f,
                     "【尽职尽责】每名救火队员两次石化之间的最短间隔（秒）。默认 30。\n" +
@@ -2221,7 +2240,7 @@ public void Initialize(ConfigFile config)
                 DutyDrowsyPetrifyThreshold = BindL(config, "救火队员", "尽职尽责-高石化阈值", 0.50f,
                     "【尽职尽责】触发「改为困倦」所需的自身石化下限（0.50 = 50 点）。默认 0.50。");
 
-                // ---------------- 精壮体魄 ----------------
+                // ---------------- 강인한 신체 ----------------
                 SturdyIntervalSeconds = BindL(config, "救火队员", "精壮体魄-间隔", 8f,
                     "【精壮体魄】每隔多少秒为自身削减一次各项负面（秒）。默认 8。设为 0 或负数关闭。");
                 SturdyDebuffReduce = BindL(config, "救火队员", "精壮体魄-减负面", 0.025f,
@@ -2231,19 +2250,22 @@ public void Initialize(ConfigFile config)
         }
 
         /// <summary>
-        /// 自恋狂（Narcissist）：【化妆盒】每次进入新关卡获得 3 个防晒喷雾（强制覆盖 3 个物品栏）；
-        /// 【精致】开局自带初始诅咒、每用完 1 瓶防晒喷雾 +额外体力、每次获得防晒状态 +额外体力；
-        /// 【化学中毒】每用完 1 瓶防晒喷雾 +石化。
+        /// 나르시시스트(Narcissist):
+        /// 【화장품 상자】새로운 구역에 진입할 때마다 선크림 스프레이 3개를 획득합니다.
+        /// (인벤토리 슬롯 3개를 강제로 덮어씁니다.)
+        /// 【세련됨】시작 시 기본 저주를 보유하며, 선크림 스프레이를 1개 사용할 때마다 추가 체력을 얻습니다.
+        /// 또한 선크림 효과를 얻을 때마다 추가 체력을 얻습니다.
+        /// 【화학 중독】선크림 스프레이를 1개 사용할 때마다 석화가 증가합니다.
         /// </summary>
         public class NarcissistConfig
         {
-            // ---- 基础 ----
+            // ---- 기본 ----
             public ConfigEntry<bool> Enabled { get; private set; }
             public ConfigEntry<int> MaxPlayers { get; private set; }
             public ConfigEntry<int> MinPlayers { get; private set; }
             public ConfigEntry<int> Weight { get; private set; }
 
-            // ---- 化妆盒 / 精致 / 化学中毒 ----
+            // ---- 화장품 상자 / 세련됨 / 화학 중독 ----
             public ConfigEntry<int> SunscreenCount { get; private set; }
             public ConfigEntry<string> SunscreenItem { get; private set; }
             public ConfigEntry<float> RefinedInitCurse { get; private set; }
@@ -2252,7 +2274,7 @@ public void Initialize(ConfigFile config)
             public ConfigEntry<float> SunscreenStatusCooldown { get; private set; }
             public ConfigEntry<float> ChemicalPetrify { get; private set; }
 
-            // ---- 精致（层数 / 温暖）/ 医美 / 完美妆容（v1.2.0）----
+            // ---- 세련됨 (중첩 / 온기) / 성형 / 완벽한 화장 (v1.2.0) ----
             public ConfigEntry<int> RefinedStackCap { get; private set; }
             public ConfigEntry<int> RefinedInfiniteEveryBottles { get; private set; }
             public ConfigEntry<string> RefinedWarmItem { get; private set; }
@@ -2329,18 +2351,20 @@ public void Initialize(ConfigFile config)
         }
 
         /// <summary>
-        /// 独狼（LoneWolf）：【独行长路】身边没有其他玩家时，每 30 秒 +额外体力；
-        /// 身边有玩家时，每秒 +困倦（两条按距离互斥）。
+        /// 외톨이(LoneWolf):
+        /// 【고독한 여정】주변에 다른 플레이어가 없으면 30초마다 추가 체력을 얻습니다.
+        /// 주변에 플레이어가 있으면 매초 졸음이 증가합니다.
+        /// (두 효과는 거리에 따라 서로 배타적으로 적용됩니다.)
         /// </summary>
         public class LoneWolfConfig
         {
-            // ---- 基础 ----
+            // ---- 기본 ----
             public ConfigEntry<bool> Enabled { get; private set; }
             public ConfigEntry<int> MaxPlayers { get; private set; }
             public ConfigEntry<int> MinPlayers { get; private set; }
             public ConfigEntry<int> Weight { get; private set; }
 
-            // ---- 独行长路 ----
+            // ---- 고독한 여정 ----
             public ConfigEntry<float> SoloIntervalSeconds { get; private set; }
             public ConfigEntry<float> SoloRadius { get; private set; }
             public ConfigEntry<float> SoloExtraStamina { get; private set; }
@@ -2348,7 +2372,7 @@ public void Initialize(ConfigFile config)
             public ConfigEntry<float> NearbyDrowsyInterval { get; private set; }
             public ConfigEntry<float> NearbyDrowsy { get; private set; }
 
-            // ---- 层数 / 篝火豁免 / 独狼归队（v1.2.0）----
+            // ---- 중첩 / 모닥불 면제 / 외톨이의 복귀 (v1.2.0) ----
             public ConfigEntry<int> StackCap { get; private set; }
             public ConfigEntry<int> CampfireSafeLevels { get; private set; }
             public ConfigEntry<float> CampfireSafeRadius { get; private set; }
@@ -2416,27 +2440,29 @@ public void Initialize(ConfigFile config)
         }
 
         /// <summary>
-        /// 炮手（Gunner）：【开炮】每次进入新关卡 +1 童子军大炮、每 3 分钟 +1 童子军大炮；
-        /// 【炸膛】每次受到损伤（损伤状态增加）时 +1 炸药（优先物品栏，全满则塞主手并握住）；
-        /// 【火力】被大炮发射的玩家若在炮手半径内，立即获得一次加速并绑上气球。
+        /// 포수(Gunner):
+        /// 【포격】새로운 구역에 진입할 때마다 스카우트 대포 1개를 획득하며, 3분마다 1개를 추가로 획득합니다.
+        /// 【포신 폭발】손상을 입을 때마다(손상 상태가 증가할 때마다) 폭발물 1개를 획득합니다.
+        /// (인벤토리에 우선 넣으며, 인벤토리가 가득 차면 주 손에 넣어 쥡니다.)
+        /// 【화력】대포에 발사된 플레이어가 포수의 효과 범위 안에 있으면 즉시 가속 효과를 얻고 풍선에 묶입니다.
         /// </summary>
         public class GunnerConfig
         {
-            // ---- 基础 ----
+            // ---- 기본 ----
             public ConfigEntry<bool> Enabled { get; private set; }
             public ConfigEntry<int> MaxPlayers { get; private set; }
             public ConfigEntry<int> MinPlayers { get; private set; }
             public ConfigEntry<int> Weight { get; private set; }
 
-            // ---- 开炮 ----
+            // ---- 포격 ----
             public ConfigEntry<int> LevelCannonCount { get; private set; }
             public ConfigEntry<float> CannonIntervalSeconds { get; private set; }
             public ConfigEntry<int> CannonCount { get; private set; }
 
-            // ---- 炸膛 ----
+            // ---- 포신 폭발 ----
             public ConfigEntry<int> ExplosiveCount { get; private set; }
 
-            // ---- 火力 ----
+            // ---- 화력 ----
             public ConfigEntry<float> FireRadius { get; private set; }
             public ConfigEntry<int> FireBalloonCount { get; private set; }
             public ConfigEntry<float> FireBalloonLifetimeSeconds { get; private set; }
@@ -2482,21 +2508,25 @@ public void Initialize(ConfigFile config)
         }
 
         /// <summary>
-        /// 乐队成员（Band）：【乐器】拾取物品会被替换成小号 / 童军领队的号角 / 友谊喇叭，
-        /// 并每 30 秒按身背的乐器数量结算额外体力（三种齐全再给一次加速）；
-        /// 【演奏】吹响乐器时对半径内玩家加成，持续吹响再触发一次更强效果；
-        /// 【乐队】附近有其他乐队成员时获得额外体力 / 清除困倦，并放大【演奏】半径；
-        /// 【体弱】开局自带初始诅咒。
+        /// 밴드(Band):
+        /// 【악기】아이템을 획득하면 트럼펫 / 스카우트 대장의 나팔 / 우정의 나팔로 교체됩니다.
+        /// 등에 멘 악기의 개수에 따라 30초마다 추가 체력을 정산합니다.
+        /// (세 종류를 모두 갖추면 가속 효과도 한 번 추가로 얻습니다.)
+        /// 【연주】악기를 불면 효과 범위 안의 플레이어에게 이로운 효과를 줍니다.
+        /// 계속해서 악기를 불면 더 강력한 효과가 추가로 발동합니다.
+        /// 【밴드】주변에 다른 밴드 직업 플레이어가 있으면 추가 체력을 얻고 졸음이 제거되며,
+        /// 【연주】의 효과 범위도 넓어집니다.
+        /// 【허약함】시작 시 기본 저주를 보유합니다.
         /// </summary>
         public class BandConfig
         {
-            // ---- 基础 ----
+            // ---- 기본 ----
             public ConfigEntry<bool> Enabled { get; private set; }
             public ConfigEntry<int> MaxPlayers { get; private set; }
             public ConfigEntry<int> MinPlayers { get; private set; }
             public ConfigEntry<int> Weight { get; private set; }
 
-            // ---- 乐器 ----
+            // ---- 악기 ----
             public ConfigEntry<int> InstrumentNoChangeWeight { get; private set; }
             public ConfigEntry<int> InstrumentBugleWeight { get; private set; }
             public ConfigEntry<int> InstrumentScoutmasterWeight { get; private set; }
@@ -2507,7 +2537,7 @@ public void Initialize(ConfigFile config)
             public ConfigEntry<float> ScoutmasterExtraStamina { get; private set; }
             public ConfigEntry<float> MagicExtraStamina { get; private set; }
 
-            // ---- 演奏 ----
+            // ---- 연주 ----
             public ConfigEntry<float> BlowRadius { get; private set; }
             public ConfigEntry<float> BlowExtraStamina { get; private set; }
             public ConfigEntry<float> BlowCooldown { get; private set; }
@@ -2515,7 +2545,7 @@ public void Initialize(ConfigFile config)
             public ConfigEntry<int> DrowsyEveryBlows { get; private set; }
             public ConfigEntry<float> DrowsyPerBlows { get; private set; }
 
-            // ---- 乐队 ----
+            // ---- 밴드 ----
             public ConfigEntry<float> GroupIntervalSeconds { get; private set; }
             public ConfigEntry<float> GroupRadius { get; private set; }
             public ConfigEntry<float> GroupExtraStamina { get; private set; }
@@ -2523,7 +2553,7 @@ public void Initialize(ConfigFile config)
             public ConfigEntry<float> GroupRadiusBonus { get; private set; }
             public ConfigEntry<float> GroupRadiusBonusCap { get; private set; }
 
-            // ---- 转职（补充效果） ----
+            // ---- 전직 (추가 효과) ----
             public ConfigEntry<bool> TransferEnabled { get; private set; }
             public ConfigEntry<string> TransferItems { get; private set; }
             public ConfigEntry<float> TransferRadius { get; private set; }
@@ -2531,7 +2561,7 @@ public void Initialize(ConfigFile config)
             public ConfigEntry<int> TransferStreakRequired { get; private set; }
             public ConfigEntry<float> TransferChance { get; private set; }
 
-            // ---- 体弱 ----
+            // ---- 허약함 ----
             public ConfigEntry<float> FrailInitCurse { get; private set; }
 
                         public void Initialize(ConfigFile config)
@@ -2623,29 +2653,29 @@ public void Initialize(ConfigFile config)
             }
         }
 
-        /// <summary>领队·迈尔斯残魂（受诅残魂 / 众魂阻挠 / 封印之力 / 零号守则 / 封印解放）。</summary>
+        /// <summary>대장·마일스의 잔혼 (저주받은 잔혼 / 망령들의 방해 / 봉인의 힘 / 제0호 규칙 / 봉인 해방).</summary>
         public class MilesSoulConfig
         {
-            // ---- 基础 ----
+            // ---- 기본 ----
             public ConfigEntry<bool> Enabled { get; private set; }
             public ConfigEntry<int> MaxPlayers { get; private set; }
             public ConfigEntry<int> MinPlayers { get; private set; }
             public ConfigEntry<int> Weight { get; private set; }
 
-            // ---- 受诅残魂 ----
+            // ---- 저주받은 잔혼 ----
             public ConfigEntry<float> InitCurse { get; private set; }
             public ConfigEntry<bool> CurseProtectEnabled { get; private set; }
             public ConfigEntry<float> CurseCheckInterval { get; private set; }
             public ConfigEntry<bool> PandoraImmune { get; private set; }
             public ConfigEntry<bool> BeachOnly { get; private set; }
 
-            // ---- 众魂阻挠 ----
+            // ---- 망령들의 방해 ----
             public ConfigEntry<float> CursePerLevel { get; private set; }
             public ConfigEntry<int> GemUsesPerScoutmaster { get; private set; }
             public ConfigEntry<float> ScoutmasterSpawnDistance { get; private set; }
             public ConfigEntry<float> ScoutmasterChaseTime { get; private set; }
 
-            // ---- 封印之力 ----
+            // ---- 봉인의 힘 ----
             public ConfigEntry<bool> SealEnabled { get; private set; }
             public ConfigEntry<string> SpecialItems { get; private set; }
             public ConfigEntry<float> RemoteGemPetrifyThreshold { get; private set; }
@@ -2668,7 +2698,7 @@ public void Initialize(ConfigFile config)
             public ConfigEntry<float> AmbitionFirstCurse { get; private set; }
             public ConfigEntry<float> PowerCurse { get; private set; }
 
-            // ---- 零号守则 ----
+            // ---- 제0호 규칙 ----
             public ConfigEntry<bool> RuleZeroHealAssist { get; private set; }
             public ConfigEntry<float> RuleZeroHealAssistExtraStamina { get; private set; }
             public ConfigEntry<string> RuleZeroInvincibleItem { get; private set; }
@@ -2678,7 +2708,7 @@ public void Initialize(ConfigFile config)
             public ConfigEntry<float> RuleZeroNearbyRadius { get; private set; }
             public ConfigEntry<float> RuleZeroNearbyStamina { get; private set; }
 
-            // ---- 封印解放 ----
+            // ---- 봉인 해방 ----
             public ConfigEntry<bool> SealReleaseEnabled { get; private set; }
             public ConfigEntry<float> SealReleaseExtraStamina { get; private set; }
 
@@ -2814,35 +2844,39 @@ public void Initialize(ConfigFile config)
         }
 
         /// <summary>
-        /// 区（Qu）：【！？区区？！】（攀爬湿滑 + 死亡产虫）/【分解者】/【区块链】/【好多区】/【区毒不食子】。
+        /// 감염자:【 감염자 】(미끄러운 등반 + 사망 시 벌레 생성) / 【분해자】 / 【블록체인】 / 【수많은 감염자】 / 【감염자 독은 자식을 해치지 않는다】.
         ///
-        /// 说明：本职业不含音效效果（PEAK 音效完全本地、不经网络传输音频，本模组又只装在主机上
-        /// ⇒ 客机侧不可能替换/播放，收益过低）。攀爬的「速度减慢」同样无法实现
-        /// （`climbMod` 的倍率在攀爬者本机按射线命中表面结算，主机改不了），
-        /// 故以「周期性强制中断攀爬（跳舞 / 脱手）」等效实现「体力消耗增加」。
+        /// 설명: 이 직업에는 효과음 관련 기능이 없습니다.
+        /// (PEAK의 효과음은 완전히 로컬에서 재생되며 네트워크로 오디오가 전송되지 않습니다.
+        /// 이 모드는 호스트에만 설치되므로 클라이언트 측에서 효과음을 교체하거나 재생할 수 없어 실익이 적습니다.)
+        /// 등반 중 「속도 감소」 효과도 구현할 수 없습니다.
+        /// (`climbMod` 배율은 등반하는 플레이어의 클라이언트에서 광선이 충돌한 표면을 기준으로 계산되므로
+        /// 호스트가 변경할 수 없습니다.)
+        /// 따라서 「주기적으로 등반을 강제로 중단시키기(춤추기 / 손 놓기)」 방식으로
+        /// 「체력 소모 증가」 효과를 대신 구현합니다.
         /// </summary>
         public class QuConfig
         {
-            // ---- 基础 ----
+            // ---- 기본 ----
             public ConfigEntry<bool> Enabled { get; private set; }
             public ConfigEntry<int> MaxPlayers { get; private set; }
             public ConfigEntry<int> MinPlayers { get; private set; }
             public ConfigEntry<int> Weight { get; private set; }
 
-            // ---- 【！？区区？！】攀爬湿滑 ----
+            // ---- 【감염자】미끄러운 등반 ----
             public ConfigEntry<bool> ClimbEnabled { get; private set; }
             public ConfigEntry<float> ClimbInterval { get; private set; }
             public ConfigEntry<bool> ClimbIgnoreAids { get; private set; }
 
-            // ---- 【！？区区？！】死亡产虫 ----
+            // ---- 【감염자】사망 시 벌레 생성 ----
             public ConfigEntry<bool> DeathWormEnabled { get; private set; }
 
-            // ---- 【分解者】 ----
+            // ---- 【분해자】 ----
             public ConfigEntry<bool> DecomposerEnabled { get; private set; }
             public ConfigEntry<float> DecomposerHunger { get; private set; }
             public ConfigEntry<string> DecomposerItems { get; private set; }
 
-            // ---- 【区块链】 ----
+            // ---- 【블록체인】 ----
             public ConfigEntry<bool> BlockchainEnabled { get; private set; }
             public ConfigEntry<float> BlockchainInterval { get; private set; }
             public ConfigEntry<float> BlockchainSelfSporeClear { get; private set; }
@@ -2855,7 +2889,7 @@ public void Initialize(ConfigFile config)
             public ConfigEntry<float> BlockchainConvertThreshold { get; private set; }
             public ConfigEntry<bool> BlockchainRewardWorm { get; private set; }
 
-            // ---- 【好多区】 ----
+            // ---- 【수많은 감염자】 ----
             public ConfigEntry<bool> ManyQuEnabled { get; private set; }
             public ConfigEntry<int> ManyQuTriggerCount { get; private set; }
             public ConfigEntry<float> ManyQuInterval { get; private set; }
@@ -2868,7 +2902,7 @@ public void Initialize(ConfigFile config)
             public ConfigEntry<int> ManyQuSpeedQuCount { get; private set; }
             public ConfigEntry<int> ManyQuInfiniteQuCount { get; private set; }
 
-            // ---- 【区毒不食子】 ----
+            // ---- 【감염자 독은 자식을 해치지 않는다】 ----
             public ConfigEntry<bool> ToxinEnabled { get; private set; }
             public ConfigEntry<float> ToxinCurse { get; private set; }
 
@@ -3036,7 +3070,7 @@ public void Initialize(ConfigFile config)
         }
 
         // ===============================================================
-        // 太空人（Astronaut）
+        // 우주비행사(Astronaut)
         // ===============================================================
         public class AstronautConfig
         {
@@ -3152,7 +3186,7 @@ public void Initialize(ConfigFile config)
 
         }
 
-                // ===============================================================
+        // ===============================================================
         // 중독왕（Langwang）
         // ===============================================================
         public class LangwangConfig
@@ -3241,7 +3275,7 @@ public void Initialize(ConfigFile config)
             }
         }
         // ===============================================================
-        // 程序员（Programmer）：【BUG】/【溢出】/【熬夜】/【开挂】
+        // 프로그래머(Programmer): 【버그】/【오버플로】/【밤샘】/【치트】
         // ===============================================================
                 public class ProgrammerConfig
         {
@@ -3353,7 +3387,7 @@ public void Initialize(ConfigFile config)
             }
         }
 
-                // ===============================================================
+        // ===============================================================
         // 혼돈의 엔더맨（Chaos Enderman）
         // ===============================================================
         public class ChaosEndermanConfig
@@ -3447,7 +3481,7 @@ public void Initialize(ConfigFile config)
         }
     
         // ===============================================================
-        // 石像鬼（Gargoyle）：【石躯】/【石化】/【破壳】/【畏光】/【守护】
+        // 가고일(Gargoyle): 【돌의 육체】/【석화】/【껍질 깨기】/【빛 공포】/【수호】
         // ===============================================================
                 public class GargoyleConfig
         {
@@ -3670,7 +3704,7 @@ public void Initialize(ConfigFile config)
         }
 
         // ===============================================================
-        // 炼金术士（Alchemist）：【等价交换】/【能量汲取】/【贤者之石】/【禁忌炼成】
+        // 연금술사(Alchemist): 【등가 교환】/【에너지 흡수】/【현자의 돌】/【금단의 연성】
         // ===============================================================
                 public class AlchemistConfig
         {
