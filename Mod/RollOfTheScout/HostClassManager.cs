@@ -15787,8 +15787,7 @@ namespace RollOfTheScout
                 $"[RollOfTheScout] 没吃的赶紧戒：{Nick(target)} 连续食用荔莓 {streak} 次（&gt;{threshold}），" +
                 $"职业 {ClassLedger.Describe(oldType)} → 榔王。");
             ShowToast(
-                $"{Nick(target)} quit-or-die: {ClassLedger.DescribeEnglish(oldType)} → Langwang\n"
-                + $"{Nick(target)} 没吃的赶紧戒：{ClassLedger.Describe(oldType)} → 榔王");
+                $"{Nick(target)} 랑왕 전직: {ClassLedger.Describe(oldType)} → {ClassLedger.Describe(ClassType.Langwang)}");
         }
 
         // ---------------------------------------------------------------
