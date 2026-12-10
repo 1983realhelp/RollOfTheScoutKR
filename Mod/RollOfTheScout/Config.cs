@@ -432,43 +432,51 @@ DrowsyClearAmount = BindL(config, "先驱", "高代谢-加速后清除困倦", 0
             public ConfigEntry<float> InitCurseAmount { get; private set; }
             public ConfigEntry<float> InitPetrifyAmount { get; private set; }
             public ConfigEntry<int> RevivePetrifyFixed { get; private set; }
-
+       
             public void Initialize(ConfigFile config)
             {
-                Enabled = BindL(config, "后勤", "启用职业", true, "是否启用后勤职业。");
+                Enabled = BindL(config, "后勤", "启用职业", true,
+                    "보급관 직업을 활성화할지 여부입니다.");
                 MaxPlayers = BindL(config, "后勤", "最大人数", 1,
-                    "后勤最多分配给几名玩家。设为 0 表示不限制。");
+                    "보급관을 최대 몇 명에게 배정할지 설정합니다. 0으로 설정하면 인원 제한이 없습니다.");
                 MinPlayers = BindL(config, "后勤", "最小人数", 0,
-                    "后勤最少分配给几名玩家。人数不足时会优先补齐该职业。");
-                Weight = BindL(config, "后勤", "抽取权重", 10, "随机分配时后勤被抽中的权重。");
+                    "보급관을 최소 몇 명에게 배정할지 설정합니다. 인원이 부족하면 해당 직업을 우선 배정합니다.");
+                Weight = BindL(config, "后勤", "抽取权重", 10,
+                    "무작위 직업 배정 시 보급관이 선택될 가중치입니다.");
                 AirdropIntervalSeconds = BindL(config, "后勤", "空投-触发间隔", 90f,
-                    "紧急空投：自动触发的间隔（秒），默认 90 = 1.5 分钟。");
-                AirdropCount = BindL(config, "后勤", "空投-每次数量", 1, "紧急空投：每次发放的物品数量。");
+                    "긴급 공수: 아이템을 자동 지급하는 간격(초)입니다. 기본값은 90초(1분 30초)입니다.");
+                AirdropCount = BindL(config, "后勤", "空投-每次数量", 1,
+                    "긴급 공수: 한 번 발동할 때 지급하는 아이템의 수량입니다.");
                 AirdropPool = BindL(config, "后勤", "空投-物品池",
                     "RopeSpool,ClimbingSpike,Lantern,Torch,Parasol,Flare,RescueHook,Glider,Parachute,RopeShooter,ChainShooter,PortableStovetopItem,Balloon,BalloonBunch,Antidote,AloeVera,Heat Pack,Sunscreen,Bandages,MedicinalRoot,FirstAidKit," +
                     "ScoutCookies,Energy Drink,Sports Drink,Compass,Pirate Compass,Guidebook,Binoculars,Candle,Frisbee,Stone,ScoutCannonItem,BingBong",
-                    "紧急空投：可掉落物品的预制体名列表（英文逗号分隔）。留空表示使用全部非禁用物品。\n" +
-                    "名称中含空格的要保留原样（如 Energy Drink）。");
+                    "긴급 공수: 지급 가능한 아이템의 프리팹 이름 목록입니다(영문 쉼표로 구분).\n" +
+                    "비워두면 금지 목록에 포함되지 않은 모든 아이템을 사용합니다.\n" +
+                    "이름에 공백이 포함된 경우 원래 이름을 그대로 유지해야 합니다(예: Energy Drink).");
                 AirdropBlacklist = BindL(config, "后勤", "空投-物品黑名单",
                     "Cheat Compass,Cheat Compass 1,Passport,RescueHook_Infinite," +
                     "Amulet_Healing,Amulet_SuperJump,Amulet_Clone,Amulet_InfiniteStamina,ScoutsHonor",
-                    "紧急空投：物品黑名单（英文逗号分隔），优先级高于物品池。\n" +
-                    "默认排除 5 件童军护符：童军的毅力/进取/盛情/野心/荣耀。");
+                    "긴급 공수: 지급 대상에서 제외할 아이템 목록입니다(영문 쉼표로 구분). 아이템 목록보다 우선 적용됩니다.\n" +
+                    "기본값은 정찰 보석 5종인 끈기, 진취, 환대, 야망, 영광을 제외합니다.");
                 InitialBackpacks = BindL(config, "后勤", "备战充分-初始背包数", 1,
-                    "备战充分：开局初始直接发放的背包类物品数量。\n" +
-                    "每件物品在「背包」与「喷气背包」之间按下方两个权重二选一。");
+                    "철저한 준비: 게임 시작 시 지급할 배낭 계열 아이템의 수량입니다.\n" +
+                    "각 아이템은 아래 두 가중치에 따라 배낭 또는 제트팩 중 하나로 결정됩니다.");
                 BackpackWeight = BindL(config, "后勤", "备战充分-背包权重", 5,
-                    "备战充分：发放的物品为「背包 Backpack」的权重。");
+                    "철저한 준비: 지급 아이템이 일반 배낭(Backpack)으로 결정될 가중치입니다.");
                 JetpackWeight = BindL(config, "后勤", "备战充分-喷气背包权重", 5,
-                    "备战充分：发放的物品为「喷气背包 Jetpack」的权重。\n" +
-                    "与「备战充分-背包权重」默认各 5，即各 50% 概率。");
+                    "철저한 준비: 지급 아이템이 제트팩(Jetpack)으로 결정될 가중치입니다.\n" +
+                    "일반 배낭과 제트팩의 기본 가중치는 각각 5로, 두 아이템이 선택될 확률은 각각 50%입니다.");
                 InitCurseAmount = BindL(config, "后勤", "积损-初始诅咒", 0.10f,
-                    "积损：开局初始诅咒（0.10 = 10 点）。");
+                    "누적된 부담: 게임 시작 시 적용되는 초기 저주 수치입니다. 0.10은 10점을 의미합니다.");
                 InitPetrifyAmount = BindL(config, "后勤", "积损-初始石化", 0.70f,
-                    "积损：开局初始石化（0.70 = 70 点）。");
+                    "누적된 부담: 게임 시작 시 적용되는 초기 석화 수치입니다. 0.70은 70점을 의미합니다.");
                 RevivePetrifyFixed = BindL(config, "后勤", "复活继承-石化值", 70,
-                    "后勤不再继承死亡瞬间的石化值，而是在每次复活后把石化「设置」为该固定值（0~100）。\n" +
-                    "例：死亡时石化 100 → 复活后石化 = 70（而不是 25 + 70 = 95 导致立刻再次石化死亡）。");
+                    "부활 시 석화 고정값: 보급관은 사망 당시의 석화 수치를 이어받지 않고, 부활할 때마다 이 값으로 석화 수치가 설정됩니다(0~100).\n" +
+                    "예: 사망 당시 석화 100 → 부활 후 석화 70.\n" +
+                    "사망 당시 석화 25 → 부활 후 석화 70.\n" +
+                    "사망 당시 석화 수치에 값을 더하는 방식이 아니라 지정한 값으로 설정합니다.");
+            }
+
             }
         }
 
@@ -495,45 +503,53 @@ DrowsyClearAmount = BindL(config, "先驱", "高代谢-加速后清除困倦", 0
             public ConfigEntry<float> EmpathyDamage { get; private set; }
             public ConfigEntry<float> EmpathyCooldown { get; private set; }
 
+            
             public void Initialize(ConfigFile config)
             {
-                Enabled = BindL(config, "医生", "启用职业", true, "是否启用医生职业。");
+                Enabled = BindL(config, "医生", "启用职业", true,
+                    "의사 직업을 활성화할지 여부입니다.");
                 MaxPlayers = BindL(config, "医生", "最大人数", 1,
-                    "医生最多分配给几名玩家。设为 0 表示不限制。");
+                    "의사를 최대 몇 명에게 배정할지 설정합니다. 0으로 설정하면 인원 제한이 없습니다.");
                 MinPlayers = BindL(config, "医生", "最小人数", 0,
-                    "医生最少分配给几名玩家。人数不足时会优先补齐该职业。");
-                Weight = BindL(config, "医生", "抽取权重", 10, "随机分配时医生被抽中的权重。");
+                    "의사를 최소 몇 명에게 배정할지 설정합니다. 인원이 부족하면 해당 직업을 우선 배정합니다.");
+                Weight = BindL(config, "医生", "抽取权重", 10,
+                    "무작위 직업 배정 시 의사가 선택될 가중치입니다.");
                 BackpackItemCount = BindL(config, "医生", "背包物品数", 4,
-                    "随身医疗箱：每次进入新关卡时直接装备到该玩家身上的背包内装入几件物品（背包容量 4）。\n" +
-                    "物品在下方物品池中按权重「独立随机」抽取，允许重复。");
-                BandagesWeight = BindL(config, "医生", "物品权重-绷带", 8, "物品池权重：绷带 Bandages。");
-                MedicinalRootWeight = BindL(config, "医生", "物品权重-药用根茎", 6, "物品池权重：药用根茎 MedicinalRoot。");
-                FirstAidKitWeight = BindL(config, "医生", "物品权重-医疗箱", 5, "物品池权重：医疗箱 FirstAidKit。");
-                CureAllWeight = BindL(config, "医生", "物品权重-万灵药", 1, "物品池权重：万灵药 Cure-All。");
-                HealingPuffShroomWeight = BindL(config, "医生", "物品权重-灵药菇", 5, "物品池权重：灵药菇 HealingPuffShroom。");
+                    "휴대용 의료품: 새로운 지역에 진입할 때마다 의사에게 지급되는 배낭에 넣을 아이템 수량입니다. 배낭 용량은 4칸입니다.\n" +
+                    "아래 아이템 목록에서 각 아이템을 가중치에 따라 독립적으로 무작위 추첨합니다. 같은 아이템이 중복으로 선택될 수 있습니다.");
+                BandagesWeight = BindL(config, "医生", "物品权重-绷带", 8,
+                    "의료품 추첨 가중치: 붕대(Bandages).");
+                MedicinalRootWeight = BindL(config, "医生", "物品权重-药用根茎", 6,
+                    "의료품 추첨 가중치: 약용 뿌리(MedicinalRoot).");
+                FirstAidKitWeight = BindL(config, "医生", "物品权重-医疗箱", 5,
+                    "의료품 추첨 가중치: 구급상자(FirstAidKit).");
+                CureAllWeight = BindL(config, "医生", "物品权重-万灵药", 1,
+                    "의료품 추첨 가중치: 만병통치약(Cure-All).");
+                HealingPuffShroomWeight = BindL(config, "医生", "物品权重-灵药菇", 5,
+                    "의료품 추첨 가중치: 치유 버섯(HealingPuffShroom).");
                 PoisonReduceInterval = BindL(config, "医生", "毒理学-触发间隔", 3f,
-                    "毒理学（原「毒性熟悉」）：触发间隔（秒）。");
+                    "독성학: 독과 포자 수치를 감소시키는 효과의 발동 간격(초)입니다.");
                 PoisonReduceRadius = BindL(config, "医生", "毒理学-作用半径", 5f,
-                    "毒理学（原「毒性熟悉」）：作用半径（米）。");
+                    "독성학: 효과가 적용되는 범위(미터)입니다.");
                 PoisonReduceAlly = BindL(config, "医生", "毒理学-队友削减量", 0.025f,
-                    "毒理学（原「毒性熟悉」）：对队友削减的中毒/孢子（0.025 = 2.5 点）。");
+                    "독성학: 주변 팀원의 독과 포자 수치를 감소시키는 양입니다. 0.025는 2.5점을 의미합니다.");
                 PoisonReduceSelfMultiplier = BindL(config, "医生", "毒理学-自身倍率", 1f,
-                    "毒理学（原「毒性熟悉」）：对自身削减的倍率（1 = 与队友相同）。");
+                    "독성학: 의사 본인에게 적용되는 감소량 배율입니다. 1은 팀원과 동일한 양을 의미합니다.");
                 NursingInterval = BindL(config, "医生", "护理学-触发间隔", 8f,
-                    "护理学：每隔多少秒对半径内所有玩家治疗一次损伤（秒），默认 8。");
+                    "간호: 일정 범위 안의 모든 플레이어에게 부상 치료 효과를 적용하는 간격(초)입니다. 기본값은 8초입니다.");
                 NursingRadius = BindL(config, "医生", "护理学-作用半径", 5f,
-                    "护理学：作用半径（米），默认 5。");
+                    "간호: 부상 치료 효과가 적용되는 범위(미터)입니다. 기본값은 5m입니다.");
                 NursingAlly = BindL(config, "医生", "护理学-队友削减量", 0.025f,
-                    "护理学：对半径内队友削减（治疗）的损伤（0.025 = 2.5 点）。");
+                    "간호: 범위 안에 있는 팀원의 부상을 감소시키는 양입니다. 0.025는 2.5점을 의미합니다.");
                 NursingSelfMultiplier = BindL(config, "医生", "护理学-自身倍率", 1f,
-                    "护理学：对医生自身削减（治疗）的倍率（1 = 与队友相同）。");
+                    "간호: 의사 본인에게 적용되는 부상 감소량 배율입니다. 1은 팀원과 동일한 양을 의미합니다.");
                 EmpathyDamage = BindL(config, "医生", "共情-自身损伤", 0.10f,
-                    "共情：队友真正死亡时自身受到的损伤（0.10 = 10 点）。\n" +
-                    "注意：仅「死亡」触发，队友昏迷倒地待救不触发。");
+                    "공감: 팀원이 완전히 사망했을 때 의사 본인이 입는 부상 수치입니다. 0.10은 10점을 의미합니다.\n" +
+                    "주의: 팀원이 기절해 구조를 기다리는 상태에서는 발동하지 않으며, 실제로 사망했을 때만 발동합니다.");
                 EmpathyCooldown = BindL(config, "医生", "共情-冷却", 5f,
-                    "共情：医生受到一次共情损伤后的冷却时间（秒）。\n" +
-                    "冷却期间即使再有队友死亡，该医生也不会再次受到共情损伤，\n" +
-                    "用于避免「一次死亡多人 → 医生被反复扣损伤而暴毙」。设为 0 关闭冷却。");
+                    "공감: 공감 효과로 부상을 입은 후 다음 효과가 발동하기까지의 대기시간(초)입니다.\n" +
+                    "대기시간 중 다른 팀원이 사망해도 추가 부상을 입지 않습니다.\n" +
+                    "여러 팀원이 연달아 사망할 때 의사가 반복해서 부상을 입고 사망하는 상황을 방지합니다. 0으로 설정하면 대기시간이 비활성화됩니다.");
             }
         }
 
@@ -560,60 +576,78 @@ DrowsyClearAmount = BindL(config, "先驱", "高代谢-加速后清除困倦", 0
             public ConfigEntry<float> BladeIntervalSeconds { get; private set; }
             public ConfigEntry<float> BladeSprintClearDrowsy { get; private set; }
 
-            public void Initialize(ConfigFile config)
-            {
-                Enabled = BindL(config, "刺客", "启用职业", true, "是否启用刺客职业。默认 true。");
-                MaxPlayers = BindL(config, "刺客", "最大人数", 1,
-                    "刺客最多分配给几名玩家。设为 0 表示不限制。");
-                MinPlayers = BindL(config, "刺客", "最小人数", 0,
-                    "刺客最少分配给几名玩家。人数不足时会优先补齐该职业。");
-                Weight = BindL(config, "刺客", "抽取权重", 5,
-                    "随机分配时刺客被抽中的权重。默认 5。");
-                InitDaggerCount = BindL(config, "刺客", "刺杀-初始匕首数", 1,
-                    "刺杀：开局直接放入该玩家 3 个物品栏的仪式匕首 RitualDagger 数量（默认 1）。");
-                InitBlowgunCount = BindL(config, "刺客", "刺杀-初始吹箭筒数", 1,
-                    "刺杀：开局直接放入该玩家 3 个物品栏的吹箭筒 HealingDart Variant 数量（默认 1）。");
-                PickupDaggerChance = BindL(config, "刺客", "刺杀-拾取变匕首概率", 0.10f,
-                    "刺杀：刺客从世界里拾取任何物品时，该物品被替换为「仪式匕首 / 吹箭筒」的概率（0.10 = 10%）。\n" +
-                    "命中后在本两项权重（刺杀-变匕首权重 / 刺杀-变吹箭筒权重）之间随机取一个作为替换目标。\n" +
-                    "设为 0 关闭（拾取物品保持原样）。仅主机安装即生效，客机零安装。");
-                PickupDaggerWeight = BindL(config, "刺客", "刺杀-变匕首权重", 1,
-                    "刺杀：拾取替换命中概率后，变成仪式匕首 RitualDagger 的权重。默认 1。");
-                PickupBlowgunWeight = BindL(config, "刺客", "刺杀-变吹箭筒权重", 1,
-                    "刺杀：拾取替换命中概率后，变成吹箭筒 HealingDart Variant 的权重。默认 1。\n" +
-                    "两项权重之和为 0 时不替换（保持原物品）。");
-                PickupBlacklist = BindL(config, "刺客", "刺杀-拾取变匕首黑名单",
-                    "HealingDart Variant,Flare,Amulet_Healing,Amulet_SuperJump,Amulet_Clone,Amulet_InfiniteStamina,ScoutsHonor,Mushroom Glow,RitualDagger,Strange Gem",
-                    "刺杀：拾取时永不变成仪式匕首 / 吹箭筒的物品黑名单（预制体名，英文逗号分隔）。\n" +
-                    "默认排除：吹箭筒 HealingDart Variant、信号棒 Flare、" +
-                    "童军的毅力 Amulet_Healing、童军的进取 Amulet_SuperJump、童军的盛情 Amulet_Clone、" +
-                    "童军的野心 Amulet_InfiniteStamina、童军的荣耀 ScoutsHonor、诡异菇 Mushroom Glow、" +
-                    "仪式匕首 RitualDagger（避免新增职业自带的仪式匕首被再次替换）。\n" +
-                    "名称中含空格的要保留原样（如 HealingDart Variant）。留空表示不设黑名单。");
+           
+public void Initialize(ConfigFile config)
+{
+    Enabled = BindL(config, "刺客", "启用职业", true, "암살자 직업의 활성화 여부입니다. 기본값은 true입니다.");
+    MaxPlayers = BindL(config, "刺客", "最大人数", 1,
+        "암살자를 최대 몇 명까지 배정할지 설정합니다. 0으로 설정하면 인원 제한이 없습니다.");
+    MinPlayers = BindL(config, "刺客", "最小人数", 0,
+        "암살자를 최소 몇 명까지 배정할지 설정합니다. 인원이 부족하면 해당 직업을 우선 배정합니다.");
+    Weight = BindL(config, "刺客", "抽取权重", 5,
+        "무작위 직업 배정 시 암살자가 선택될 가중치입니다. 기본값은 5입니다.");
 
-                // ---------------- 【契约】 ----------------
-                ContractIntervalSeconds = BindL(config, "刺客", "契约-羁绊间隔", 30f,
-                    "【契约】每隔多少秒结算一次「刺客在委托人半径内」的羁绊效果（秒）。默认 30。");
-                ContractRadius = BindL(config, "刺客", "契约-羁绊半径", 15f,
-                    "【契约】刺客距离委托人多少米以内时触发羁绊效果（米）。默认 15。");
-                ContractAssassinStamina = BindL(config, "刺客", "契约-刺客额外体力", 0.075f,
-                    "【契约】羁绊触发时刺客获得的额外体力（0.075 = 7.5 点）。默认 0.075。");
-                ContractTargetDebuffReduce = BindL(config, "刺客", "契约-委托人减负面", 0.05f,
-                    "【契约】羁绊触发时委托人各项负面状态的削减量（0.05 = 5 点）。默认 0.05。\n" +
-                    "作用项：损伤 / 中毒 / 孢子 / 寒冷 / 炎热 / 困倦 / 蛛网 / 捕蝇草（不含饥饿、诅咒、石化）。\n" +
-                    "荆棘与箭无法由主机下发，因此不在作用项内。");
-                ContractDeathCurse = BindL(config, "刺客", "契约-死亡诅咒", 0.10f,
-                    "【契约】委托人每次死亡时刺客增加的诅咒（0.10 = 10 点）。默认 0.10。同一关卡内可多次叠加。");
-                ContractClearStamina = BindL(config, "刺客", "契约-达成额外体力", 1.00f,
-                    "【契约】进入新关卡时若上一关委托人从未死亡，刺客获得的额外体力（1.00 = 100 点），" +
-                    "并同时清除诅咒 / 石化以外的所有负面状态。默认 1.00。");
+    InitDaggerCount = BindL(config, "刺客", "刺杀-初始匕首数", 1,
+        "암살: 게임 시작 시 암살자의 인벤토리에 지급되는 의식용 단검(RitualDagger)의 개수입니다. 기본값은 1입니다.");
+    InitBlowgunCount = BindL(config, "刺客", "刺杀-初始吹箭筒数", 1,
+        "암살: 게임 시작 시 암살자의 인벤토리에 지급되는 블로우건(HealingDart Variant)의 개수입니다. 기본값은 1입니다.");
 
-                // ---------------- 【藏刃】 ----------------
-                BladeIntervalSeconds = BindL(config, "刺客", "藏刃-检测间隔", 30f,
-                    "【藏刃】每隔多少秒检测一次「3 个物品栏是否全为武器」（仪式匕首 / 吹箭筒）（秒）。默认 30。");
-                BladeSprintClearDrowsy = BindL(config, "刺客", "藏刃-加速后清除困倦", 0.25f,
-                    "【藏刃】加速效果结束时会清除的困倦值（0.25 = 25 点，与先驱【高代谢】同款）。默认 0.25。");
-            }
+    PickupDaggerChance = BindL(config, "刺客", "刺杀-拾取变匕首概率", 0.10f,
+        "암살: 암살자가 필드에서 아이템을 획득할 때 해당 아이템이 의식용 단검 또는 블로우건으로 바뀔 확률입니다. (0.10 = 10%)\n" +
+        "변환에 성공하면 아래 두 가중치(단검 변환 가중치 / 블로우건 변환 가중치)에 따라 변환할 아이템을 무작위로 결정합니다.\n" +
+        "0으로 설정하면 기능이 비활성화되어 획득한 아이템이 원래 상태로 유지됩니다.\n" +
+        "방장만 모드를 설치해도 적용되며, 다른 참가자는 모드를 설치할 필요가 없습니다.");
+
+    PickupDaggerWeight = BindL(config, "刺客", "刺杀-变匕首权重", 1,
+        "암살: 아이템 변환에 성공했을 때 의식용 단검(RitualDagger)으로 바뀔 가중치입니다. 기본값은 1입니다.");
+
+    PickupBlowgunWeight = BindL(config, "刺客", "刺杀-变吹箭筒权重", 1,
+        "암살: 아이템 변환에 성공했을 때 블로우건(HealingDart Variant)으로 바뀔 가중치입니다. 기본값은 1입니다.\n" +
+        "두 가중치의 합이 0이면 아이템을 변환하지 않고 원래 상태로 유지합니다.");
+
+    PickupBlacklist = BindL(config, "刺客", "刺杀-拾取变匕首黑名单",
+        "HealingDart Variant,Flare,Amulet_Healing,Amulet_SuperJump,Amulet_Clone,Amulet_InfiniteStamina,ScoutsHonor,Mushroom Glow,RitualDagger,Strange Gem",
+        "암살: 아이템을 획득해도 의식용 단검이나 블로우건으로 변환되지 않는 아이템 목록입니다. (프리팹 이름을 영문 쉼표로 구분)\n" +
+        "기본 제외 항목: 블로우건(HealingDart Variant), 신호탄(Flare), " +
+        "끈기 부적(Amulet_Healing), 진취 부적(Amulet_SuperJump), 환대 부적(Amulet_Clone), " +
+        "야망 부적(Amulet_InfiniteStamina), 영광 부적(ScoutsHonor), 이상한 버섯(Mushroom Glow), " +
+        "의식용 단검(RitualDagger), 이상한 보석(Strange Gem)입니다.\n" +
+        "이름에 공백이 포함된 항목은 공백까지 원래대로 유지해야 합니다. (예: HealingDart Variant)\n" +
+        "비워 두면 제외 목록을 사용하지 않습니다.");
+
+    // ---------------- [계약] ----------------
+    ContractIntervalSeconds = BindL(config, "刺客", "契约-羁绊间隔", 30f,
+        "[계약] 암살자와 의뢰인이 일정 거리 안에 있을 때 계약 효과를 적용할 주기입니다. (초) 기본값은 30입니다.");
+
+    ContractRadius = BindL(config, "刺客", "契约-羁绊半径", 15f,
+        "[계약] 암살자가 의뢰인으로부터 몇 미터 이내에 있어야 계약 효과가 발동하는지 설정합니다. 기본값은 15입니다.");
+
+    ContractAssassinStamina = BindL(config, "刺客", "契约-刺客额外体力", 0.075f,
+        "[계약] 계약 효과가 발동할 때 암살자가 추가로 회복하는 체력입니다. (0.075 = 7.5포인트) 기본값은 0.075입니다.");
+
+    ContractTargetDebuffReduce = BindL(config, "刺客", "契约-委托人减负面", 0.05f,
+        "[계약] 계약 효과가 발동할 때 의뢰인의 각종 부정적 상태를 감소시키는 양입니다. (0.05 = 5포인트) 기본값은 0.05입니다.\n" +
+        "적용 상태: 부상 / 중독 / 포자 / 추위 / 더위 / 졸음 / 거미줄 / 파리지옥입니다.\n" +
+        "허기, 저주, 석화에는 적용되지 않습니다.\n" +
+        "가시와 화살 상태는 방장이 다른 플레이어에게 적용할 수 없어 대상에서 제외됩니다.");
+
+    ContractDeathCurse = BindL(config, "刺客", "契约-死亡诅咒", 0.10f,
+        "[계약] 의뢰인이 사망할 때마다 암살자에게 추가되는 저주 수치입니다. (0.10 = 10포인트) 기본값은 0.10입니다.\n" +
+        "같은 지역 안에서 여러 번 중첩될 수 있습니다.");
+
+    ContractClearStamina = BindL(config, "刺客", "契约-达成额外体力", 1.00f,
+        "[계약] 다음 지역으로 이동할 때 이전 지역에서 의뢰인이 한 번도 사망하지 않았다면 암살자가 추가로 얻는 체력입니다. (1.00 = 100포인트)\n" +
+        "이 효과가 발동하면 저주와 석화를 제외한 모든 부정적 상태도 제거됩니다. 기본값은 1.00입니다.");
+
+    // ---------------- [숨겨진 칼날] ----------------
+    BladeIntervalSeconds = BindL(config, "刺客", "藏刃-检测间隔", 30f,
+        "[숨겨진 칼날] 인벤토리 3칸이 모두 무기(의식용 단검 / 블로우건)로 채워져 있는지 확인하는 주기입니다. (초) 기본값은 30입니다.");
+
+    BladeSprintClearDrowsy = BindL(config, "刺客", "藏刃-加速后清除困倦", 0.25f,
+        "[숨겨진 칼날] 가속 효과가 끝날 때 감소시키는 졸음 수치입니다. (0.25 = 25포인트)\n" +
+        "탐험가의 초고속 대사와 동일한 효과입니다. 기본값은 0.25입니다.");
+}
+
         }
 
         public class PandoraConfig
@@ -631,44 +665,65 @@ DrowsyClearAmount = BindL(config, "先驱", "高代谢-加速后清除困倦", 0
             public ConfigEntry<float> CurseAmount { get; private set; }
             public ConfigEntry<bool> BoxIncludeSelf { get; private set; }
 
-            public void Initialize(ConfigFile config)
-            {
-                Enabled = BindL(config, "潘多拉", "启用职业", true, "是否启用潘多拉之子职业。");
-                MaxPlayers = BindL(config, "潘多拉", "最大人数", 1,
-                    "潘多拉之子最多分配给几名玩家。设为 0 表示不限制。");
-                MinPlayers = BindL(config, "潘多拉", "最小人数", 0,
-                    "潘多拉之子最少分配给几名玩家。人数不足时会优先补齐该职业。");
-                Weight = BindL(config, "潘多拉", "抽取权重", 5, "随机分配时潘多拉之子被抽中的权重。");
-                BoxIntervalSeconds = BindL(config, "潘多拉", "潘多拉-触发间隔", 5f,
-                    "潘多拉：每隔多少秒对半径内的其他玩家施加一次潘多拉魔盒（秒），默认 5。\n" +
-                    "实现方式与先驱「高代谢」的加速一致：生成一个潘多拉魔盒并让目标玩家「使用」它。");
-                BoxRadius = BindL(config, "潘多拉", "潘多拉-作用半径", 5f,
-                    "潘多拉：作用半径（米），默认 5。范围内的其他玩家会被施加潘多拉魔盒（不含自己）。");
-                PickupBoxChance = BindL(config, "潘多拉", "潘多拉-拾取变魔盒概率", 0.5f,
-                    "潘多拉：该职业从世界里拾取任何物品时，该物品变成潘多拉魔盒的概率（0.5 = 50%）。\n" +
-                    "剩余概率（1 − 该值）下，该物品会直接消失 —— 即「消失概率 = 1 − 该值」，两者互补。\n" +
-                    "例如 0.5 = 50% 变魔盒 / 50% 消失；0 = 100% 消失；1 = 100% 变魔盒。\n" +
-                    "命中「潘多拉-拾取黑名单」的物品不受影响。仅主机安装即生效，客机零安装。");
-                PickupBlacklistEnabled = BindL(config, "潘多拉", "潘多拉-拾取黑名单启用", true,
-                    "潘多拉：是否启用「拾取黑名单」。\n" +
-                    "开启（默认）时，黑名单内的物品被潘多拉之子拾取不会发生变化与消失；\n" +
-                    "关闭时黑名单不生效，所有拾取到的物品都会参与「变魔盒 / 消失」判定。");
-                PickupBlacklist = BindL(config, "潘多拉", "潘多拉-拾取黑名单",
-                    "PandorasBox,Flare,Amulet_Healing,Amulet_SuperJump,Amulet_Clone,Amulet_InfiniteStamina,ScoutsHonor,Mushroom Glow,Strange Gem",
-                    "潘多拉：拾取时「不受潘多拉效果影响」的物品黑名单（预制体名，英文逗号分隔）。\n" +
-                    "默认排除：潘多拉魔盒 PandorasBox、信号棒 Flare、" +
-                    "童军的毅力 Amulet_Healing、童军的进取 Amulet_SuperJump、童军的盛情 Amulet_Clone、" +
-                    "童军的野心 Amulet_InfiniteStamina、童军的荣耀 ScoutsHonor、诡异菇 Mushroom Glow。\n" +
-                    "名称中含空格的要保留原样。留空表示不设黑名单。仅在「潘多拉-拾取黑名单启用」为 true 时生效。");
-                BoxIncludeSelf = BindL(config, "潘多拉", "潘多拉-魔盒含自身", false,
-                    "潘多拉：上方「每 N 秒施加潘多拉魔盒」是否把潘多拉之子本人也算进作用范围。\n" +
-                    "false（默认）= 只对半径内的其他玩家施加（不含自己）；true = 也包括自己。");
-                CurseIntervalSeconds = BindL(config, "潘多拉", "潘多拉-诅咒间隔", 30f,
-                    "潘多拉：每隔多少秒为潘多拉之子自身叠加一次诅咒（秒），默认 30。");
-                CurseAmount = BindL(config, "潘多拉", "潘多拉-诅咒量", 0.05f,
-                    "潘多拉：每次为自己叠加的诅咒量（0.05 = 5 点）。设为 0 关闭。\n" +
-                    "注意：状态以 0.025 为最小量子，低于该值的增量不会生效。");
-            }
+            
+public void Initialize(ConfigFile config)
+{
+    Enabled = BindL(config, "潘多拉", "启用职业", true,
+        "판도라의 자식 직업의 활성화 여부입니다. 기본값은 true입니다.");
+
+    MaxPlayers = BindL(config, "潘多拉", "最大人数", 1,
+        "판도라의 자식을 최대 몇 명까지 배정할지 설정합니다. 0으로 설정하면 인원 제한이 없습니다.");
+
+    MinPlayers = BindL(config, "潘多拉", "最小人数", 0,
+        "판도라의 자식을 최소 몇 명까지 배정할지 설정합니다. 인원이 부족하면 해당 직업을 우선 배정합니다.");
+
+    Weight = BindL(config, "潘多拉", "抽取权重", 5,
+        "무작위 직업 배정 시 판도라의 자식이 선택될 가중치입니다. 기본값은 5입니다.");
+
+    BoxIntervalSeconds = BindL(config, "潘多拉", "潘多拉-触发间隔", 5f,
+        "판도라: 몇 초마다 일정 반경 안의 다른 플레이어에게 판도라의 상자를 적용할지 설정합니다. (초) 기본값은 5입니다.\n" +
+        "탐험가의 초고속 대사와 같은 방식으로 판도라의 상자를 생성한 뒤 대상 플레이어가 해당 아이템을 사용하도록 합니다.");
+
+    BoxRadius = BindL(config, "潘多拉", "潘多拉-作用半径", 5f,
+        "판도라: 판도라의 상자가 적용되는 범위입니다. (미터) 기본값은 5입니다.\n" +
+        "범위 안에 있는 다른 플레이어에게 효과가 적용되며, 자신은 제외됩니다.");
+
+    PickupBoxChance = BindL(config, "潘多拉", "潘多拉-拾取变魔盒概率", 0.5f,
+        "판도라: 이 직업이 필드에서 아이템을 획득할 때 해당 아이템이 판도라의 상자로 바뀔 확률입니다. (0.5 = 50%)\n" +
+        "변환에 실패한 나머지 확률만큼 아이템이 사라집니다. 즉, 사라질 확률은 1 - 설정값입니다.\n" +
+        "예시: 0.5 = 50% 확률로 상자 변환 / 50% 확률로 아이템 소멸, 0 = 100% 소멸, 1 = 100% 상자 변환입니다.\n" +
+        "판도라의 자식 아이템 획득 제외 목록에 포함된 아이템은 영향을 받지 않습니다.\n" +
+        "방장만 모드를 설치해도 적용되며, 다른 참가자는 모드를 설치할 필요가 없습니다.");
+
+    PickupBlacklistEnabled = BindL(config, "潘多拉", "潘多拉-拾取黑名单启用", true,
+        "판도라: 아이템 획득 제외 목록의 사용 여부를 설정합니다.\n" +
+        "활성화하면(기본값) 목록에 포함된 아이템은 판도라의 자식이 획득해도 변환되거나 사라지지 않습니다.\n" +
+        "비활성화하면 목록이 적용되지 않으며, 획득한 모든 아이템이 상자 변환 또는 소멸 판정의 대상이 됩니다.");
+
+    PickupBlacklist = BindL(config, "潘多拉", "潘多拉-拾取黑名单",
+        "PandorasBox,Flare,Amulet_Healing,Amulet_SuperJump,Amulet_Clone,Amulet_InfiniteStamina,ScoutsHonor,Mushroom Glow,Strange Gem",
+        "판도라: 아이템을 획득해도 판도라 효과를 받지 않는 아이템 목록입니다. (프리팹 이름을 영문 쉼표로 구분)\n" +
+        "기본 제외 항목: 판도라의 상자(PandorasBox), 신호탄(Flare), " +
+        "끈기 부적(Amulet_Healing), 진취 부적(Amulet_SuperJump), 환대 부적(Amulet_Clone), " +
+        "야망 부적(Amulet_InfiniteStamina), 영광 부적(ScoutsHonor), 이상한 버섯(Mushroom Glow), " +
+        "이상한 보석(Strange Gem)입니다.\n" +
+        "이름에 공백이 포함된 항목은 공백까지 원래대로 유지해야 합니다.\n" +
+        "비워 두면 제외 목록을 사용하지 않습니다. '아이템 획득 제외 목록 사용'이 true일 때만 적용됩니다.");
+
+    BoxIncludeSelf = BindL(config, "潘多拉", "潘多拉-魔盒含自身", false,
+        "판도라: 위의 '일정 시간마다 판도라의 상자 적용' 기능에 판도라의 자식 본인도 포함할지 설정합니다.\n" +
+        "false(기본값) = 범위 안의 다른 플레이어에게만 적용하며 자신은 제외합니다.\n" +
+        "true = 자신도 적용 대상에 포함합니다.");
+
+    CurseIntervalSeconds = BindL(config, "潘多拉", "潘多拉-诅咒间隔", 30f,
+        "판도라: 몇 초마다 판도라의 자식 본인에게 저주를 추가할지 설정합니다. (초) 기본값은 30입니다.");
+
+    CurseAmount = BindL(config, "潘多拉", "潘多拉-诅咒量", 0.05f,
+        "판도라: 매번 자신에게 추가되는 저주 수치입니다. (0.05 = 5포인트)\n" +
+        "0으로 설정하면 이 기능이 비활성화됩니다.\n" +
+        "주의: 상태 수치는 0.025 단위로 적용되므로 이보다 작은 증가는 적용되지 않습니다.");
+}
+
         }
 
         public class NecromancerConfig
@@ -696,57 +751,94 @@ DrowsyClearAmount = BindL(config, "先驱", "高代谢-加速后清除困倦", 0
             public ConfigEntry<int> AuraCampfireSafeLevels { get; private set; }
             public ConfigEntry<float> AuraCampfireSafeRadius { get; private set; }
 
-            public void Initialize(ConfigFile config)
-            {
-                Enabled = BindL(config, "死灵法师", "启用职业", true, "是否启用死灵法师职业。");
-                MaxPlayers = BindL(config, "死灵法师", "最大人数", 1,
-                    "死灵法师最多分配给几名玩家。设为 0 表示不限制。");
-                MinPlayers = BindL(config, "死灵法师", "最小人数", 0,
-                    "死灵法师最少分配给几名玩家。人数不足时会优先补齐该职业。");
-                Weight = BindL(config, "死灵法师", "抽取权重", 10, "随机分配时死灵法师被抽中的权重。");
-                InitCurseAmount = BindL(config, "死灵法师", "骸骨-初始诅咒", 0.50f,
-                    "骸骨：开局初始诅咒（0.50 = 50 点）。");
-                BookCount = BindL(config, "死灵法师", "骸骨-每层骸骨之书数", 1,
-                    "骸骨：每次进入新关卡获得的骸骨之书 BookOfBones 数量。\n" +
-                    "优先放入该玩家 3 个物品栏的空位；物品栏已满时在该玩家脚下生成，落地后可拾取。设为 0 关闭。");
-                BoxToBook = BindL(config, "死灵法师", "骸骨-魔盒变骸骨之书", true,
-                    "骸骨：死灵法师拾取的潘多拉魔盒 PandorasBox 是否直接变为骸骨之书 BookOfBones。\n" +
-                    "默认 true（开启）。");
-                DeathCurseReduce = BindL(config, "死灵法师", "亡灵-每死亡减诅咒", 0.05f,
-                    "亡灵：每有 1 名玩家死亡，死灵法师减少的诅咒（0.05 = 5 点）。");
-                DeathExtraStamina = BindL(config, "死灵法师", "亡灵-每死亡加体力", 0.20f,
-                    "亡灵：每有 1 名玩家死亡，死灵法师增加的额外体力（0.20 = 20 点）。");
-                ReviveHumanCurse = BindL(config, "死灵法师", "亡灵-复活为人类加诅咒", 0.05f,
-                    "亡灵：每有 1 名玩家复活为人类，死灵法师增加的诅咒（0.05 = 5 点）。设为 0 关闭。");
-                ReviveSkeletonCurse = BindL(config, "死灵法师", "亡灵-复活为骷髅减诅咒", -0.10f,
-                    "亡灵：每有 1 名玩家复活为骷髅，死灵法师减少的诅咒（-0.10 = 减 10 点）。设为 0 关闭。");
-                SkeletonStaminaIntervalSeconds = BindL(config, "死灵法师", "亡灵-骷髅体力间隔", 60f,
-                    "亡灵：场上每有骷髅玩家时，每隔多少秒为死灵法师增加一次额外体力（秒）。默认 60。");
-                SkeletonStaminaPer = BindL(config, "死灵法师", "亡灵-每骷髅加体力", 0.15f,
-                    "亡灵：每名骷髅玩家每次为死灵法师增加的额外体力（0.15 = 15 点）。按场上骷髅数线性叠加。");
-                SkeletonCurseIntervalSeconds = BindL(config, "死灵法师", "亡灵-骷髅减诅咒间隔", 180f,
-                    "亡灵：场上每有骷髅玩家时，每隔多少秒为死灵法师减少一次诅咒（秒）。默认 180（3 分钟）。");
-                SkeletonCursePer = BindL(config, "死灵法师", "亡灵-每骷髅减诅咒", -0.025f,
-                    "亡灵：每名骷髅玩家每次为死灵法师减少的诅咒（-0.025 = 减 2.5 点）。按场上骷髅数线性叠加。\n" +
-                    "注意：状态以 0.025 为最小量子，低于该值的增量不会生效。");
-                AuraIntervalSeconds = BindL(config, "死灵法师", "亡灵-光环间隔", 5f,
-                    "亡灵：死灵法师对半径内玩家施加光环效果的间隔（秒）。默认 5。设为 0 关闭。");
-                AuraRadius = BindL(config, "死灵法师", "亡灵-光环半径", 15f,
-                    "亡灵：光环的作用半径（米），以死灵法师自身为中心（不含自身）。默认 15。");
-                AuraHumanPoison = BindL(config, "死灵法师", "亡灵-光环人类中毒", 0.025f,
-                    "亡灵：光环每次为半径内人类玩家增加的中毒（0.025 = 2.5 点）。设为 0 关闭。");
-                AuraSkeletonStamina = BindL(config, "死灵法师", "亡灵-光环骷髅体力", 0.025f,
-                    "亡灵：光环每次为半径内骷髅玩家增加的额外体力（0.025 = 2.5 点）。设为 0 关闭。");
-                AuraSkeletonInvincibleIntervalSeconds = BindL(config, "死灵法师", "亡灵-光环无敌间隔", 10f,
-                    "亡灵：每隔多少秒，为光环半径内的骷髅玩家（不含死灵法师自身）施加一次无敌效果（奶白金）。\n" +
-                    "默认 10。设为 0 或负数关闭。与「亡灵-光环间隔」各自独立计时，\n" +
-                    "受「亡灵-光环半径」限制；人类玩家不受该项影响。");
-                AuraCampfireSafeLevels = BindL(config, "死灵法师", "亡灵-光环篝火豁免关卡数", 4,
-                    "【亡灵·光环】前多少关内、自身处于当前关卡篝火附近时，「人类玩家中毒」不生效。默认 4。\n" +
-                    "只影响光环给人类玩家加中毒的部分；骷髅玩家的额外体力 / 无敌不受影响。设为 0 关闭该豁免。");
-                AuraCampfireSafeRadius = BindL(config, "死灵法师", "亡灵-光环篝火豁免半径", 50f,
-                    "【亡灵·光环】篝火豁免的判定半径（米）。默认 50。设为 0 关闭该豁免。");
-            }
+            
+public void Initialize(ConfigFile config)
+{
+    Enabled = BindL(config, "死灵法师", "启用职业", true,
+        "강령술사 직업의 활성화 여부입니다. 기본값은 true입니다.");
+
+    MaxPlayers = BindL(config, "死灵法师", "最大人数", 1,
+        "강령술사를 최대 몇 명까지 배정할지 설정합니다. 0으로 설정하면 인원 제한이 없습니다.");
+
+    MinPlayers = BindL(config, "死灵法师", "最小人数", 0,
+        "강령술사를 최소 몇 명까지 배정할지 설정합니다. 인원이 부족하면 해당 직업을 우선 배정합니다.");
+
+    Weight = BindL(config, "死灵法师", "抽取权重", 10,
+        "무작위 직업 배정 시 강령술사가 선택될 가중치입니다. 기본값은 10입니다.");
+
+    InitCurseAmount = BindL(config, "死灵法师", "骸骨-初始诅咒", 0.50f,
+        "해골: 게임 시작 시 적용되는 초기 저주 수치입니다. (0.50 = 50포인트)");
+
+    BookCount = BindL(config, "死灵法师", "骸骨-每层骸骨之书数", 1,
+        "해골: 새로운 지역에 진입할 때마다 지급되는 해골의 서(BookOfBones) 개수입니다.\n" +
+        "먼저 플레이어 인벤토리 3칸의 빈 공간에 넣습니다. 인벤토리가 가득 찬 경우 플레이어 발밑에 생성되며, 바닥에 떨어진 뒤 획득할 수 있습니다.\n" +
+        "0으로 설정하면 지급 기능이 비활성화됩니다.");
+
+    BoxToBook = BindL(config, "死灵法师", "骸骨-魔盒变骸骨之书", true,
+        "해골: 강령술사가 획득한 판도라의 상자(PandorasBox)를 해골의 서(BookOfBones)로 즉시 변환할지 설정합니다.\n" +
+        "기본값은 true(활성화)입니다.");
+
+    DeathCurseReduce = BindL(config, "死灵法师", "亡灵-每死亡减诅咒", 0.05f,
+        "망령: 플레이어가 1명 사망할 때마다 강령술사의 저주가 감소하는 수치입니다. (0.05 = 5포인트)");
+
+    DeathExtraStamina = BindL(config, "死灵法师", "亡灵-每死亡加体力", 0.20f,
+        "망령: 플레이어가 1명 사망할 때마다 강령술사가 추가로 얻는 체력입니다. (0.20 = 20포인트)");
+
+    ReviveHumanCurse = BindL(config, "死灵法师", "亡灵-复活为人类加诅咒", 0.05f,
+        "망령: 플레이어가 인간으로 부활할 때마다 강령술사에게 추가되는 저주 수치입니다. (0.05 = 5포인트)\n" +
+        "0으로 설정하면 비활성화됩니다.");
+
+    ReviveSkeletonCurse = BindL(config, "死灵法师", "亡灵-复活为骷髅减诅咒", -0.10f,
+        "망령: 플레이어가 해골로 부활할 때마다 강령술사의 저주가 감소하는 수치입니다. (-0.10 = 10포인트 감소)\n" +
+        "0으로 설정하면 비활성화됩니다.");
+
+    SkeletonStaminaIntervalSeconds = BindL(config, "死灵法师", "亡灵-骷髅体力间隔", 60f,
+        "망령: 게임에 해골 상태인 플레이어가 있을 때 강령술사의 추가 체력을 회복시키는 주기입니다. (초) 기본값은 60입니다.");
+
+    SkeletonStaminaPer = BindL(config, "死灵法师", "亡灵-每骷髅加体力", 0.15f,
+        "망령: 해골 플레이어 1명당 강령술사가 회복하는 추가 체력입니다. (0.15 = 15포인트)\n" +
+        "게임에 있는 해골 플레이어 수에 비례하여 효과가 중첩됩니다.");
+
+    SkeletonCurseIntervalSeconds = BindL(config, "死灵法师", "亡灵-骷髅减诅咒间隔", 180f,
+        "망령: 게임에 해골 상태인 플레이어가 있을 때 강령술사의 저주를 감소시키는 주기입니다. (초) 기본값은 180초(3분)입니다.");
+
+    SkeletonCursePer = BindL(config, "死灵法师", "亡灵-每骷髅减诅咒", -0.025f,
+        "망령: 해골 플레이어 1명당 강령술사의 저주가 감소하는 수치입니다. (-0.025 = 2.5포인트 감소)\n" +
+        "게임에 있는 해골 플레이어 수에 비례하여 효과가 중첩됩니다.\n" +
+        "주의: 상태 수치는 0.025 단위로 적용되므로 이보다 작은 증가는 적용되지 않습니다.");
+
+    AuraIntervalSeconds = BindL(config, "死灵法师", "亡灵-光环间隔", 5f,
+        "망령: 강령술사가 주변 플레이어에게 오라 효과를 적용하는 주기입니다. (초) 기본값은 5입니다.\n" +
+        "0으로 설정하면 비활성화됩니다.");
+
+    AuraRadius = BindL(config, "死灵法师", "亡灵-光环半径", 15f,
+        "망령: 강령술사를 중심으로 오라 효과가 적용되는 반경입니다. (미터) 기본값은 15입니다.\n" +
+        "강령술사 본인에게는 적용되지 않습니다.");
+
+    AuraHumanPoison = BindL(config, "死灵法师", "亡灵-光环人类中毒", 0.025f,
+        "망령: 오라가 발동할 때 범위 안의 인간 플레이어에게 추가되는 중독 수치입니다. (0.025 = 2.5포인트)\n" +
+        "0으로 설정하면 비활성화됩니다.");
+
+    AuraSkeletonStamina = BindL(config, "死灵法师", "亡灵-光环骷髅体力", 0.025f,
+        "망령: 오라가 발동할 때 범위 안의 해골 플레이어에게 추가되는 체력입니다. (0.025 = 2.5포인트)\n" +
+        "0으로 설정하면 비활성화됩니다.");
+
+    AuraSkeletonInvincibleIntervalSeconds = BindL(config, "死灵法师", "亡灵-光环无敌间隔", 10f,
+        "망령: 일정 시간마다 오라 범위 안의 해골 플레이어에게 무적 효과(奶白金)를 적용하는 주기입니다.\n" +
+        "강령술사 본인에게는 적용되지 않습니다. 기본값은 10초입니다.\n" +
+        "0 또는 음수로 설정하면 비활성화됩니다. '망령-오라 간격'과는 별도로 시간을 계산합니다.\n" +
+        "오라 반경 설정의 영향을 받으며, 인간 플레이어에게는 적용되지 않습니다.");
+
+    AuraCampfireSafeLevels = BindL(config, "死灵法师", "亡灵-光环篝火豁免关卡数", 4,
+        "[망령·오라] 몇 번째 지역까지 모닥불 근처에 있을 때 인간 플레이어의 중독 효과를 면제할지 설정합니다. 기본값은 4입니다.\n" +
+        "오라가 인간 플레이어에게 중독을 추가하는 효과에만 적용됩니다. 해골 플레이어의 추가 체력 및 무적 효과에는 영향을 주지 않습니다.\n" +
+        "0으로 설정하면 이 면제 기능이 비활성화됩니다.");
+
+    AuraCampfireSafeRadius = BindL(config, "死灵法师", "亡灵-光环篝火豁免半径", 50f,
+        "[망령·오라] 모닥불 면제 판정에 사용할 반경입니다. (미터) 기본값은 50입니다.\n" +
+        "0으로 설정하면 이 면제 기능이 비활성화됩니다.");
+}
+
         }
 
         public class MConfig
@@ -762,36 +854,51 @@ DrowsyClearAmount = BindL(config, "先驱", "高代谢-加速后清除困倦", 0
             public ConfigEntry<float> ToleranceIntervalSeconds { get; private set; }
             public ConfigEntry<float> ToleranceReduce { get; private set; }
 
-            public void Initialize(ConfigFile config)
-            {
-                Enabled = BindL(config, "M", "启用职业", true, "是否启用 M 职业。");
-                MaxPlayers = BindL(config, "M", "最大人数", 1,
-                    "M 最多分配给几名玩家。设为 0 表示不限制。");
-                MinPlayers = BindL(config, "M", "最小人数", 0,
-                    "M 最少分配给几名玩家。人数不足时会优先补齐该职业。");
-                Weight = BindL(config, "M", "抽取权重", 10, "随机分配时 M 被抽中的权重。");
-                SufferMultiplier = BindL(config, "M", "享受-倍率", 1f,
-                    "享受：M 每受到 1 点下列负面状态时获得的额外体力倍率（默认 1 = 等量）。\n" +
-                    "覆盖的负面状态：损伤、中毒、孢子、荆棘、烧伤、冻伤、蛛网、箭、捕蝇草。\n" +
-                    "例如 1 = 受到 5 点损伤则获得 5 点额外体力；2 = 获得 10 点；设为 0 关闭该效果。");
+            
+public void Initialize(ConfigFile config)
+{
+    Enabled = BindL(config, "M", "启用职业", true,
+        "마조히스트 직업의 활성화 여부입니다. 기본값은 true입니다.");
 
-                CleanIntervalSeconds = BindL(config, "M", "享受-检测间隔", 60f,
-                    "享受：每隔多少秒检测一次自身状态（秒）。默认 60。\n" +
-                    "若检测时**自身没有任何**下列特定负面状态，则扣除【享受-无状态扣除】的额外体力。\n" +
-                    "特定负面状态：损伤、中毒、孢子、荆棘、烧伤、冻伤、蛛网、箭、捕蝇草。设为 0 关闭该效果。");
-                CleanDeduct = BindL(config, "M", "享受-无状态扣除", 0.20f,
-                    "享受：上面那次检测「无任何特定负面状态」时扣除的额外体力（0.20 = 20 点）。默认 20 点。\n" +
-                    "额外体力下限为 0，不会扣成负数。设为 0 关闭该效果。");
+    MaxPlayers = BindL(config, "M", "最大人数", 1,
+        "마조히스트를 최대 몇 명까지 배정할지 설정합니다. 0으로 설정하면 인원 제한이 없습니다.");
 
-                ToleranceEnabled = BindL(config, "M", "耐受-启用", true,
-                    "耐受：是否启用【耐受】效果。默认 true。");
-                ToleranceIntervalSeconds = BindL(config, "M", "耐受-间隔", 10f,
-                    "耐受：每隔多少秒削减一次下列特定负面状态（秒）。默认 10。");
-                ToleranceReduce = BindL(config, "M", "耐受-削减量", 0.05f,
-                    "耐受：每次削减的特定负面状态量（0.05 = 5 点）。默认 5 点。设为 0 关闭。\n" +
-                    "覆盖：损伤、中毒、孢子、荆棘、烧伤、冻伤。\n" +
-                    "注：荆棘属原版「状态数组通道」硬性排除项，仅当 M 就是主机本人时才会真正被削减。");
-            }
+    MinPlayers = BindL(config, "M", "最小人数", 0,
+        "마조히스트를 최소 몇 명까지 배정할지 설정합니다. 인원이 부족하면 해당 직업을 우선 배정합니다.");
+
+    Weight = BindL(config, "M", "抽取权重", 10,
+        "무작위 직업 배정 시 마조히스트가 선택될 가중치입니다. 기본값은 10입니다.");
+
+    SufferMultiplier = BindL(config, "M", "享受-倍率", 1f,
+        "고통의 즐거움: 마조히스트가 아래의 부정적 상태를 1포인트 받을 때마다 획득하는 추가 체력의 배율입니다. (기본값 1 = 동일한 양)\n" +
+        "적용 상태: 부상, 중독, 포자, 가시, 화상, 동상, 거미줄, 화살, 파리지옥입니다.\n" +
+        "예시: 1로 설정하면 부상을 5포인트 받을 때 추가 체력 5포인트를 획득합니다. 2로 설정하면 10포인트를 획득합니다.\n" +
+        "0으로 설정하면 해당 효과가 비활성화됩니다.");
+
+    CleanIntervalSeconds = BindL(config, "M", "享受-检测间隔", 60f,
+        "고통의 즐거움: 마조히스트 자신의 상태를 확인하는 주기입니다. (초) 기본값은 60입니다.\n" +
+        "확인 시 아래의 특정 부정적 상태가 하나도 없다면 '고통의 즐거움-상태 없음 체력 차감량'만큼 추가 체력이 감소합니다.\n" +
+        "확인 대상: 부상, 중독, 포자, 가시, 화상, 동상, 거미줄, 화살, 파리지옥입니다.\n" +
+        "0으로 설정하면 해당 효과가 비활성화됩니다.");
+
+    CleanDeduct = BindL(config, "M", "享受-无状态扣除", 0.20f,
+        "고통의 즐거움: 상태 확인 시 특정 부정적 상태가 하나도 없을 때 감소하는 추가 체력입니다. (0.20 = 20포인트)\n" +
+        "기본값은 20포인트입니다. 추가 체력은 0 아래로 내려가지 않습니다.\n" +
+        "0으로 설정하면 해당 효과가 비활성화됩니다.");
+
+    ToleranceEnabled = BindL(config, "M", "耐受-启用", true,
+        "고통 내성: 마조히스트의 내성 효과 활성화 여부입니다. 기본값은 true입니다.");
+
+    ToleranceIntervalSeconds = BindL(config, "M", "耐受-间隔", 10f,
+        "고통 내성: 아래의 특정 부정적 상태를 감소시키는 주기입니다. (초) 기본값은 10입니다.");
+
+    ToleranceReduce = BindL(config, "M", "耐受-削减量", 0.05f,
+        "고통 내성: 한 번 발동할 때 감소시키는 특정 부정적 상태의 양입니다. (0.05 = 5포인트)\n" +
+        "기본값은 5포인트입니다. 0으로 설정하면 비활성화됩니다.\n" +
+        "적용 상태: 부상, 중독, 포자, 가시, 화상, 동상입니다.\n" +
+        "참고: 가시는 게임 원본의 상태 배열 처리 방식 때문에 예외가 있습니다. 마조히스트가 방장 본인일 때만 실제로 감소합니다.");
+}
+
         }
 
         public class SavageConfig
@@ -812,51 +919,65 @@ DrowsyClearAmount = BindL(config, "先驱", "高代谢-加速后清除困倦", 0
             public ConfigEntry<string> PickupTargetItem { get; private set; }
             public ConfigEntry<string> PickupSourceItems { get; private set; }
 
-            public void Initialize(ConfigFile config)
-            {
-                Enabled = BindL(config, "野人", "启用职业", true, "是否启用野人职业。");
-                MaxPlayers = BindL(config, "野人", "最大人数", 1,
-                    "野人最多分配给几名玩家。设为 0 表示不限制。");
-                MinPlayers = BindL(config, "野人", "最小人数", 0,
-                    "野人最少分配给几名玩家。人数不足时会优先补齐该职业。");
-                Weight = BindL(config, "野人", "抽取权重", 10, "随机分配时野人被抽中的权重。");
+            
+public void Initialize(ConfigFile config)
+{
+    Enabled = BindL(config, "野人", "启用职业", true,
+        "야만인 직업의 활성화 여부입니다.");
 
-                CleanseIntervalSeconds = BindL(config, "野人", "自然韧性-触发间隔", 5f,
-                    "自然韧性：每隔多少秒为野人清除一次中毒与孢子（秒）。默认 5。");
-                CleansePoison = BindL(config, "野人", "自然韧性-中毒量", 0.025f,
-                    "自然韧性：每次清除的中毒值（0.025 = 2.5 点，为引擎最小有效步长）。设为 0 关闭。");
-                CleanseSpores = BindL(config, "野人", "自然韧性-孢子量", 0.025f,
-                    "自然韧性：每次清除的孢子值（0.025 = 2.5 点）。设为 0 关闭。");
+    MaxPlayers = BindL(config, "野人", "最大人数", 1,
+        "야만인을 최대 몇 명까지 배정할지 설정합니다. 0으로 설정하면 인원 제한이 없습니다.");
 
-                EatDamage = BindL(config, "野人", "野性未泯-损伤", 0.05f,
-                    "野性未泯：野人食用「包装食物」或「烤过的食物」时增加的损伤（0.05 = 5 点）。\n" +
-                    "判定依据游戏物品标签：包装食物 = PackagedFood；烤过的食物 = CookedAmount ≥ 1。\n" +
-                    "自然食物（浆果、蘑菇、生的食材等）在不烤熟时不触发；设为 0 关闭该效果。\n" +
-                    "（诡异菇、能量饮料、奶白金、大棒棒糖除外）");
-                CookedNaturalFoodTriggers = BindL(config, "野人", "野性未泯-烤熟自然食物触发", true,
-                    "野性未泯：自然食物（浆果、蘑菇等）被烤熟后是否也触发扣血。\n" +
-                    "开启（默认）：只要物品被烤过（CookedAmount ≥ 1）就触发，符合「烤过的食物」的原意。\n" +
-                    "关闭：仅原版「美食家」类食物（带 GourmandRequirement 标签）烤熟后才触发，自然食物烤熟不触发（旧行为）。");
-                EatBlacklist = BindL(config, "野人", "野性未泯-黑名单",
-                    "Mushroom Glow,Energy Drink,FortifiedMilk,Lollipop",
-                    "野性未泯：食用这些物品时**不触发**扣血（预制体名，英文逗号分隔）。\n" +
-                    "默认：诡异菇 Mushroom Glow、能量饮料 Energy Drink、奶白金 FortifiedMilk、大棒棒糖 Lollipop。\n" +
-                    "留空表示不设黑名单（此时仅「自然食物」等标签判定生效）。");
+    MinPlayers = BindL(config, "野人", "最小人数", 0,
+        "야만인을 최소 몇 명까지 배정할지 설정합니다. 인원이 부족하면 해당 직업을 우선 배정합니다.");
 
-                BananaIntervalSeconds = BindL(config, "野人", "不拿拿-触发间隔", 60f,
-                    "不拿拿：每隔多少秒为野人发放一次粉香蕉（秒）。默认 60。");
-                BananaItem = BindL(config, "野人", "不拿拿-物品", "Berrynana Pink",
-                    "不拿拿：发放的物品预制体名。默认 Berrynana Pink = 粉香蕉。填错或留空则不发。");
-                BananaCount = BindL(config, "野人", "不拿拿-数量", 1,
-                    "不拿拿：每次发放的数量。优先放入物品栏空位；物品栏已满时在脚下生成。设为 0 关闭。");
+    Weight = BindL(config, "野人", "抽取权重", 10,
+        "무작위 직업 배정 시 야만인이 선택될 가중치입니다.");
 
-                PickupTargetItem = BindL(config, "野人", "知识污染-目标物品", "FireWood",
-                    "知识污染：命中的来源物品会被直接替换成该物品（填预制体名）。默认 FireWood = 木棍。");
-                PickupSourceItems = BindL(config, "野人", "知识污染-来源物品",
-                    "ClimbingSpike,RopeShooter,ChainShooter,RescueHook,AntiZooka",
-                    "知识污染：会被替换成「目标物品」的来源物品预制体名，英文逗号分隔。\n" +
-                    "默认：岩钉 ClimbingSpike、绳索炮 RopeShooter、锁链发射器 ChainShooter、救援抓钩 RescueHook、反重力炮 AntiZooka。");
-            }
+    CleanseIntervalSeconds = BindL(config, "野人", "自然韧性-触发间隔", 5f,
+        "자연 적응력: 야만인의 중독과 포자를 정화하는 주기입니다. (초) 기본값은 5입니다.");
+
+    CleansePoison = BindL(config, "野人", "自然韧性-中毒量", 0.025f,
+        "자연 적응력: 한 번 발동할 때 감소시키는 중독 수치입니다. (0.025 = 2.5포인트) 기본값은 2.5포인트입니다. 0으로 설정하면 비활성화됩니다.");
+
+    CleanseSpores = BindL(config, "野人", "自然韧性-孢子量", 0.025f,
+        "자연 적응력: 한 번 발동할 때 감소시키는 포자 수치입니다. (0.025 = 2.5포인트) 기본값은 2.5포인트입니다. 0으로 설정하면 비활성화됩니다.");
+
+    EatDamage = BindL(config, "野人", "野性未泯-损伤", 0.05f,
+        "야성의 본능: 야만인이 포장 식품이나 구운 음식을 먹으면 받는 피해량입니다. (0.05 = 5포인트)\n" +
+        "게임 아이템 태그를 기준으로 판정합니다. 포장 식품은 PackagedFood, 구운 음식은 CookedAmount ≥ 1입니다.\n" +
+        "베리, 버섯, 생식 재료 등의 자연 식품은 굽지 않은 상태에서는 발동하지 않습니다. 0으로 설정하면 비활성화됩니다.\n" +
+        "이상한 버섯, 에너지 음료, 강화 우유, 막대사탕은 예외입니다.");
+
+    CookedNaturalFoodTriggers = BindL(config, "野人", "野性未泯-烤熟自然食物触发", true,
+        "야성의 본능: 자연 식품(베리, 버섯 등)을 구웠을 때도 피해를 받을지 설정합니다.\n" +
+        "활성화(기본값): 자연 식품도 한 번 이상 구웠다면 피해를 받습니다.\n" +
+        "비활성화: GourmandRequirement 태그가 있는 원래의 음식만 구웠을 때 피해를 받습니다. 자연 식품을 구워도 피해를 받지 않습니다.");
+
+    EatBlacklist = BindL(config, "野人", "野性未泯-黑名单",
+        "Mushroom Glow,Energy Drink,FortifiedMilk,Lollipop",
+        "야성의 본능: 이 목록에 포함된 음식을 먹어도 피해를 받지 않습니다. 아이템 프리팹 이름을 영문 쉼표로 구분해 입력합니다.\n" +
+        "기본값: 이상한 버섯(Mushroom Glow), 에너지 음료(Energy Drink), 강화 우유(FortifiedMilk), 막대사탕(Lollipop).\n" +
+        "비워 두면 예외 목록이 적용되지 않습니다.");
+
+    BananaIntervalSeconds = BindL(config, "野人", "不拿拿-触发间隔", 60f,
+        "분홍 바나나 지급: 야만인에게 분홍 바나나를 지급하는 주기입니다. (초) 기본값은 60입니다.");
+
+    BananaItem = BindL(config, "野人", "不拿拿-物品", "Berrynana Pink",
+        "분홍 바나나 지급: 지급할 아이템의 프리팹 이름입니다. 기본값은 Berrynana Pink(분홍 바나나)입니다. 잘못된 이름이나 빈칸을 입력하면 지급되지 않습니다.");
+
+    BananaCount = BindL(config, "野人", "不拿拿-数量", 1,
+        "분홍 바나나 지급: 한 번에 지급할 수량입니다. 먼저 인벤토리의 빈 공간에 넣으며, 공간이 없으면 플레이어 발밑에 생성됩니다. 0으로 설정하면 비활성화됩니다.");
+
+    PickupTargetItem = BindL(config, "野人", "知识污染-目标物品", "FireWood",
+        "지식 오염: 지정된 장비를 주웠을 때 대신 지급할 아이템의 프리팹 이름입니다. 기본값은 FireWood(나뭇가지)입니다.");
+
+    PickupSourceItems = BindL(config, "野人", "知识污染-来源物品",
+        "ClimbingSpike,RopeShooter,ChainShooter,RescueHook,AntiZooka",
+        "지식 오염: 지정된 장비를 주우면 목표 아이템으로 교체됩니다. 아이템 프리팹 이름을 영문 쉼표로 구분해 입력합니다.\n" +
+        "기본값: 암벽 등반용 스파이크(ClimbingSpike), 로프 발사기(RopeShooter), 체인 발사기(ChainShooter), 구조용 갈고리(RescueHook), 반중력포(AntiZooka).");
+}
+
         }
 
         public class ScoutConfig
@@ -891,81 +1012,92 @@ DrowsyClearAmount = BindL(config, "先驱", "高代谢-加速后清除困倦", 0
             public ConfigEntry<float> OpenBoxHunger { get; private set; }
             public ConfigEntry<float> OpenBoxInjury { get; private set; }
 
-            public void Initialize(ConfigFile config)
-            {
-                Enabled = BindL(config, "童军", "启用职业", true,
-                    "是否启用童军职业。默认 true。\n" +
-                    "童军【行李】开局自带「滑稽背包（内含 2 个随机物品）」，单人时【集体】为纯惩罚、附近有其他玩家或童军/领袖时才转为收益。");
-                MaxPlayers = BindL(config, "童军", "最大人数", 4,
-                    "童军最多分配给几名玩家。设为 0 表示不限制。默认 4。\n" +
-                    "注意：第 2/3 档增益需要半径内有其他玩家、或其他童军/领袖。");
-                MinPlayers = BindL(config, "童军", "最小人数", 0,
-                    "童军最少分配给几名玩家。人数不足时会优先补齐该职业。默认 0（不强制）。");
-                Weight = BindL(config, "童军", "抽取权重", 5, "随机分配时童军被抽中的权重。");
+            
+public void Initialize(ConfigFile config)
+{
+    Enabled = BindL(config, "童军", "启用职业", true,
+        "정찰병 직업의 활성화 여부입니다. 기본값은 true입니다.\n" +
+        "정찰병은 시작할 때 장난감 가방(랜덤 아이템 2개 포함)을 지급받습니다. 함께하기 능력은 혼자 있을 때 불이익을 받으며, 주변에 다른 플레이어나 정찰병 또는 리더가 있을 때 이로운 효과를 얻습니다.");
 
-                // ---------------- 【行李】 ----------------
-                LuggageEnabled = BindL(config, "童军", "行李-启用", true,
-                    "【行李】是否启用。默认 true。");
-                LuggageBackpack = BindL(config, "童军", "行李-背包", "Fannypack",
-                    "【行李】开局为童军直接装备的背包预制体名。默认 Fannypack = 滑稽背包。\n" +
-                    "填错或留空则退化为默认的 Backpack。");
-                LuggageItemCount = BindL(config, "童军", "行李-物品数", 2,
-                    "【行李】背包内放入的随机物品个数（**不重复**）。默认 2。设 0 则只给空背包。");
-                LuggageItemPool = BindL(config, "童军", "行李-物品池",
-                    "ScoutCookies,Lollipop,Airplane Food,Glizzy,Marshmallow,TrailMix,Granola Bar," +
-                    "Winterberry Yellow,Apple Berry Red,Berrynana Yellow,NestEgg_Raven,Energy Drink," +
-                    "Sports Drink,RopeSpool,FortifiedMilk,Bandages,FirstAidKit,Balloon,BalloonBunch," +
-                    "Glider,Parachute,Parasol,Flare,Lantern,Pirate Compass,Binoculars,Basketball,Compass,Frisbee," +
-                    "Torch,Stone,Passport,BingBong",
-                    "【行李】背包内随机物品的候选池（预制体名，英文逗号分隔，共 33 项）。\n" +
-                    "对应：童军饼干 ScoutCookies / 大棒棒糖 Lollipop / 飞机餐 Airplane Food / 热狗肠 Glizzy / " +
-                    "棉花糖 Marshmallow / 混合坚果 TrailMix / 燕麦棒 Granola Bar / 黄雪莓 Winterberry Yellow / " +
-                    "红脆莓 Apple Berry Red / 黄莓蕉 Berrynana Yellow / 小小蛋 NestEgg_Raven / 能量饮料 Energy Drink / " +
-                    "运动饮料 Sports Drink / 绳索 RopeSpool / 奶白金 FortifiedMilk / 绷带 Bandages / 急救箱 FirstAidKit / " +
-                    "气球 Balloon / 一束气球 BalloonBunch / 滑翔伞 Glider / 自动降落伞 Parachute / 太阳伞 Parasol / " +
-                    "照明棒 Flare / 提灯 Lantern / 海盗罗盘 Pirate Compass / 望远镜 Binoculars / 篮球 Basketball / 罗盘 Compass / " +
-                    "飞盘 Frisbee / 火炬 Torch / 石头 Stone / 护照 Passport / 宾邦 BingBong。\n" +
-                    "⚠ 「滑翔伞 / 照明棒」两项的预制体名未能从现有反编译资料确证，暂用 Glider / Flare；\n" +
-                    "若实测发不出来（日志会提示该名字未找到物品），请把这两项换成真实预制体名。");
+    MaxPlayers = BindL(config, "童军", "最大人数", 4,
+        "정찰병을 최대 몇 명까지 배정할지 설정합니다. 0으로 설정하면 인원 제한이 없습니다. 기본값은 4입니다.\n" +
+        "주의: 함께하기 능력의 2단계와 3단계 효과를 받으려면 범위 안에 다른 플레이어 또는 다른 정찰병이나 리더가 있어야 합니다.");
 
-                // ---------------- 【集体】 ----------------
-                GroupRadius = BindL(config, "童军", "集体-半径", 25f,
-                    "【集体】判定「附近有其他玩家 / 童军或领袖」的半径（米）。默认 25。");
+    MinPlayers = BindL(config, "童军", "最小人数", 0,
+        "정찰병을 최소 몇 명까지 배정할지 설정합니다. 인원이 부족하면 해당 직업을 우선 배정합니다. 기본값은 0(강제 배정 안 함)입니다.");
 
-                SoloIntervalSeconds = BindL(config, "童军", "集体-独自间隔", 20f,
-                    "【集体·独自】半径内**没有其他玩家**时，每隔多少秒为童军叠加一次损伤与饥饿（秒）。默认 20。");
-                SoloInjury = BindL(config, "童军", "集体-独自损伤", 0.025f,
-                    "【集体·独自】每次叠加的损伤（0.025 = 2.5 点）。设为 0 关闭该项。");
-                SoloHunger = BindL(config, "童军", "集体-独自饥饿", 0.025f,
-                    "【集体·独自】每次叠加的饥饿（0.025 = 2.5 点）。设为 0 关闭该项。");
+    Weight = BindL(config, "童军", "抽取权重", 5,
+        "무작위 직업 배정 시 정찰병이 선택될 가중치입니다.");
 
-                PeerInjuryIntervalSeconds = BindL(config, "童军", "集体-同伴损伤间隔", 20f,
-                    "【集体·同伴】半径内有其他玩家（但**没有**童军或领袖）时，每隔多少秒减少一次损伤（秒）。默认 20。");
-                PeerInjuryReduce = BindL(config, "童军", "集体-同伴减损伤", 0.025f,
-                    "【集体·同伴】每次减少的损伤（0.025 = 2.5 点）。设为 0 关闭该项。");
-                PeerHungerIntervalSeconds = BindL(config, "童军", "集体-同伴饥饿间隔", 50f,
-                    "【集体·同伴】每隔多少秒减少一次饥饿（秒）。默认 50。");
-                PeerHungerReduce = BindL(config, "童军", "集体-同伴减饥饿", 0.025f,
-                    "【集体·同伴】每次减少的饥饿（0.025 = 2.5 点）。设为 0 关闭该项。");
+    // ---------------- 【짐꾸리기】 ----------------
+    LuggageEnabled = BindL(config, "童军", "行李-启用", true,
+        "짐꾸리기 능력의 활성화 여부입니다. 기본값은 true입니다.");
 
-                AllyInjuryIntervalSeconds = BindL(config, "童军", "集体-童军损伤间隔", 15f,
-                    "【集体·童军/领袖】半径内有其他童军或领袖时，每隔多少秒减少一次损伤（秒）。默认 15。");
-                AllyInjuryReduce = BindL(config, "童军", "集体-童军减损伤", 0.025f,
-                    "【集体·童军/领袖】每次减少的损伤（0.025 = 2.5 点）。设为 0 关闭该项。");
-                AllyHungerIntervalSeconds = BindL(config, "童军", "集体-童军饥饿间隔", 30f,
-                    "【集体·童军/领袖】每隔多少秒减少一次饥饿（秒）。默认 30。");
-                AllyHungerReduce = BindL(config, "童军", "集体-童军减饥饿", 0.025f,
-                    "【集体·童军/领袖】每次减少的饥饿（0.025 = 2.5 点）。设为 0 关闭该项。");
-                AllyExtraStamina = BindL(config, "童军", "集体-童军额外体力", 0.05f,
-                    "【集体·童军/领袖】每次结算饥饿时同时获得的额外体力（0.05 = 5 点）。默认 0.05。设为 0 关闭。");
+    LuggageBackpack = BindL(config, "童军", "行李-背包", "Fannypack",
+        "짐꾸리기: 게임 시작 시 정찰병에게 지급할 가방의 프리팹 이름입니다. 기본값은 Fannypack(장난감 가방)입니다.\n" +
+        "잘못된 이름이나 빈칸을 입력하면 기본 가방인 Backpack으로 대체됩니다.");
 
-                // ---------------- 【开箱】 ----------------
-                OpenBoxHunger = BindL(config, "童军", "开箱-饥饿", 0.05f,
-                    "【开箱】每次打开行李箱（Luggage）时减少的饥饿（0.05 = 5 点）。默认 0.05。\n" +
-                    "只统计玩家主动开箱（含陷阱行李箱）；复活雕像等非行李箱物体不触发。设为 0 关闭该项。");
-                OpenBoxInjury = BindL(config, "童军", "开箱-损伤", 0.05f,
-                    "【开箱】每次打开行李箱（Luggage）时减少的损伤（0.05 = 5 点）。默认 0.05。设为 0 关闭该项。");
-            }
+    LuggageItemCount = BindL(config, "童军", "行李-物品数", 2,
+        "짐꾸리기: 가방 안에 넣을 무작위 아이템의 개수입니다. 중복 아이템은 지급되지 않습니다. 기본값은 2입니다. 0으로 설정하면 빈 가방만 지급됩니다.");
+
+    LuggageItemPool = BindL(config, "童军", "行李-物品池",
+        "ScoutCookies,Lollipop,Airplane Food,Glizzy,Marshmallow,TrailMix,Granola Bar," +
+        "Winterberry Yellow,Apple Berry Red,Berrynana Yellow,NestEgg_Raven,Energy Drink," +
+        "Sports Drink,RopeSpool,FortifiedMilk,Bandages,FirstAidKit,Balloon,BalloonBunch," +
+        "Glider,Parachute,Parasol,Flare,Lantern,Pirate Compass,Binoculars,Basketball,Compass,Frisbee," +
+        "Torch,Stone,Passport,BingBong",
+        "짐꾸리기: 가방에 들어갈 무작위 아이템 후보 목록입니다. 프리팹 이름을 영문 쉼표로 구분해 입력합니다. 총 33개입니다.\n" +
+        "아이템 목록: 정찰병 쿠키(ScoutCookies), 막대사탕(Lollipop), 기내식(Airplane Food), 핫도그(Glizzy), 마시멜로(Marshmallow), 믹스넛(TrailMix), 그래놀라 바(Granola Bar), 노란 겨울베리(Winterberry Yellow), 빨간 사과베리(Apple Berry Red), 노란 베리나나(Berrynana Yellow), 까마귀 알(NestEgg_Raven), 에너지 음료(Energy Drink), 스포츠 음료(Sports Drink), 밧줄(RopeSpool), 강화 우유(FortifiedMilk), 붕대(Bandages), 구급상자(FirstAidKit), 풍선(Balloon), 풍선 다발(BalloonBunch), 글라이더(Glider), 자동 낙하산(Parachute), 양산(Parasol), 조명탄(Flare), 랜턴(Lantern), 해적 나침반(Pirate Compass), 쌍안경(Binoculars), 농구공(Basketball), 나침반(Compass), 프리스비(Frisbee), 횃불(Torch), 돌(Stone), 여권(Passport), 빙봉(BingBong).\n" +
+        "주의: 글라이더와 조명탄의 프리팹 이름은 기존 역컴파일 자료로 확인되지 않아 Glider와 Flare를 임시로 사용합니다. 실제 게임에서 지급되지 않는다면 올바른 프리팹 이름으로 변경해야 합니다.");
+
+    // ---------------- 【함께하기】 ----------------
+    GroupRadius = BindL(config, "童军", "集体-半径", 25f,
+        "함께하기: 주변에 다른 플레이어, 정찰병 또는 리더가 있는지 판정하는 거리입니다. (미터) 기본값은 25입니다.");
+
+    SoloIntervalSeconds = BindL(config, "童军", "集体-独自间隔", 20f,
+        "함께하기·혼자: 주변에 다른 플레이어가 없을 때 정찰병에게 피해와 허기를 누적시키는 주기입니다. (초) 기본값은 20입니다.");
+
+    SoloInjury = BindL(config, "童军", "集体-独自损伤", 0.025f,
+        "함께하기·혼자: 한 번 발동할 때 누적되는 피해량입니다. (0.025 = 2.5포인트) 0으로 설정하면 해당 효과가 비활성화됩니다.");
+
+    SoloHunger = BindL(config, "童军", "集体-独自饥饿", 0.025f,
+        "함께하기·혼자: 한 번 발동할 때 누적되는 허기 수치입니다. (0.025 = 2.5포인트) 0으로 설정하면 해당 효과가 비활성화됩니다.");
+
+    PeerInjuryIntervalSeconds = BindL(config, "童军", "集体-同伴损伤间隔", 20f,
+        "함께하기·동료: 주변에 다른 플레이어는 있지만 정찰병이나 리더가 없을 때 피해를 감소시키는 주기입니다. (초) 기본값은 20입니다.");
+
+    PeerInjuryReduce = BindL(config, "童军", "集体-同伴减损伤", 0.025f,
+        "함께하기·동료: 한 번 발동할 때 감소하는 피해량입니다. (0.025 = 2.5포인트) 0으로 설정하면 해당 효과가 비활성화됩니다.");
+
+    PeerHungerIntervalSeconds = BindL(config, "童军", "集体-同伴饥饿间隔", 50f,
+        "함께하기·동료: 허기를 감소시키는 주기입니다. (초) 기본값은 50입니다.");
+
+    PeerHungerReduce = BindL(config, "童军", "集体-同伴减饥饿", 0.025f,
+        "함께하기·동료: 한 번 발동할 때 감소하는 허기 수치입니다. (0.025 = 2.5포인트) 0으로 설정하면 해당 효과가 비활성화됩니다.");
+
+    AllyInjuryIntervalSeconds = BindL(config, "童军", "集体-童军损伤间隔", 15f,
+        "함께하기·정찰병/리더: 주변에 다른 정찰병이나 리더가 있을 때 피해를 감소시키는 주기입니다. (초) 기본값은 15입니다.");
+
+    AllyInjuryReduce = BindL(config, "童军", "集体-童军减损伤", 0.025f,
+        "함께하기·정찰병/리더: 한 번 발동할 때 감소하는 피해량입니다. (0.025 = 2.5포인트) 0으로 설정하면 해당 효과가 비활성화됩니다.");
+
+    AllyHungerIntervalSeconds = BindL(config, "童军", "集体-童军饥饿间隔", 30f,
+        "함께하기·정찰병/리더: 허기를 감소시키는 주기입니다. (초) 기본값은 30입니다.");
+
+    AllyHungerReduce = BindL(config, "童军", "集体-童军减饥饿", 0.025f,
+        "함께하기·정찰병/리더: 한 번 발동할 때 감소하는 허기 수치입니다. (0.025 = 2.5포인트) 0으로 설정하면 해당 효과가 비활성화됩니다.");
+
+    AllyExtraStamina = BindL(config, "童军", "集体-童军额外体力", 0.05f,
+        "함께하기·정찰병/리더: 허기가 감소할 때 추가로 회복하는 체력입니다. (0.05 = 5포인트) 기본값은 0.05입니다. 0으로 설정하면 비활성화됩니다.");
+
+    // ---------------- 【상자 열기】 ----------------
+    OpenBoxHunger = BindL(config, "童军", "开箱-饥饿", 0.05f,
+        "상자 열기: 짐가방(Luggage)을 열 때 감소하는 허기 수치입니다. (0.05 = 5포인트) 기본값은 0.05입니다.\n" +
+        "플레이어가 직접 짐가방을 열었을 때만 적용됩니다. 함정 짐가방도 포함되며, 부활 조각상 등 짐가방이 아닌 물체는 적용되지 않습니다. 0으로 설정하면 비활성화됩니다.");
+
+    OpenBoxInjury = BindL(config, "童军", "开箱-损伤", 0.05f,
+        "상자 열기: 짐가방(Luggage)을 열 때 감소하는 피해량입니다. (0.05 = 5포인트) 기본값은 0.05입니다. 0으로 설정하면 비활성화됩니다.");
+}
         }
 
         public class StandardBearerConfig
@@ -987,55 +1119,68 @@ DrowsyClearAmount = BindL(config, "先驱", "高代谢-加速后清除困倦", 0
             public ConfigEntry<bool> CleanseIncludeSelf { get; private set; }
             public ConfigEntry<float> CleanseSelfPetrify { get; private set; }
 
-            public void Initialize(ConfigFile config)
-            {
-                Enabled = BindL(config, "旗手", "启用职业", true, "是否启用旗手职业。");
-                MaxPlayers = BindL(config, "旗手", "最大人数", 1,
-                    "旗手最多分配给几名玩家。设为 0 表示不限制。");
-                MinPlayers = BindL(config, "旗手", "最小人数", 0,
-                    "旗手最少分配给几名玩家。人数不足时会优先补齐该职业。");
-                Weight = BindL(config, "旗手", "抽取权重", 10, "随机分配时旗手被抽中的权重。");
-                FlagCount = BindL(config, "旗手", "执旗-每层旗标数", 1,
-                    "执旗：每次进入新关卡获得的检查点旗标 Flag_Plantable_Checkpoint 数量。\n" +
-                    "优先放入该玩家 3 个物品栏的空位；物品栏已满时在该玩家脚下生成，落地后可拾取。设为 0 关闭。");
-                EffectDelaySeconds = BindL(config, "旗手", "执旗-触发延迟", 3f,
-                    "执旗：插旗后延迟多少秒才施加效果（秒）。默认 3。");
-                EffectCountMin = BindL(config, "旗手", "执旗-效果数量下限", 1,
-                    "执旗：每次插旗，每名存活玩家至少获得的随机效果数量（1~3）。默认 1。");
-                EffectCountMax = BindL(config, "旗手", "执旗-效果数量上限", 3,
-                    "执旗：每次插旗，每名存活玩家至多获得的随机效果数量（1~3）。默认 3。\n" +
-                    "三种效果（无限体力 / 加速 / 无敌）可同时叠加。下限或上限为 0 时会被强制夹到 1~3 区间。");
-                StaminaWeight = BindL(config, "旗手", "执旗-无限体力权重", 1,
-                    "执旗：随机效果「无限体力（大棒棒糖 Lollipop）」的权重。设为 0 表示该效果不参与抽取。\n" +
-                    "注意：大棒棒糖的无限体力结束后会通过原版 Affliction_AdjustDrowsyOverTime「持续」叠加困倦" +
-                    "（实测约 32.5 点），该困倦在客户端会因「持续叠加不断刷新 LastAddedStatus」而无法自然消退，\n" +
-                    "故由主机在本效果结束后代为清除（见「执旗-无限体力-清除困倦」）。");
-                SprintWeight = BindL(config, "旗手", "执旗-加速权重", 1,
-                    "执旗：随机效果「加速（能量饮料）」的权重。设为 0 表示该效果不参与抽取。");
-                InvincibleWeight = BindL(config, "旗手", "执旗-无敌权重", 1,
-                    "执旗：随机效果「无敌（奶白金）」的权重。设为 0 表示该效果不参与抽取。");
-                SprintDrowsyClearAmount = BindL(config, "旗手", "执旗-加速-清除困倦", 0.25f,
-                    "执旗：能量饮料的加速效果结束、玩家被附加困倦后，主机下发抵消的困倦量（0.25 = 25 点）。\n" +
-                    "与先驱「高代谢-加速后清除困倦」同理：加速时长由能量饮料自身决定（约 10 秒），主机无法改写。\n" +
-                    "设为 0 关闭清除。");
-                StaminaDrowsyClearAmount = BindL(config, "旗手", "执旗-无限体力-清除困倦", 0.35f,
-                    "执旗：大棒棒糖的无限体力结束、且其后续「持续叠加困倦」的 affliction 也结束后，" +
-                    "主机下发抵消的困倦量（0.35 = 35 点，覆盖实测的约 32.5 点）。\n" +
-                    "原理：该「持续叠加」在客户端每帧调整困倦并刷新 LastAddedStatus(Drowsy)，" +
-                    "使困倦永远不满足自然消退条件（表现为「困倦值保持不变」）；" +
-                    "且它是在无限体力结束之后才开始叠加的，故必须在它结束后再清除。\n" +
-                    "主机通过观察该 affliction（DrowsyOverTime）由「有」变「无」来确定清除时机。设为 0 关闭清除。");
-                CleanseRadius = BindL(config, "旗手", "执旗-净化半径", 15f,
-                    "执旗：插旗时「立即」清除半径内所有玩家负面状态的半径（米）。默认 15。\n" +
-                    "清除的负面状态为「损伤 / 饥饿 / 寒冷 / 中毒 / 困倦 / 过热 / 孢子 / 蛛网 / 捕蝇草」，\n" +
-                    "**不包括诅咒与石化**。设为 0 关闭净化。\n" +
-                    "（螃蟹 / 负重 / 荆棘 / 箭 与原版一致地不可清除，属游戏原版「不可治愈」判定。）");
-                CleanseIncludeSelf = BindL(config, "旗手", "执旗-净化含自身", true,
-                    "执旗：净化是否也作用于插旗者自己。默认 true（含自身）。");
-                CleanseSelfPetrify = BindL(config, "旗手", "执旗-插旗石化", 0.20f,
-                    "执旗：插旗净化时，为旗手「自身」额外施加的石化值（0.20 = 20 点）。默认 0.20。\n" +
-                    "该石化是净化效果的代价，不会被同一轮净化清除（净化本就排除诅咒与石化）。设为 0 关闭。");
-            }
+            
+public void Initialize(ConfigFile config)
+{
+    Enabled = BindL(config, "旗手", "启用职业", true,
+        "기수 직업의 활성화 여부입니다.");
+
+    MaxPlayers = BindL(config, "旗手", "最大人数", 1,
+        "기수를 최대 몇 명까지 배정할지 설정합니다. 0으로 설정하면 인원 제한이 없습니다.");
+
+    MinPlayers = BindL(config, "旗手", "最小人数", 0,
+        "기수를 최소 몇 명까지 배정할지 설정합니다. 인원이 부족하면 해당 직업을 우선 배정합니다.");
+
+    Weight = BindL(config, "旗手", "抽取权重", 10,
+        "무작위 직업 배정 시 기수가 선택될 가중치입니다.");
+
+    FlagCount = BindL(config, "旗手", "执旗-每层旗标数", 1,
+        "깃발 세우기: 새로운 구역에 진입할 때마다 지급되는 체크포인트 깃발(Flag_Plantable_Checkpoint)의 개수입니다.\n" +
+        "우선 해당 플레이어의 3칸 인벤토리에 빈 공간이 있으면 넣습니다. 인벤토리가 가득 차면 플레이어 발밑에 생성되며, 땅에 떨어진 뒤 주울 수 있습니다. 0으로 설정하면 비활성화됩니다.");
+
+    EffectDelaySeconds = BindL(config, "旗手", "执旗-触发延迟", 3f,
+        "깃발 세우기: 깃발을 설치한 뒤 효과가 적용되기까지 기다리는 시간입니다. (초) 기본값은 3입니다.");
+
+    EffectCountMin = BindL(config, "旗手", "执旗-效果数量下限", 1,
+        "깃발 세우기: 깃발을 설치할 때 생존한 플레이어 한 명이 받을 무작위 효과의 최소 개수입니다. (1~3) 기본값은 1입니다.");
+
+    EffectCountMax = BindL(config, "旗手", "执旗-效果数量上限", 3,
+        "깃발 세우기: 깃발을 설치할 때 생존한 플레이어 한 명이 받을 무작위 효과의 최대 개수입니다. (1~3) 기본값은 3입니다.\n" +
+        "세 가지 효과(무한 체력 / 이동 속도 증가 / 무적)는 동시에 적용될 수 있습니다. 최소값이나 최대값을 0으로 설정해도 1~3 범위로 자동 조정됩니다.");
+
+    StaminaWeight = BindL(config, "旗手", "执旗-无限体力权重", 1,
+        "깃발 세우기: 무작위 효과 중 '무한 체력(막대사탕 Lollipop)'이 선택될 가중치입니다. 0으로 설정하면 해당 효과는 추첨에서 제외됩니다.\n" +
+        "주의: 막대사탕의 무한 체력 효과가 끝난 뒤 원본 게임의 지속적인 졸음 누적 효과가 발생할 수 있습니다. 실제 테스트에서 약 32.5포인트가 누적되며, 클라이언트에서 자연스럽게 사라지지 않는 문제가 있어 호스트가 효과 종료 후 졸음을 제거합니다. 관련 설정은 '깃발 세우기-무한 체력-졸음 제거'를 참고하세요.");
+
+    SprintWeight = BindL(config, "旗手", "执旗-加速权重", 1,
+        "깃발 세우기: 무작위 효과 중 '이동 속도 증가(에너지 음료)'가 선택될 가중치입니다. 0으로 설정하면 해당 효과는 추첨에서 제외됩니다.");
+
+    InvincibleWeight = BindL(config, "旗手", "执旗-无敌权重", 1,
+        "깃발 세우기: 무작위 효과 중 '무적(강화 우유)'이 선택될 가중치입니다. 0으로 설정하면 해당 효과는 추첨에서 제외됩니다.");
+
+    SprintDrowsyClearAmount = BindL(config, "旗手", "执旗-加速-清除困倦", 0.25f,
+        "깃발 세우기: 에너지 음료의 이동 속도 증가 효과가 끝나고 플레이어에게 졸음이 적용된 뒤, 호스트가 제거하도록 전달하는 졸음 수치입니다. (0.25 = 25포인트)\n" +
+        "탐험가의 '고대사율-가속 후 졸음 제거'와 같은 원리입니다. 이동 속도 증가 지속 시간은 에너지 음료 자체가 결정하며(약 10초), 호스트가 변경할 수 없습니다.\n" +
+        "0으로 설정하면 졸음 제거 기능이 비활성화됩니다.");
+
+    StaminaDrowsyClearAmount = BindL(config, "旗手", "执旗-无限体力-清除困倦", 0.35f,
+        "깃발 세우기: 막대사탕의 무한 체력 효과가 끝나고, 이후 지속적으로 졸음을 누적시키는 효과까지 종료된 뒤 호스트가 제거하도록 전달하는 졸음 수치입니다. (0.35 = 35포인트, 실제 테스트에서 확인된 약 32.5포인트를 제거할 수 있는 값입니다.)\n" +
+        "원리: 지속적인 졸음 누적 효과는 클라이언트에서 매 프레임 졸음 수치를 조정하고 LastAddedStatus(Drowsy)를 갱신하기 때문에 졸음이 자연스럽게 사라지지 않습니다. 무한 체력 효과가 끝난 뒤에 졸음이 누적되므로 해당 효과가 종료된 다음 제거해야 합니다.\n" +
+        "호스트는 해당 효과(DrowsyOverTime)가 활성 상태에서 비활성 상태로 바뀌는 것을 확인해 제거 시점을 판단합니다. 0으로 설정하면 비활성화됩니다.");
+
+    CleanseRadius = BindL(config, "旗手", "执旗-净化半径", 15f,
+        "깃발 세우기: 깃발을 설치하는 즉시 주변 플레이어의 부정적인 상태를 제거하는 범위입니다. (미터) 기본값은 15입니다.\n" +
+        "제거 대상: 피해 / 허기 / 추위 / 중독 / 졸음 / 과열 / 포자 / 거미줄 / 파리지옥.\n" +
+        "저주와 석화는 제거하지 않습니다. 0으로 설정하면 정화 기능이 비활성화됩니다.\n" +
+        "게, 무게 부담, 가시, 화살은 원본 게임에서 치료할 수 없는 상태로 판정되므로 제거되지 않습니다.");
+
+    CleanseIncludeSelf = BindL(config, "旗手", "执旗-净化含自身", true,
+        "깃발 세우기: 정화 효과에 깃발을 설치한 기수 본인도 포함할지 설정합니다. 기본값은 true(본인 포함)입니다.");
+
+    CleanseSelfPetrify = BindL(config, "旗手", "执旗-插旗石化", 0.20f,
+        "깃발 세우기: 정화 효과가 발동할 때 기수 본인에게 추가로 적용되는 석화 수치입니다. (0.20 = 20포인트) 기본값은 0.20입니다.\n" +
+        "석화는 정화 능력의 대가로 적용되는 페널티이며, 같은 정화 효과로 제거되지 않습니다. 정화 능력은 원래 저주와 석화를 제거하지 않습니다. 0으로 설정하면 비활성화됩니다.");
+    }
         }
 
         public class DancerConfig
@@ -1112,88 +1257,45 @@ DrowsyClearAmount = BindL(config, "先驱", "高代谢-加速后清除困倦", 0
             public ConfigEntry<float> AllSameIntervalSeconds { get; private set; }
             public ConfigEntry<float> AllSameInjuryReduce { get; private set; }
 
-            public void Initialize(ConfigFile config)
-            {
-                Enabled = BindL(config, "待皓", "启用职业", true, "是否启用待皓职业。");
-                MaxPlayers = BindL(config, "待皓", "最大人数", 20,
-                    "待皓最多分配给几名玩家。设为 0 表示不限制。");
-                MinPlayers = BindL(config, "待皓", "最小人数", 0,
-                    "待皓最少分配给几名玩家。人数不足时会优先补齐该职业。");
-                Weight = BindL(config, "待皓", "抽取权重", 3, "随机分配时待皓被抽中的权重。");
+            
+public void Initialize(ConfigFile config)
+{
+    Enabled = BindL(config, "舞王", "启用职业", true,
+        "댄서 직업의 활성화 여부입니다.");
 
-                AvatarEnabled = BindL(config, "待皓", "化身-启用", true,
-                    "化身：本局内是否把待皓玩家的装扮替换为下方指定的款式。false=完全不改装扮。\n" +
-                    "仅当玩家职业为待皓时套用；玩家不再是待皓（如转职离开）时立即还原其原本装扮。");
-                AvatarSkin = BindL(config, "待皓", "化身-皮肤", 0,
-                    "化身：皮肤颜色编号。默认 0（待皓套装）。-1 = 保持该玩家原本的皮肤。");
-                AvatarEyes = BindL(config, "待皓", "化身-眼睛", 3,
-                    "化身：眼睛编号。默认 3（待皓套装）。-1 = 保持该玩家原本的眼睛。");
-                AvatarMouth = BindL(config, "待皓", "化身-嘴巴", 6,
-                    "化身：嘴巴编号。默认 6（待皓套装）。-1 = 保持该玩家原本的嘴巴。");
-                AvatarAccessory = BindL(config, "待皓", "化身-饰品", 8,
-                    "化身：饰品编号。默认 8（待皓套装）。-1 = 保持该玩家原本的饰品。");
-                AvatarOutfit = BindL(config, "待皓", "化身-服装", 25,
-                    "化身：服装编号。默认 25（待皓套装）。-1 = 保持该玩家原本的服装。");
-                AvatarHat = BindL(config, "待皓", "化身-帽子", 25,
-                    "化身：帽子编号。默认 25（待皓套装）。-1 = 保持该玩家原本的帽子。");
-                AvatarSash = BindL(config, "待皓", "化身-腰带", -1,
-                    "化身：腰带编号。默认 -1 = 保持该玩家原本的腰带。");
-                AvatarMedal = BindL(config, "待皓", "化身-奖章", -1,
-                    "化身：奖章编号。默认 -1 = 保持该玩家原本的奖章。");
-                AvatarMonitorSeconds = BindL(config, "待皓", "化身-监控时长", 15f,
-                    "化身：套用后继续「每秒比对、被覆盖则重发」的自愈监控时长（秒）。默认 15。\n" +
-                    "目标玩家自己的客户端会在角色实例化后异步读取 Steam 装扮并再广播一份真实装扮，\n" +
-                    "若晚于本效果到达会把化身覆盖回去（表现为「开局不生效、转职出去再转回才生效」）。\n" +
-                    "故在玩家被分配为待皓后的一段时间内每秒检测一次并自愈重发；窗口结束后不再检测。\n" +
-                    "设为 0 或负数 = 关闭自愈（只套用一次）。");
+    MaxPlayers = BindL(config, "舞王", "最大人数", 1,
+        "댄서를 최대 몇 명까지 배정할지 설정합니다. 0으로 설정하면 인원 제한이 없습니다.");
 
-                VoiceIntervalSeconds = BindL(config, "待皓", "喂喂喂-检测间隔", 60f,
-                    "喂喂喂，听得见吗：每隔多少秒检测一次待皓玩家的语音状态（秒）。默认 60。\n" +
-                    "检测依据游戏内「真实出声」判定（带噪音门限，仅开麦不出声不算），\n" +
-                    "仅在该整点瞬间确实处于讲话状态时才加额外体力。设为 0 或负数关闭。");
-                VoiceStamina = BindL(config, "待皓", "喂喂喂-额外体力", 0.1f,
-                    "喂喂喂，听得见吗：检测到正在讲话时，为该待皓玩家增加的额外体力（0.1 = 10 点）。\n" +
-                    "设为 0 关闭该效果。");
-                SlipIntervalSeconds = BindL(config, "待皓", "脚滑-触发间隔", 150f,
-                    "脚滑：每隔多少秒强制待皓玩家后空翻一次（秒）。默认 150。\n" +
-                    "后空翻为原版表情 A_Scout_Emote_BackFlip，翻完后必定摔倒（倒地约 1 秒）。\n" +
-                    "设为 0 或负数关闭。");
+    MinPlayers = BindL(config, "舞王", "最小人数", 0,
+        "댄서를 최소 몇 명까지 배정할지 설정합니다. 인원이 부족하면 해당 직업을 우선 배정합니다.");
 
-                ProductionItem = BindL(config, "待皓", "生产-物品", "NestEgg",
-                    "生产：定期发放的物品预制体名。默认 NestEgg（好大蛋，砸开后产出煎蛋 Egg）。");
-                ProductionEggIntervalSeconds = BindL(config, "待皓", "生产-发放间隔", 120f,
-                    "生产：每隔多少秒为每名待皓玩家发放 1 个「生产-物品」（秒）。默认 120。\n" +
-                    "发放优先放入 3 个物品栏空位；三栏全满时在该玩家脚下生成（落地后可拾取）。\n" +
-                    "设为 0 或负数关闭发放。");
-                ProductionStaminaIntervalSeconds = BindL(config, "待皓", "生产-体力间隔", 60f,
-                    "生产：当待皓玩家的 3 个物品栏中任意一格存在「生产-物品」时，" +
-                    "每隔多少秒为其增加一次额外体力（秒）。默认 60。设为 0 或负数关闭。");
-                ProductionStamina = BindL(config, "待皓", "生产-额外体力", 0.05f,
-                    "生产：每次检测到物品栏中有「生产-物品」时增加的额外体力（0.05 = 5 点）。设为 0 关闭。");
+    Weight = BindL(config, "舞王", "抽取权重", 10,
+        "무작위 직업 배정 시 댄서가 선택될 가중치입니다.");
 
-                MemeEnabled = BindL(config, "待皓", "模因污染-启用", true,
-                    "模因污染：本局存在待皓职业玩家时，其他玩家食用「模因污染-触发物品」会直接转职成待皓。\n" +
-                    "默认 true。若要转职，该玩家当前不能已经是待皓。\n" +
-                    "注意：该转职会绕过「最大人数」限制（否则待皓已达上限时本效果永远无法触发）。");
-                MemeItem = BindL(config, "待皓", "模因污染-触发物品", "Egg",
-                    "模因污染：触发转职的物品预制体名（英文逗号分隔，可填多个）。\n" +
-                    "默认 Egg（煎蛋，由好大蛋 NestEgg 砸开后产出）。\n" +
-                    "注意：好大蛋 NestEgg 本身是可砸开的蛋，不经过食用通道，" +
-                    "因此触发物只能是它砸出的煎蛋 Egg。");
-                MemeCampfireSafeLevels = BindL(config, "待皓", "模因污染-篝火豁免关卡数", 4,
-                    "【模因污染】前多少关内，食用触发物品的玩家处于当前关卡篝火附近时，本次不会转职成待皓。默认 4。\n" +
-                    "仅限制「模因污染转职」；食用本身与其它职业效果不受影响。设为 0 关闭该豁免。");
-                MemeCampfireSafeRadius = BindL(config, "待皓", "模因污染-篝火豁免半径", 30f,
-                    "【模因污染】篝火豁免的判定半径（米）。默认 30。设为 0 关闭该豁免。");
+    YouthRadius = BindL(config, "舞王", "舞动青春-半径", 15f,
+        "춤추는 청춘: 댄서 주변에서 다른 플레이어가 춤추는지 판정하는 범위입니다. (미터) 기본값은 15입니다.");
 
-                AllSameRadius = BindL(config, "待皓", "我们全都是-半径", 50f,
-                    "我们全都是：统计半径（米）。默认 50。");
-                AllSameIntervalSeconds = BindL(config, "待皓", "我们全都是-触发间隔", 30f,
-                    "我们全都是：每隔多少秒结算一次（秒）。默认 30。设为 0 或负数关闭该效果。");
-                AllSameInjuryReduce = BindL(config, "待皓", "我们全都是-减损伤", 0.025f,
-                    "我们全都是：半径内除自己外每有 1 名其他待皓，本次结算削减（治疗）的损伤（0.025 = 2.5 点）。\n" +
-                    "默认 0.025，即每 30 秒按「其他待皓数量 × 2.5 点」治疗自己。设为 0 关闭该效果。");
-            }
+    YouthStamina = BindL(config, "舞王", "舞动青春-额外体力", 0.025f,
+        "춤추는 청춘: 범위 안에서 플레이어 한 명이 춤추면 댄서와 춤추는 플레이어 모두에게 추가로 지급되는 체력입니다. (0.025 = 2.5포인트)\n" +
+        "0으로 설정하면 해당 효과가 비활성화됩니다.");
+
+    YouthCooldownSeconds = BindL(config, "舞王", "舞动青春-检测冷却", 1f,
+        "춤추는 청춘: 한 번 춤을 춘 플레이어가 다시 춤을 춰도 일정 시간 동안 추가 보너스를 받지 않도록 하는 대기 시간입니다. (초) 기본값은 1입니다.");
+
+    CheerRadius = BindL(config, "舞王", "全场欢呼-半径", 15f,
+        "다 함께 환호: 댄서가 춤을 추면 지정된 범위 안에 있는 다른 모든 생존 플레이어도 강제로 춤추게 합니다. (미터) 기본값은 15입니다.");
+
+    FrenzyIntervalSeconds = BindL(config, "舞王", "狂热舞者-间隔", 120f,
+        "광란의 댄서: 일정 시간마다 댄서 본인이 강제로 뒤로 공중제비를 돕니다. (초) 기본값은 120입니다.\n" +
+        "뒤로 공중제비는 원본 게임의 A_Scout_Emote_BackFlip 동작을 사용하며, 동작이 끝나면 약 1초 동안 넘어집니다.\n" +
+        "이 동작은 춤으로 판정되지 않으므로 '춤추는 청춘'과 '다 함께 환호' 효과를 발동시키지 않습니다. 0 또는 음수로 설정하면 비활성화됩니다.");
+
+    DanceEmoteNames = BindL(config, "舞王", "跳舞动作名", "A_Scout_Emote_Dance1,A_Scout_Emote_Dance",
+        "춤 동작의 애니메이션 이름입니다. 여러 개를 입력할 때는 영문 쉼표로 구분합니다. 댄서가 다른 플레이어에게 강제로 춤을 추게 할 때 목록의 첫 번째 동작을 사용합니다.\n" +
+        "기본값은 A_Scout_Emote_Dance1이며 실제 테스트에서 작동이 확인되었습니다. 애니메이션 이름에 dance가 포함되어 있으면 대소문자 구분 없이 춤으로 인식됩니다.\n" +
+        "강제 춤 동작이 보이지 않는다면 게임에서 직접 춤 동작을 한 번 실행한 뒤 로그에서 '舞王·观测到表情'을 검색해 실제 애니메이션 이름을 확인하고, 그 이름을 목록의 첫 번째에 입력하세요.");
+}
+
         }
 
         public class SaintConfig
@@ -1216,57 +1318,74 @@ DrowsyClearAmount = BindL(config, "先驱", "高代谢-加速后清除困倦", 0
             public ConfigEntry<float> FallIntervalSeconds { get; private set; }
             public ConfigEntry<float> FallInjury { get; private set; }
 
-            public void Initialize(ConfigFile config)
-            {
-                Enabled = BindL(config, "圣人", "启用职业", true, "是否启用圣人职业。");
-                MaxPlayers = BindL(config, "圣人", "最大人数", 1,
-                    "圣人最多分配给几名玩家。设为 0 表示不限制。");
-                MinPlayers = BindL(config, "圣人", "最小人数", 0,
-                    "圣人最少分配给几名玩家。人数不足时会优先补齐该职业。");
-                Weight = BindL(config, "圣人", "抽取权重", 10, "随机分配时圣人被抽中的权重。");
+           
+public void Initialize(ConfigFile config)
+{
+    Enabled = BindL(config, "圣人", "启用职业", true,
+        "성자 직업의 활성화 여부입니다.");
 
-                TeachIntervalSeconds = BindL(config, "圣人", "教诲-触发间隔", 10f,
-                    "教诲：每隔多少秒对半径内的其他玩家施加一次加成（秒）。默认 10。");
-                TeachRadius = BindL(config, "圣人", "教诲-半径", 10f,
-                    "教诲：作用半径（米）。默认 10。范围内的其他玩家会被加成（不含自己）。");
-                TeachStamina = BindL(config, "圣人", "教诲-额外体力", 0.025f,
-                    "教诲：每次为半径内每名其他玩家增加的额外体力（0.025 = 2.5 点）。设为 0 关闭该项。");
-                TeachDrowsy = BindL(config, "圣人", "教诲-困倦", 0.10f,
-                    "教诲：每次为半径内每名其他玩家附加的困倦（0.10 = 10 点）。设为 0 关闭该项。\n" +
-                    "注意：状态以 0.025 为最小量子，低于该值的增量不会生效。");
+    MaxPlayers = BindL(config, "圣人", "最大人数", 1,
+        "성자를 최대 몇 명까지 배정할지 설정합니다. 0으로 설정하면 인원 제한이 없습니다.");
 
-                PerfectionIntervalSeconds = BindL(config, "圣人", "完美主义-触发间隔", 60f,
-                    "完美主义：每隔多少秒为圣人自己增加一次额外体力（秒）。默认 60。");
-                PerfectionStamina = BindL(config, "圣人", "完美主义-额外体力", 1f,
-                    "完美主义：每次为圣人自己增加的额外体力（1 = 100 点）。设为 0 关闭该项。");
-                PerfectionPickupDisappearChance = BindL(config, "圣人", "完美主义-拾取消失概率", 1f,
-                    "完美主义：圣人从世界里拾取物品时，该物品直接消失的概率（1 = 100%）。\n" +
-                    "命中「完美主义-拾取黑名单」的物品不受影响（保持原样入包）。仅主机安装即生效，客机零安装。");
-                PerfectionPickupBlacklist = BindL(config, "圣人", "完美主义-拾取黑名单",
-                    "Mushroom Glow,Flare,Amulet_Healing,Amulet_SuperJump,Amulet_Clone,Amulet_InfiniteStamina,ScoutsHonor,Strange Gem",
-                    "完美主义：拾取时「不受完美主义影响（不会消失）」的物品黑名单（预制体名，英文逗号分隔）。\n" +
-                    "默认排除：诡异菇 Mushroom Glow、信号棒 Flare、" +
-                    "童军的毅力 Amulet_Healing、童军的进取 Amulet_SuperJump、童军的盛情 Amulet_Clone、" +
-                    "童军的野心 Amulet_InfiniteStamina、童军的荣耀 ScoutsHonor。\n" +
-                    "名称中含空格的要保留原样。留空表示不设黑名单。");
+    MinPlayers = BindL(config, "圣人", "最小人数", 0,
+        "성자를 최소 몇 명까지 배정할지 설정합니다. 인원이 부족하면 해당 직업을 우선 배정합니다.");
 
-                FastingHunger = BindL(config, "圣人", "辟谷养生-饥饿", 1f,
-                    "辟谷养生：每次进入新关卡时为圣人清除的饥饿值（1 = 100 点，即清空饥饿）。\n" +
-                    "该值为正数，表示要「减去」的饥饿量；设为 0 关闭该项。");
-                FastingInvincible = BindL(config, "圣人", "辟谷养生-无敌", true,
-                    "辟谷养生：每次进入新关卡时，除清除饥饿外，是否额外为圣人施加一次无敌效果（奶白金 FortifiedMilk）。\n" +
-                    "默认 true。仅当「辟谷养生-饥饿」> 0 时才会结算。");
-                TranscendentEnabled = BindL(config, "圣人", "超然物外-启用", true,
-                    "超然物外：圣人是否免疫下列由其他职业施加的负面效果。默认 true。\n" +
-                    "免疫范围：① 潘多拉之子·潘多拉（在潘多拉作用范围内不会被施加潘多拉魔盒）；\n" +
-                    "② 死灵法师·亡灵·光环（作为人类玩家时不会因光环获得损伤，骷髅形态的体力加成不受影响）；\n" +
-                    "③ 舞王·全场欢呼（舞王跳舞时不会被强制跟跳）。");
-                FallIntervalSeconds = BindL(config, "圣人", "跌落神坛-检测间隔", 1f,
-                    "跌落神坛：每隔多少秒检测一次圣人自身是否受到损伤（秒）。默认 1。");
-                FallInjury = BindL(config, "圣人", "跌落神坛-损伤", 1f,
-                    "跌落神坛：检测到圣人自身在本次间隔内损伤值增加时，额外追加的损伤（1 = 100 点）。\n" +
-                    "该效果极为致命，且会与自身追加的损伤互相作用；设为 0 关闭。");
-            }
+    Weight = BindL(config, "圣人", "抽取权重", 10,
+        "무작위 직업 배정 시 성자가 선택될 가중치입니다.");
+
+    TeachIntervalSeconds = BindL(config, "圣人", "教诲-触发间隔", 10f,
+        "가르침: 일정 시간마다 범위 안의 다른 플레이어에게 효과를 부여하는 주기입니다. (초) 기본값은 10입니다.");
+
+    TeachRadius = BindL(config, "圣人", "教诲-半径", 10f,
+        "가르침: 효과가 적용되는 범위입니다. (미터) 기본값은 10입니다. 성자 본인은 대상에서 제외됩니다.");
+
+    TeachStamina = BindL(config, "圣人", "教诲-额外体力", 0.025f,
+        "가르침: 범위 안의 다른 플레이어 한 명에게 지급하는 추가 체력입니다. (0.025 = 2.5포인트) 0으로 설정하면 해당 효과가 비활성화됩니다.");
+
+    TeachDrowsy = BindL(config, "圣人", "教诲-困倦", 0.10f,
+        "가르침: 범위 안의 다른 플레이어 한 명에게 부여하는 졸음 수치입니다. (0.10 = 10포인트) 0으로 설정하면 해당 효과가 비활성화됩니다.\n" +
+        "주의: 상태 수치는 0.025 단위로 적용됩니다. 이보다 작은 값은 효과가 발생하지 않습니다.");
+
+    PerfectionIntervalSeconds = BindL(config, "圣人", "完美主义-触发间隔", 60f,
+        "완벽주의: 일정 시간마다 성자 본인에게 추가 체력을 지급하는 주기입니다. (초) 기본값은 60입니다.");
+
+    PerfectionStamina = BindL(config, "圣人", "完美主义-额外体力", 1f,
+        "완벽주의: 발동할 때 성자 본인에게 지급하는 추가 체력입니다. (1 = 100포인트) 0으로 설정하면 비활성화됩니다.");
+
+    PerfectionPickupDisappearChance = BindL(config, "圣人", "完美主义-拾取消失概率", 1f,
+        "완벽주의: 성자가 필드에 있는 아이템을 주울 때 해당 아이템이 즉시 사라질 확률입니다. (1 = 100%)\n" +
+        "완벽주의 예외 목록에 포함된 아이템은 사라지지 않고 정상적으로 인벤토리에 들어갑니다.\n" +
+        "호스트만 모드를 설치해도 적용되며, 다른 플레이어는 모드를 설치할 필요가 없습니다.");
+
+    PerfectionPickupBlacklist = BindL(config, "圣人", "完美主义-拾取黑名单",
+        "Mushroom Glow,Flare,Amulet_Healing,Amulet_SuperJump,Amulet_Clone,Amulet_InfiniteStamina,ScoutsHonor,Strange Gem",
+        "완벽주의: 아이템을 주워도 사라지지 않도록 예외 처리할 아이템 목록입니다. 프리팹 이름을 영문 쉼표로 구분해 입력합니다.\n" +
+        "기본 예외 목록: 이상한 버섯(Mushroom Glow), 신호탄(Flare), 정찰병의 끈기(Amulet_Healing), 정찰병의 진취(Amulet_SuperJump), 정찰병의 호의(Amulet_Clone), 정찰병의 야망(Amulet_InfiniteStamina), 정찰병의 영광(ScoutsHonor), Strange Gem.\n" +
+        "이름에 공백이 포함된 경우에도 원래 이름을 그대로 유지해야 합니다. 비워 두면 예외 목록을 사용하지 않습니다.");
+
+    FastingHunger = BindL(config, "圣人", "辟谷养生-饥饿", 1f,
+        "단식 수양: 새로운 구역에 진입할 때 성자의 허기를 제거하는 수치입니다. (1 = 100포인트, 즉 허기 완전 제거)\n" +
+        "양수로 설정하면 해당 수치만큼 허기를 감소시킵니다. 0으로 설정하면 비활성화됩니다.");
+
+    FastingInvincible = BindL(config, "圣人", "辟谷养生-无敌", true,
+        "단식 수양: 새로운 구역에 진입할 때 허기를 제거하는 것 외에 무적 효과(강화 우유 FortifiedMilk)를 추가로 적용할지 설정합니다.\n" +
+        "기본값은 true입니다. 단, 단식 수양의 허기 제거 수치가 0보다 커야 효과가 적용됩니다.");
+
+    TranscendentEnabled = BindL(config, "圣人", "超然物外-启用", true,
+        "초연함: 다른 직업이 부여하는 다음 부정적 효과에 면역이 될지 설정합니다. 기본값은 true입니다.\n" +
+        "면역 대상:\n" +
+        "① 판도라의 자식의 판도라: 판도라의 효과 범위 안에 있어도 판도라의 상자가 부여되지 않습니다.\n" +
+        "② 강령술사의 언데드 오라: 인간 상태에서는 오라로 인한 피해를 받지 않습니다. 해골 상태의 체력 보너스에는 영향을 주지 않습니다.\n" +
+        "③ 댄서의 다 함께 환호: 댄서가 춤을 출 때 강제로 함께 춤추지 않습니다.");
+
+    FallIntervalSeconds = BindL(config, "圣人", "跌落神坛-检测间隔", 1f,
+        "타락한 성자: 성자 본인이 피해를 입었는지 확인하는 주기입니다. (초) 기본값은 1입니다.");
+
+    FallInjury = BindL(config, "圣人", "跌落神坛-损伤", 1f,
+        "타락한 성자: 검사 주기 동안 성자 본인의 피해 수치가 증가한 것이 확인되면 추가로 부여하는 피해량입니다. (1 = 100포인트)\n" +
+        "매우 치명적인 효과이며, 자신에게 추가로 부여된 피해도 다시 판정에 영향을 줄 수 있습니다. 0으로 설정하면 비활성화됩니다.");
+         }
+
         }
 
         /// <summary>
@@ -1360,149 +1479,225 @@ DrowsyClearAmount = BindL(config, "先驱", "高代谢-加速后清除困倦", 0
             public ConfigEntry<int> WeightRevenant { get; private set; }
             public ConfigEntry<int> WeightBacklash { get; private set; }
 
-            public void Initialize(ConfigFile config)
-            {
-                Enabled = BindL(config, "法师", "启用职业", true, "是否启用法师职业。");
-                MaxPlayers = BindL(config, "法师", "最大人数", 1,
-                    "法师最多分配给几名玩家。设为 0 表示不限制。");
-                MinPlayers = BindL(config, "法师", "最小人数", 0,
-                    "法师最少分配给几名玩家。人数不足时会优先补齐该职业。");
-                Weight = BindL(config, "法师", "抽取权重", 10, "随机分配时法师被抽中的权重。");
+            
+public void Initialize(ConfigFile config)
+{
+    // ---------------- 기본 설정 ----------------
+    Enabled = BindL(config, "法师", "启用职业", true,
+        "마법사 직업의 활성화 여부입니다.");
+    MaxPlayers = BindL(config, "法师", "最大人数", 1,
+        "마법사를 최대 몇 명까지 배정할지 설정합니다. 0으로 설정하면 인원 제한이 없습니다.");
+    MinPlayers = BindL(config, "法师", "最小人数", 0,
+        "마법사를 최소 몇 명까지 배정할지 설정합니다. 인원이 부족하면 해당 직업을 우선 배정합니다.");
+    Weight = BindL(config, "法师", "抽取权重", 10,
+        "무작위 직업 배정 시 마법사가 선택될 가중치입니다.");
 
-                ScrollIntervalSeconds = BindL(config, "法师", "卷轴-发放间隔", 150f,
-                    "魔法卷轴：每隔多少秒为每名法师发放 1 个卷轴（秒）。默认 150（2.5 分钟）。\n" +
-                    "发放优先放入 3 个物品栏空位；三栏全满时在该法师脚下生成（落地后可拾取）。\n" +
-                    "设为 0 或负数关闭发放。");
-                ScrollItem = BindL(config, "法师", "卷轴-物品", "GuidebookPageScroll Variant",
-                    "魔法卷轴：卷轴对应的物品预制体名。\n" +
-                    "默认 GuidebookPageScroll Variant（使用后会变成一张教程纸页的卷轴）。");
-                HumanDelaySeconds = BindL(config, "法师", "卷轴-延迟", 3f,
-                    "魔法卷轴：人类形态下，打开卷轴后延迟多少秒才触发随机效果（秒）。默认 3。");
-                HumanPetrify = BindL(config, "法师", "卷轴-人类石化", 0.05f,
-                    "魔法卷轴：人类形态每次打开卷轴时，为法师自身增加的石化值（0.05 = 5 点）。设为 0 关闭。");
-                SkeletonCurse = BindL(config, "法师", "卷轴-骷髅诅咒", 0.025f,
-                    "黑魔法：骷髅形态每次打开卷轴时，为法师自身增加的诅咒（0.025 = 2.5 点）。设为 0 关闭。");
-                ChainChance = BindL(config, "法师", "卷轴-连锁概率", 0.30f,
-                    "黑魔法：触发 1 个效果后，再次触发下一个效果的概率（0~1）。默认 0.30（30%）。\n" +
-                    "每次连锁触发后都重新按此概率判定是否继续；设为 0 则一次只触发 1 个效果。");
-                ChainIntervalSeconds = BindL(config, "法师", "卷轴-连锁间隔", 1f,
-                    "黑魔法：连锁触发时，下一个效果相对上一个效果的延迟（秒）。默认 1。\n" +
-                    "用于避免一次性触发过多效果、降低瞬时性能损耗。设为 0 则几乎立即（约下一帧）连续结算。");
+    // ---------------- 마법 두루마리 ----------------
+    ScrollIntervalSeconds = BindL(config, "法师", "卷轴-发放间隔", 150f,
+        "마법 두루마리: 마법사 한 명당 두루마리 1개를 지급하는 주기입니다. (초) 기본값은 150초(2분 30초)입니다.\n" +
+        "빈 인벤토리 슬롯에 우선 지급하며, 인벤토리 3칸이 모두 차 있으면 마법사의 발밑에 생성됩니다.\n" +
+        "0 또는 음수로 설정하면 지급이 비활성화됩니다.");
 
-                // ---------------- 人类效果 ----------------
-                BuffRadius = BindL(config, "法师", "强化-半径", 15f, "【强化】作用半径（米），含自己。默认 15。");
-                StaminaRadius = BindL(config, "法师", "激化-半径", 15f, "【激化】作用半径（米），含自己。默认 15。");
-                InvincibleRadius = BindL(config, "法师", "固化-半径", 15f, "【固化】作用半径（米），含自己。默认 15。");
-                EnlightenRadius = BindL(config, "法师", "点化-半径", 10f,
-                    "【点化】作用半径（米）。默认 10。不含自己。");
-                EnlightenStamina = BindL(config, "法师", "点化-额外体力", 0.5f,
-                    "【点化】每次为半径内每名玩家增加的额外体力（0.5 = 50 点）。设为 0 关闭该项。");
-                CleanseRadius = BindL(config, "法师", "净化-半径", 10f, "【净化】作用半径（米），含自己。默认 10。");
-                CleanseDuration = BindL(config, "法师", "净化-时长", 5f,
-                    "【净化】持续时间（秒）。默认 5。期间每秒对负面状态 -「净化-每秒」。");
-                CleansePerSecond = BindL(config, "法师", "净化-每秒", 0.025f,
-                    "【净化】每秒为半径内每名玩家清除的负面状态量（0.025 = 2.5 点）。\n" +
-                    "作用于可治愈的负面状态（损伤/饥饿/寒冷/中毒/困倦/过热/孢子/蛛网/捕蝇草）。设为 0 关闭。");
-                HealRadius = BindL(config, "法师", "治愈-半径", 15f, "【治愈】作用半径（米），含自己。默认 15。");
-                HealDuration = BindL(config, "法师", "治愈-时长", 10f,
-                    "【治愈】持续时间（秒）。默认 10。期间每秒对损伤 -「治愈-每秒」。");
-                HealPerSecond = BindL(config, "法师", "治愈-每秒", 0.025f,
-                    "【治愈】每秒为半径内每名玩家清除的损伤量（0.025 = 2.5 点）。设为 0 关闭。");
-                AntiGravRadius = BindL(config, "法师", "反重-半径", 20f, "【反重】作用半径（米），含自己。默认 20。");
-                AntiGravDuration = BindL(config, "法师", "反重-时长", 10f,
-                    "【反重】持续时间（秒）。默认 10。期间每「反重-间隔」秒在脚下生成 1 个反重力场。");
-                AntiGravInterval = BindL(config, "法师", "反重-间隔", 5f,
-                    "【反重】每隔多少秒在半径内每名玩家脚下生成 1 个反重力场（秒）。默认 5。");
-                AntiGravPrefab = BindL(config, "法师", "反重-预制体", "AntiSphere",
-                    "【反重】每次生成的反重力场预制体名。\n" +
-                    "默认 AntiSphere（与反重力炮开炮生成的反重力场同一个预制体）。留空则本效果失效。\n" +
-                    "实现：该预制体在游戏内的注册名会先在场景中查找并解析，找不到时才退回本配置名。");
-                TeleportRadius = BindL(config, "法师", "传送-半径", 10f,
-                    "【传送】被传送的玩家选取半径（米），含自己。默认 10。");
-                TeleportMinDistance = BindL(config, "法师", "传送-最小距离", 50f,
-                    "【传送】目标玩家与法师的最小距离（米）。默认 50。\n" +
-                    "即把半径内玩家传送到「离法师 50 米以外」的随机一名玩家处。");
-                ReviveDistance = BindL(config, "法师", "复活-距离", 1.5f,
-                    "【苏生】/【还魂】复活玩家时，复活点相对法师的偏移距离（米）。默认 1.5（即「自己身边」）。");
+    ScrollItem = BindL(config, "法师", "卷轴-物品", "GuidebookPageScroll Variant",
+        "마법 두루마리에 사용할 아이템 프리팹 이름입니다.\n" +
+        "기본값은 GuidebookPageScroll Variant이며, 사용하면 안내서 페이지 형태의 두루마리가 됩니다.");
 
-                // ---------------- 骷髅（黑魔法）效果 ----------------
-                BloodRadius = BindL(config, "法师", "血祭-半径", 15f, "【血祭】作用半径（米）。默认 15。");
-                BloodInjury = BindL(config, "法师", "血祭-人类损伤", 0.10f,
-                    "【血祭】为半径内每名人类玩家增加的损伤（0.10 = 10 点）。设为 0 关闭。");
-                BloodStamina = BindL(config, "法师", "血祭-人类体力", 0.20f,
-                    "【血祭】为半径内每名人类玩家增加的额外体力（0.20 = 20 点）。设为 0 关闭。");
-                BloodSelfCursePerTarget = BindL(config, "法师", "血祭-自身每人诅咒", 0.025f,
-                    "【血祭】每有 1 名玩家受影响，为法师自身增加的诅咒（0.025 = 2.5 点）。设为 0 关闭。");
-                BloodSelfStaminaPerTarget = BindL(config, "法师", "血祭-自身每人体力", 0.25f,
-                    "【血祭】每有 1 名玩家受影响，为法师自身增加的额外体力（0.25 = 25 点）。设为 0 关闭。");
-                SacrificeRadius = BindL(config, "法师", "献祭-半径", 15f, "【献祭】作用半径（米）。默认 15。");
-                SacrificeItem = BindL(config, "法师", "献祭-物品", "Cursed Skull",
-                    "【献祭】对半径内随机 1 名玩家「使用」的物品预制体名。\n" +
-                    "默认 Cursed Skull（诅咒头骨）。实现：主机生成该物品并通过原版喂食通道交给目标玩家使用。\n" +
-                    "留空则本效果只给自己上增益、不对目标生效。");
-                SacrificeSelfCurse = BindL(config, "法师", "献祭-自身诅咒", 0.075f,
-                    "【献祭】为法师自身增加的诅咒（0.075 = 7.5 点）。设为 0 关闭。");
-                SwapMinDistance = BindL(config, "法师", "易位-最小距离", 50f,
-                    "【易位】互换位置的目标玩家与法师的最小距离（米）。默认 50。\n" +
-                    "若没有符合条件的玩家，则改为获得 1 个曲迁菇。");
-                DisasterLifetime = BindL(config, "法师", "天灾-存在时长", 5f,
-                    "【天灾】龙卷风存在时长（秒），到时由主机销毁。默认 5。");
-                PlagueRadius = BindL(config, "法师", "虫灾-半径", 15f, "【虫灾】作用半径（米），含自己。默认 15。");
-                PlagueHeight = BindL(config, "法师", "虫灾-生成高度", 2.5f,
-                    "【虫灾】甲虫在每名玩家「头顶上方」生成的高度（米）。默认 2.5。");
-                CorpseRadius = BindL(config, "法师", "尸变-半径", 15f, "【尸变】作用半径（米），不含自己。默认 15。");
-                CorpseSpores = BindL(config, "法师", "尸变-孢子", 1f,
-                    "【尸变】为半径内随机 1 名人类玩家增加的孢子（1 = 100 点）。设为 0 关闭。");
-                CorpseSelfCurse = BindL(config, "法师", "尸变-自身诅咒", 0.025f,
-                    "【尸变】为法师自身增加的诅咒（0.025 = 2.5 点）。设为 0 关闭。");
-                CorpseZombieDistance = BindL(config, "法师", "尸变-僵尸距离", 3f,
-                    "【尸变】半径内没有符合条件的人类玩家时，改为在法师「半径多少米外」生成 1 只僵尸。默认 3。");
-                RevenantDistance = BindL(config, "法师", "还魂-领队距离", 10f,
-                    "【还魂】无死亡玩家可复活时，在法师「面前多少米处」生成 1 名童军领队（米）。默认 10。");
-                RevenantChaseTime = BindL(config, "法师", "还魂-追击时间", 15f,
-                    "【还魂】童军领队强制追击法师的时长（秒）。默认 15，超时后领队停止追击并自行离去（同原版喇叭机制）。");
-                BacklashRadius = BindL(config, "法师", "反噬-半径", 15f, "【反噬】作用半径（米），含自己。默认 15。");
-                BacklashCurse = BindL(config, "法师", "反噬-诅咒", 0.05f,
-                    "【反噬】为半径内每名玩家增加的诅咒（0.05 = 5 点）。设为 0 关闭。");
-                BacklashPetrify = BindL(config, "法师", "反噬-石化", 0.10f,
-                    "【反噬】为半径内每名玩家增加的石化（0.10 = 10 点）。设为 0 关闭。");
+    HumanDelaySeconds = BindL(config, "法师", "卷轴-延迟", 3f,
+        "마법 두루마리: 인간 상태에서 두루마리를 사용한 뒤 무작위 효과가 발동하기까지의 대기 시간입니다. (초) 기본값은 3입니다.");
 
-                // ---------------- 抽取权重（17 项，默认均为 10） ----------------
-                WeightBuff = BindL(config, "法师", "权重-强化", 10,
-                    "【强化】被随机抽中的权重。设为 0 则该效果不会被抽中。");
-                WeightStamina = BindL(config, "法师", "权重-激化", 10,
-                    "【激化】被随机抽中的权重。设为 0 则该效果不会被抽中。");
-                WeightInvincible = BindL(config, "法师", "权重-固化", 10,
-                    "【固化】被随机抽中的权重。设为 0 则该效果不会被抽中。");
-                WeightEnlighten = BindL(config, "法师", "权重-点化", 10,
-                    "【点化】被随机抽中的权重。设为 0 则该效果不会被抽中。");
-                WeightCleanse = BindL(config, "法师", "权重-净化", 10,
-                    "【净化】被随机抽中的权重。设为 0 则该效果不会被抽中。");
-                WeightHeal = BindL(config, "法师", "权重-治愈", 10,
-                    "【治愈】被随机抽中的权重。设为 0 则该效果不会被抽中。");
-                WeightAntiGrav = BindL(config, "法师", "权重-反重", 10,
-                    "【反重】被随机抽中的权重。设为 0 则该效果不会被抽中。");
-                WeightTeleport = BindL(config, "法师", "权重-传送", 10,
-                    "【传送】被随机抽中的权重。设为 0 则该效果不会被抽中。");
-                WeightRevive = BindL(config, "法师", "权重-苏生", 10,
-                    "【苏生】被随机抽中的权重。设为 0 则该效果不会被抽中。");
-                WeightBlood = BindL(config, "法师", "权重-血祭", 10,
-                    "【血祭】被随机抽中的权重（仅黑魔法池）。设为 0 则该效果不会被抽中。");
-                WeightSacrifice = BindL(config, "法师", "权重-献祭", 10,
-                    "【献祭】被随机抽中的权重（仅黑魔法池）。设为 0 则该效果不会被抽中。");
-                WeightSwap = BindL(config, "法师", "权重-易位", 10,
-                    "【易位】被随机抽中的权重（仅黑魔法池）。设为 0 则该效果不会被抽中。");
-                WeightDisaster = BindL(config, "法师", "权重-天灾", 10,
-                    "【天灾】被随机抽中的权重（仅黑魔法池）。设为 0 则该效果不会被抽中。");
-                WeightPlague = BindL(config, "法师", "权重-虫灾", 10,
-                    "【虫灾】被随机抽中的权重（仅黑魔法池）。设为 0 则该效果不会被抽中。");
-                WeightCorpse = BindL(config, "法师", "权重-尸变", 10,
-                    "【尸变】被随机抽中的权重（仅黑魔法池）。设为 0 则该效果不会被抽中。");
-                WeightRevenant = BindL(config, "法师", "权重-还魂", 10,
-                    "【还魂】被随机抽中的权重（仅黑魔法池）。设为 0 则该效果不会被抽中。");
-                WeightBacklash = BindL(config, "法师", "权重-反噬", 10,
-                    "【反噬】被随机抽中的权重（仅黑魔法池）。设为 0 则该效果不会被抽中。");
-            }
+    HumanPetrify = BindL(config, "法师", "卷轴-人类石化", 0.05f,
+        "마법 두루마리: 인간 상태에서 두루마리를 사용할 때 마법사 본인에게 추가되는 석화 수치입니다. (0.05 = 5포인트) 0으로 설정하면 비활성화됩니다.");
+
+    SkeletonCurse = BindL(config, "法师", "卷轴-骷髅诅咒", 0.025f,
+        "흑마법: 해골 상태에서 두루마리를 사용할 때 마법사 본인에게 추가되는 저주 수치입니다. (0.025 = 2.5포인트) 0으로 설정하면 비활성화됩니다.");
+
+    ChainChance = BindL(config, "法师", "卷轴-连锁概率", 0.30f,
+        "흑마법: 효과 하나가 발동한 뒤 다음 효과가 연속으로 발동할 확률입니다. (0~1) 기본값은 0.30(30%)입니다.\n" +
+        "연속 발동할 때마다 같은 확률로 계속 진행할지 판정합니다. 0으로 설정하면 효과가 한 번만 발동합니다.");
+
+    ChainIntervalSeconds = BindL(config, "法师", "卷轴-连锁间隔", 1f,
+        "흑마법: 연속 발동 시 다음 효과가 이전 효과보다 늦게 발동하는 시간입니다. (초) 기본값은 1입니다.\n" +
+        "효과가 한꺼번에 발생하는 것을 방지하고 순간적인 성능 저하를 줄입니다. 0으로 설정하면 거의 즉시 연속 발동합니다.");
+
+    // ---------------- 인간 상태 효과 ----------------
+    BuffRadius = BindL(config, "法师", "强化-半径", 15f,
+        "【강화】효과 적용 범위입니다. (미터) 본인 포함. 기본값은 15입니다.");
+
+    StaminaRadius = BindL(config, "法师", "激化-半径", 15f,
+        "【활력】효과 적용 범위입니다. (미터) 본인 포함. 기본값은 15입니다.");
+
+    InvincibleRadius = BindL(config, "法师", "固化-半径", 15f,
+        "【무적】효과 적용 범위입니다. (미터) 본인 포함. 기본값은 15입니다.");
+
+    EnlightenRadius = BindL(config, "法师", "点化-半径", 10f,
+        "【계몽】효과 적용 범위입니다. (미터) 기본값은 10입니다. 본인은 제외됩니다.");
+
+    EnlightenStamina = BindL(config, "法师", "点化-额外体力", 0.5f,
+        "【계몽】범위 안의 플레이어 한 명에게 추가로 지급하는 체력입니다. (0.5 = 50포인트) 0으로 설정하면 비활성화됩니다.");
+
+    CleanseRadius = BindL(config, "法师", "净化-半径", 10f,
+        "【정화】효과 적용 범위입니다. (미터) 본인 포함. 기본값은 10입니다.");
+
+    CleanseDuration = BindL(config, "法师", "净化-时长", 5f,
+        "【정화】효과 지속 시간입니다. (초) 기본값은 5입니다. 지속 시간 동안 매초 정화 수치만큼 부정적 상태 이상을 제거합니다.");
+
+    CleansePerSecond = BindL(config, "法师", "净化-每秒", 0.025f,
+        "【정화】범위 안의 플레이어 한 명에게 매초 제거하는 부정적 상태 이상 수치입니다. (0.025 = 2.5포인트)\n" +
+        "치료 가능한 부정적 상태인 부상, 허기, 추위, 중독, 졸음, 과열, 포자, 거미줄, 파리지옥 효과에 적용됩니다. 0으로 설정하면 비활성화됩니다.");
+
+    HealRadius = BindL(config, "法师", "治愈-半径", 15f,
+        "【치유】효과 적용 범위입니다. (미터) 본인 포함. 기본값은 15입니다.");
+
+    HealDuration = BindL(config, "法师", "治愈-时长", 10f,
+        "【치유】효과 지속 시간입니다. (초) 기본값은 10입니다. 지속 시간 동안 매초 치유 수치만큼 부상을 제거합니다.");
+
+    HealPerSecond = BindL(config, "法师", "治愈-每秒", 0.025f,
+        "【치유】범위 안의 플레이어 한 명에게 매초 제거하는 부상 수치입니다. (0.025 = 2.5포인트) 0으로 설정하면 비활성화됩니다.");
+
+    AntiGravRadius = BindL(config, "法师", "反重-半径", 20f,
+        "【반중력】효과 적용 범위입니다. (미터) 본인 포함. 기본값은 20입니다.");
+
+    AntiGravDuration = BindL(config, "法师", "反重-时长", 10f,
+        "【반중력】효과 지속 시간입니다. (초) 기본값은 10입니다. 지속 시간 동안 설정된 간격마다 각 플레이어의 발밑에 반중력장을 생성합니다.");
+
+    AntiGravInterval = BindL(config, "法师", "反重-间隔", 5f,
+        "【반중력】범위 안의 각 플레이어 발밑에 반중력장을 생성하는 간격입니다. (초) 기본값은 5입니다.");
+
+    AntiGravPrefab = BindL(config, "法师", "反重-预制体", "AntiSphere",
+        "【반중력】생성할 반중력장의 프리팹 이름입니다.\n" +
+        "기본값은 AntiSphere이며, 반중력 대포 발사 시 생성되는 반중력장과 동일한 프리팹입니다. 비워 두면 효과가 작동하지 않습니다.\n" +
+        "게임 내 등록 이름을 먼저 검색하며, 찾지 못하면 이 설정에 입력된 이름을 사용합니다.");
+
+    TeleportRadius = BindL(config, "法师", "传送-半径", 10f,
+        "【순간이동】순간이동 대상 플레이어를 선택하는 범위입니다. (미터) 본인 포함. 기본값은 10입니다.");
+
+    TeleportMinDistance = BindL(config, "法师", "传送-最小距离", 50f,
+        "【순간이동】대상 플레이어와 마법사 사이에 필요한 최소 거리입니다. (미터) 기본값은 50입니다.\n" +
+        "즉, 범위 안의 플레이어를 마법사로부터 50미터 이상 떨어진 무작위 플레이어 위치로 이동시킵니다.");
+
+    ReviveDistance = BindL(config, "法师", "复活-距离", 1.5f,
+        "【소생】플레이어를 부활시킬 때 마법사를 기준으로 부활 위치를 얼마나 떨어뜨릴지 설정합니다. (미터) 기본값은 1.5입니다. 마법사 바로 옆에서 부활합니다.");
+
+    // ---------------- 해골 상태 효과(흑마법) ----------------
+    BloodRadius = BindL(config, "法师", "血祭-半径", 15f,
+        "【피의 제물】효과 적용 범위입니다. (미터) 기본값은 15입니다.");
+
+    BloodInjury = BindL(config, "法师", "血祭-人类损伤", 0.10f,
+        "【피의 제물】범위 안의 인간 플레이어 한 명에게 추가하는 부상 수치입니다. (0.10 = 10포인트) 0으로 설정하면 비활성화됩니다.");
+
+    BloodStamina = BindL(config, "法师", "血祭-人类体力", 0.20f,
+        "【피의 제물】범위 안의 인간 플레이어 한 명에게 추가로 지급하는 체력입니다. (0.20 = 20포인트) 0으로 설정하면 비활성화됩니다.");
+
+    BloodSelfCursePerTarget = BindL(config, "法师", "血祭-自身每人诅咒", 0.025f,
+        "【피의 제물】영향을 받은 플레이어가 한 명 늘어날 때마다 마법사 본인에게 추가되는 저주 수치입니다. (0.025 = 2.5포인트) 0으로 설정하면 비활성화됩니다.");
+
+    BloodSelfStaminaPerTarget = BindL(config, "法师", "血祭-自身每人体力", 0.25f,
+        "【피의 제물】영향을 받은 플레이어가 한 명 늘어날 때마다 마법사 본인에게 추가되는 체력입니다. (0.25 = 25포인트) 0으로 설정하면 비활성화됩니다.");
+
+    SacrificeRadius = BindL(config, "法师", "献祭-半径", 15f,
+        "【희생 제물】효과 적용 범위입니다. (미터) 기본값은 15입니다.");
+
+    SacrificeItem = BindL(config, "法师", "献祭-物品", "Cursed Skull",
+        "【희생 제물】범위 안에서 무작위 플레이어 한 명에게 사용될 아이템의 프리팹 이름입니다.\n" +
+        "기본값은 Cursed Skull(저주받은 해골)입니다. 호스트가 해당 아이템을 생성해 게임의 기본 먹이기 시스템을 통해 대상 플레이어에게 사용합니다.\n" +
+        "비워 두면 대상 플레이어에게는 효과를 적용하지 않고 마법사 본인에게만 이로운 효과를 부여합니다.");
+
+    SacrificeSelfCurse = BindL(config, "法师", "献祭-自身诅咒", 0.075f,
+        "【희생 제물】마법사 본인에게 추가되는 저주 수치입니다. (0.075 = 7.5포인트) 0으로 설정하면 비활성화됩니다.");
+
+    SwapMinDistance = BindL(config, "法师", "易位-最小距离", 50f,
+        "【자리 교환】위치를 서로 바꿀 대상 플레이어와 마법사 사이의 최소 거리입니다. (미터) 기본값은 50입니다.\n" +
+        "조건에 맞는 플레이어가 없으면 대신 순간이동 버섯 1개를 획득합니다.");
+
+    DisasterLifetime = BindL(config, "法师", "天灾-存在时长", 5f,
+        "【재앙】생성된 토네이도가 유지되는 시간입니다. (초) 시간이 지나면 호스트가 토네이도를 제거합니다. 기본값은 5입니다.");
+
+    PlagueRadius = BindL(config, "法师", "虫灾-半径", 15f,
+        "【벌레 재앙】효과 적용 범위입니다. (미터) 본인 포함. 기본값은 15입니다.");
+
+    PlagueHeight = BindL(config, "法师", "虫灾-生成高度", 2.5f,
+        "【벌레 재앙】각 플레이어의 머리 위에 딱정벌레를 생성하는 높이입니다. (미터) 기본값은 2.5입니다.");
+
+    CorpseRadius = BindL(config, "法师", "尸变-半径", 15f,
+        "【시체 변이】효과 적용 범위입니다. (미터) 본인은 제외됩니다. 기본값은 15입니다.");
+
+    CorpseSpores = BindL(config, "法师", "尸变-孢子", 1f,
+        "【시체 변이】범위 안의 무작위 인간 플레이어 한 명에게 추가하는 포자 수치입니다. (1 = 100포인트) 0으로 설정하면 비활성화됩니다.");
+
+    CorpseSelfCurse = BindL(config, "法师", "尸变-自身诅咒", 0.025f,
+        "【시체 변이】마법사 본인에게 추가되는 저주 수치입니다. (0.025 = 2.5포인트) 0으로 설정하면 비활성화됩니다.");
+
+    CorpseZombieDistance = BindL(config, "法师", "尸变-僵尸距离", 3f,
+        "【시체 변이】범위 안에 조건을 충족하는 인간 플레이어가 없으면 마법사로부터 설정된 거리만큼 떨어진 곳에 좀비 한 마리를 생성합니다. (미터) 기본값은 3입니다.");
+
+    RevenantDistance = BindL(config, "法师", "还魂-领队距离", 10f,
+        "【망령의 귀환】부활시킬 사망 플레이어가 없을 때 마법사 앞쪽 설정된 거리에 정찰대장 한 명을 생성합니다. (미터) 기본값은 10입니다.");
+
+    RevenantChaseTime = BindL(config, "法师", "还魂-追击时间", 15f,
+        "【망령의 귀환】정찰대장이 마법사를 강제로 추격하는 시간입니다. (초) 기본값은 15입니다. 시간이 지나면 추격을 멈추고 스스로 떠납니다. 기본 게임의 나팔 효과와 같은 방식입니다.");
+
+    BacklashRadius = BindL(config, "法师", "反噬-半径", 15f,
+        "【역효과】효과 적용 범위입니다. (미터) 본인 포함. 기본값은 15입니다.");
+
+    BacklashCurse = BindL(config, "法师", "反噬-诅咒", 0.05f,
+        "【역효과】범위 안의 플레이어 한 명에게 추가하는 저주 수치입니다. (0.05 = 5포인트) 0으로 설정하면 비활성화됩니다.");
+
+    BacklashPetrify = BindL(config, "法师", "反噬-石化", 0.10f,
+        "【역효과】범위 안의 플레이어 한 명에게 추가하는 석화 수치입니다. (0.10 = 10포인트) 0으로 설정하면 비활성화됩니다.");
+
+    // ---------------- 효과 추첨 가중치(17개, 기본값 10) ----------------
+    WeightBuff = BindL(config, "法师", "权重-强化", 10,
+        "【강화】무작위로 선택될 가중치입니다. 0으로 설정하면 해당 효과는 선택되지 않습니다.");
+
+    WeightStamina = BindL(config, "法师", "权重-激化", 10,
+        "【활력】무작위로 선택될 가중치입니다. 0으로 설정하면 해당 효과는 선택되지 않습니다.");
+
+    WeightInvincible = BindL(config, "法师", "权重-固化", 10,
+        "【무적】무작위로 선택될 가중치입니다. 0으로 설정하면 해당 효과는 선택되지 않습니다.");
+
+    WeightEnlighten = BindL(config, "法师", "权重-点化", 10,
+        "【계몽】무작위로 선택될 가중치입니다. 0으로 설정하면 해당 효과는 선택되지 않습니다.");
+
+    WeightCleanse = BindL(config, "法师", "权重-净化", 10,
+        "【정화】무작위로 선택될 가중치입니다. 0으로 설정하면 해당 효과는 선택되지 않습니다.");
+
+    WeightHeal = BindL(config, "法师", "权重-治愈", 10,
+        "【치유】무작위로 선택될 가중치입니다. 0으로 설정하면 해당 효과는 선택되지 않습니다.");
+
+    WeightAntiGrav = BindL(config, "法师", "权重-反重", 10,
+        "【반중력】무작위로 선택될 가중치입니다. 0으로 설정하면 해당 효과는 선택되지 않습니다.");
+
+    WeightTeleport = BindL(config, "法师", "权重-传送", 10,
+        "【순간이동】무작위로 선택될 가중치입니다. 0으로 설정하면 해당 효과는 선택되지 않습니다.");
+
+    WeightRevive = BindL(config, "法师", "权重-苏生", 10,
+        "【소생】무작위로 선택될 가중치입니다. 0으로 설정하면 해당 효과는 선택되지 않습니다.");
+
+    WeightBlood = BindL(config, "法师", "权重-血祭", 10,
+        "【피의 제물】무작위로 선택될 가중치입니다. 흑마법 효과 목록에서만 적용됩니다. 0으로 설정하면 해당 효과는 선택되지 않습니다.");
+
+    WeightSacrifice = BindL(config, "法师", "权重-献祭", 10,
+        "【희생 제물】무작위로 선택될 가중치입니다. 흑마법 효과 목록에서만 적용됩니다. 0으로 설정하면 해당 효과는 선택되지 않습니다.");
+
+    WeightSwap = BindL(config, "法师", "权重-易位", 10,
+        "【자리 교환】무작위로 선택될 가중치입니다. 흑마법 효과 목록에서만 적용됩니다. 0으로 설정하면 해당 효과는 선택되지 않습니다.");
+
+    WeightDisaster = BindL(config, "法师", "权重-天灾", 10,
+        "【재앙】무작위로 선택될 가중치입니다. 흑마법 효과 목록에서만 적용됩니다. 0으로 설정하면 해당 효과는 선택되지 않습니다.");
+
+    WeightPlague = BindL(config, "法师", "权重-虫灾", 10,
+        "【벌레 재앙】무작위로 선택될 가중치입니다. 흑마법 효과 목록에서만 적용됩니다. 0으로 설정하면 해당 효과는 선택되지 않습니다.");
+
+    WeightCorpse = BindL(config, "法师", "权重-尸变", 10,
+        "【시체 변이】무작위로 선택될 가중치입니다. 흑마법 효과 목록에서만 적용됩니다. 0으로 설정하면 해당 효과는 선택되지 않습니다.");
+
+    WeightRevenant = BindL(config, "法师", "权重-还魂", 10,
+        "【망령의 귀환】무작위로 선택될 가중치입니다. 흑마법 효과 목록에서만 적용됩니다. 0으로 설정하면 해당 효과는 선택되지 않습니다.");
+
+    WeightBacklash = BindL(config, "法师", "权重-反噬", 10,
+        "【역효과】무작위로 선택될 가중치입니다. 흑마법 효과 목록에서만 적용됩니다. 0으로 설정하면 해당 효과는 선택되지 않습니다.");
+}
+
         }
 
         /// <summary>
@@ -1535,49 +1730,49 @@ DrowsyClearAmount = BindL(config, "先驱", "高代谢-加速后清除困倦", 0
             public ConfigEntry<bool> DisdainBoxDisappear { get; private set; }
 
             public void Initialize(ConfigFile config)
-            {
-                // ---------------- 基础 ----------------
-                Enabled = BindL(config, "挑战者", "启用职业", true,
-                    "是否启用「挑战者」职业。");
-                MaxPlayers = BindL(config, "挑战者", "最大人数", 1,
-                    "本局最多分配多少名挑战者。0 = 不限制。默认 1。");
-                MinPlayers = BindL(config, "挑战者", "最小人数", 0,
-                    "本局至少分配多少名挑战者（用于随机分配时优先补齐）。默认 0。");
-                Weight = BindL(config, "挑战者", "抽取权重", 10,
-                    "随机分配时「挑战者」被抽中的权重。默认 10。");
+{
+    // ---------------- 기본 설정 ----------------
+    Enabled = BindL(config, "挑战者", "启用职业", true,
+        "「도전자」 직업의 활성화 여부.");
+    MaxPlayers = BindL(config, "挑战者", "最大人数", 1,
+        "이번 원정에서 배정할 수 있는 도전자의 최대 인원수. 0 = 제한 없음. 기본값 1.");
+    MinPlayers = BindL(config, "挑战者", "最小人数", 0,
+        "무작위 직업 배정 시 우선적으로 충족할 도전자의 최소 인원수. 기본값 0.");
+    Weight = BindL(config, "挑战者", "抽取权重", 10,
+        "무작위 직업 배정 시 도전자가 뽑힐 확률에 적용되는 가중치. 기본값 10.");
 
-                // ---------------- 极限 ----------------
-                InitCurseAmount = BindL(config, "挑战者", "极限-初始诅咒", 0.60f,
-                    "【极限】开局自动获得的诅咒（0.60 = 60 点）。默认 0.60。设为 0 关闭。");
-                InitPetrifyAmount = BindL(config, "挑战者", "极限-初始石化", 0.70f,
-                    "【极限】开局自动获得的石化（0.70 = 70 点）。默认 0.70。设为 0 关闭。");
-                ReviveCurseFixed = BindL(config, "挑战者", "极限-复活诅咒", 0.60f,
-                    "【极限】死亡后复活时，诅咒被固定恢复为该值（0.60 = 60 点）。默认 0.60。\n" +
-                    "原版复活会额外 +5 点诅咒，本项由主机在复活后把诅咒对齐到该固定值（差值下发）。\n" +
-                    "设为 0 则复活时诅咒归零。");
-                RevivePetrifyFixed = BindL(config, "挑战者", "极限-复活石化", 0.70f,
-                    "【极限】死亡后复活时，石化被固定恢复为该值（0.70 = 70 点）。默认 0.70。\n" +
-                    "原版复活会把石化减掉 75 点，本项由主机在复活后反复校正到位（绝对赋值、幂等）。\n" +
-                    "设为 0 则复活时不再恢复石化。");
+    // ---------------- 극한 ----------------
+    InitCurseAmount = BindL(config, "挑战者", "极限-初始诅咒", 0.60f,
+        "【극한】게임 시작 시 자동으로 얻는 저주 수치 (0.60 = 60). 기본값 0.60. 0으로 설정하면 비활성화.");
+    InitPetrifyAmount = BindL(config, "挑战者", "极限-初始石化", 0.70f,
+        "【극한】게임 시작 시 자동으로 얻는 석화 수치 (0.70 = 70). 기본값 0.70. 0으로 설정하면 비활성화.");
+    ReviveCurseFixed = BindL(config, "挑战者", "极限-复活诅咒", 0.60f,
+        "【극한】사망 후 부활할 때 저주를 이 값으로 고정해 복구한다 (0.60 = 60). 기본값 0.60.\n" +
+        "원래 게임에서는 부활 시 저주가 추가로 5 증가한다. 이 설정은 진행자가 부활 후 차이를 계산해 지정한 값으로 맞춘다.\n" +
+        "0으로 설정하면 부활 시 저주가 0이 된다.");
+    RevivePetrifyFixed = BindL(config, "挑战者", "极限-复活石化", 0.70f,
+        "【극한】사망 후 부활할 때 석화를 이 값으로 고정해 복구한다 (0.70 = 70). 기본값 0.70.\n" +
+        "원래 게임에서는 부활 시 석화가 75 감소한다. 이 설정은 진행자가 부활 후 값을 반복해서 보정해 지정한 수치로 맞춘다.\n" +
+        "0으로 설정하면 부활해도 석화를 복구하지 않는다.");
 
-                // ---------------- 顶级玩家 ----------------
-                GoldenHookCount = BindL(config, "挑战者", "顶级玩家-黄金抓钩", 1,
-                    "【顶级玩家】开局自带的黄金抓钩数量（预制体 RescueHook_Infinite，即抓钩模式的无限金色救援爪）。\n" +
-                    "默认 1。设为 0 不发放。");
-                GliderCount = BindL(config, "挑战者", "顶级玩家-滑翔翼", 1,
-                    "【顶级玩家】开局自带的滑翔翼数量（预制体 Glider）。默认 1。设为 0 不发放。");
-                TopPlayerPandoraImmune = BindL(config, "挑战者", "顶级玩家-免疫潘多拉", true,
-                    "【顶级玩家】挑战者是否免疫潘多拉之子的职业效果：站在潘多拉作用范围内时不会被施加潘多拉魔盒。\n" +
-                    "默认 true（参考圣人·超然物外，但只覆盖潘多拉一项，不免疫亡灵光环损伤 / 全场欢呼强制跟跳）。");
+    // ---------------- 최고의 플레이어 ----------------
+    GoldenHookCount = BindL(config, "挑战者", "顶级玩家-黄金抓钩", 1,
+        "【최고의 플레이어】게임 시작 시 지급되는 황금 갈고리의 수량 (프리팹 RescueHook_Infinite, 갈고리 모드의 무제한 황금 구조 갈고리).\n" +
+        "기본값 1. 0으로 설정하면 지급하지 않는다.");
+    GliderCount = BindL(config, "挑战者", "顶级玩家-滑翔翼", 1,
+        "【최고의 플레이어】게임 시작 시 지급되는 활공기의 수량 (프리팹 Glider). 기본값 1. 0으로 설정하면 지급하지 않는다.");
+    TopPlayerPandoraImmune = BindL(config, "挑战者", "顶级玩家-免疫潘多拉", true,
+        "【최고의 플레이어】도전자가 판도라의 자식 직업 효과에 면역이 될지 설정한다. 판도라의 영향 범위 안에 있어도 판도라 상자 효과를 받지 않는다.\n" +
+        "기본값 true. 성자의 초월 효과를 참고했지만, 판도라 효과에만 면역이며 강령술사의 오라 피해나 댄서의 강제 춤 효과에는 면역이 아니다.");
 
-                // ---------------- 不屑 ----------------
-                DisdainInjury = BindL(config, "挑战者", "不屑-损伤", 0.50f,
-                    "【不屑】用抓钩（黄金抓钩 / 救援抓钩）钩到玩家时，立刻为自己增加的损伤（0.50 = 50 点）。\n" +
-                    "设为 0 关闭。");
-                DisdainBoxDisappear = BindL(config, "挑战者", "不屑-魔盒消失", true,
-                    "【不屑】挑战者拾取「潘多拉魔盒」（预制体 PandorasBox）时，物品直接消失、不进背包。\n" +
-                    "默认 true。设为 false 关闭（此时可正常拾取魔盒）。");
-            }
+    // ---------------- 경멸 ----------------
+    DisdainInjury = BindL(config, "挑战者", "不屑-损伤", 0.50f,
+        "【경멸】갈고리(황금 갈고리 / 구조 갈고리)로 다른 플레이어를 낚았을 때 자신에게 즉시 추가되는 부상 수치 (0.50 = 50).\n" +
+        "0으로 설정하면 비활성화.");
+    DisdainBoxDisappear = BindL(config, "挑战者", "不屑-魔盒消失", true,
+        "【경멸】도전자가 판도라 상자(프리팹 PandorasBox)를 획득하면 아이템이 인벤토리에 들어가지 않고 즉시 사라지도록 설정한다.\n" +
+        "기본값 true. false로 설정하면 판도라 상자를 정상적으로 획득할 수 있다.");
+}
         }
 
         /// <summary>
@@ -1611,49 +1806,49 @@ DrowsyClearAmount = BindL(config, "先驱", "高代谢-加速后清除困倦", 0
             public ConfigEntry<float> BreakerStamina { get; private set; }
 
             public void Initialize(ConfigFile config)
-            {
-                // ---------------- 基础 ----------------
-                Enabled = BindL(config, "特级厨师", "启用职业", true,
-                    "是否启用「特级厨师」职业。");
-                MaxPlayers = BindL(config, "特级厨师", "最大人数", 1,
-                    "本局最多分配多少名特级厨师。0 = 不限制。默认 1。");
-                MinPlayers = BindL(config, "特级厨师", "最小人数", 0,
-                    "本局至少分配多少名特级厨师（用于随机分配时优先补齐）。默认 0。");
-                Weight = BindL(config, "特级厨师", "抽取权重", 10,
-                    "随机分配时「特级厨师」被抽中的权重。默认 10。");
+{
+    // ---------------- 기본 설정 ----------------
+    Enabled = BindL(config, "特级厨师", "启用职业", true,
+        "「마스터 셰프」 직업의 활성화 여부.");
+    MaxPlayers = BindL(config, "特级厨师", "最大人数", 1,
+        "이번 원정에서 배정할 수 있는 마스터 셰프의 최대 인원수. 0 = 제한 없음. 기본값 1.");
+    MinPlayers = BindL(config, "特级厨师", "最小人数", 0,
+        "무작위 직업 배정 시 우선적으로 충족할 마스터 셰프의 최소 인원수. 기본값 0.");
+    Weight = BindL(config, "特级厨师", "抽取权重", 10,
+        "무작위 직업 배정 시 마스터 셰프가 뽑힐 확률에 적용되는 가중치. 기본값 10.");
 
-                // ---------------- 自带厨具 ----------------
-                InitialStoveCount = BindL(config, "特级厨师", "自带厨具-初始数量", 1,
-                    "【自带厨具】开局初始自带的便携烤炉数量（预制体 PortableStovetopItem）。\n" +
-                    "优先放入 3 个物品栏空位，全满则在脚下生成。默认 1。设为 0 不发放。");
-                StoveIntervalSeconds = BindL(config, "特级厨师", "自带厨具-发放间隔", 300f,
-                    "【自带厨具】每隔多少秒额外获得一次便携烤炉（默认 300 秒 = 5 分钟）。\n" +
-                    "设为 0 或负数关闭。");
-                StoveCountPerInterval = BindL(config, "特级厨师", "自带厨具-每次数量", 1,
-                    "【自带厨具】每次触发发放的便携烤炉数量。默认 1。");
+    // ---------------- 휴대용 화로 ----------------
+    InitialStoveCount = BindL(config, "特级厨师", "自带厨具-初始数量", 1,
+        "【휴대용 화로】게임 시작 시 기본 지급되는 휴대용 화로의 수량 (프리팹 PortableStovetopItem).\n" +
+        "우선 인벤토리의 빈 슬롯 3개에 넣으며, 슬롯이 모두 차 있으면 발밑에 생성한다. 기본값 1. 0으로 설정하면 지급하지 않는다.");
+    StoveIntervalSeconds = BindL(config, "特级厨师", "自带厨具-发放间隔", 300f,
+        "【휴대용 화로】몇 초마다 휴대용 화로를 추가로 지급할지 설정한다 (기본값 300초 = 5분).\n" +
+        "0 이하로 설정하면 비활성화.");
+    StoveCountPerInterval = BindL(config, "特级厨师", "自带厨具-每次数量", 1,
+        "【휴대용 화로】지급이 발동될 때마다 추가로 지급하는 휴대용 화로의 수량. 기본값 1.");
 
-                // ---------------- 手暖炉 ----------------
-                HandWarmerIntervalSeconds = BindL(config, "特级厨师", "手暖炉-间隔", 1f,
-                    "【手暖炉】每隔多少秒结算一次「手持便携烤炉」的炎热加成（默认 1 秒）。\n" +
-                    "设为 0 或负数关闭。");
-                HandWarmerHot = BindL(config, "特级厨师", "手暖炉-炎热量", 0.025f,
-                    "【手暖炉】每次结算增加的炎热（0.025 = 2.5 点）。默认 0.025。");
+    // ---------------- 손난로 ----------------
+    HandWarmerIntervalSeconds = BindL(config, "特级厨师", "手暖炉-间隔", 1f,
+        "【손난로】휴대용 화로를 손에 들고 있을 때 발생하는 열기 보너스를 몇 초마다 계산할지 설정한다 (기본값 1초).\n" +
+        "0 이하로 설정하면 비활성화.");
+    HandWarmerHot = BindL(config, "特级厨师", "手暖炉-炎热量", 0.025f,
+        "【손난로】계산할 때마다 증가하는 열기 수치 (0.025 = 2.5). 기본값 0.025.");
 
-                // ---------------- 烹饪 / 煤气中毒 ----------------
-                CookHungerReduce = BindL(config, "特级厨师", "烹饪-减饥饿", 0.025f,
-                    "【烹饪】本局每烤制一次物品，自身减少的饥饿（0.025 = 2.5 点）。默认 0.025。设为 0 关闭。");
-                GasPoisonEveryCooks = BindL(config, "特级厨师", "煤气中毒-每N次", 5,
-                    "【煤气中毒】本局每烤制多少次物品，触发一次中毒。默认 5。设为 0 关闭。");
-                GasPoisonAmount = BindL(config, "特级厨师", "煤气中毒-中毒量", 0.10f,
-                    "【煤气中毒】每次触发增加的中毒（0.10 = 10 点）。默认 0.10。");
+    // ---------------- 요리 / 가스 중독 ----------------
+    CookHungerReduce = BindL(config, "特级厨师", "烹饪-减饥饿", 0.025f,
+        "【요리】이번 원정에서 아이템을 한 번 구울 때마다 자신에게 감소하는 허기 수치 (0.025 = 2.5). 기본값 0.025. 0으로 설정하면 비활성화.");
+    GasPoisonEveryCooks = BindL(config, "特级厨师", "煤气中毒-每N次", 5,
+        "【가스 중독】아이템을 몇 번 구울 때마다 중독 효과가 한 번 발동할지 설정한다. 기본값 5. 0으로 설정하면 비활성화.");
+    GasPoisonAmount = BindL(config, "特级厨师", "煤气中毒-中毒量", 0.10f,
+        "【가스 중독】효과가 발동할 때마다 증가하는 중독 수치 (0.10 = 10). 기본값 0.10.");
 
-                // ---------------- 破坏大师 ----------------
-                BreakerIntervalSeconds = BindL(config, "特级厨师", "破坏大师-触发间隔", 60f,
-                    "【破坏大师】每「多少秒」内，烤制非食物物品最多触发一次额外体力（默认 60 秒 = 1 分钟）。\n" +
-                    "即同一分钟内多次烤制非食物物品只触发一次。设为 0 或负数关闭。");
-                BreakerStamina = BindL(config, "特级厨师", "破坏大师-额外体力", 0.10f,
-                    "【破坏大师】触发时获得的额外体力（0.10 = 10 点）。默认 0.10。");
-            }
+    // ---------------- 철거 전문가 ----------------
+    BreakerIntervalSeconds = BindL(config, "特级厨师", "破坏大师-触发间隔", 60f,
+        "【철거 전문가】음식이 아닌 아이템을 구울 때 추가 체력을 얻는 효과의 발동 간격을 설정한다 (기본값 60초 = 1분).\n" +
+        "즉, 같은 1분 안에 음식이 아닌 아이템을 여러 번 구워도 효과는 한 번만 발동한다. 0 이하로 설정하면 비활성화.");
+    BreakerStamina = BindL(config, "特级厨师", "破坏大师-额外体力", 0.10f,
+        "【철거 전문가】효과가 발동할 때 추가로 얻는 체력 수치 (0.10 = 10). 기본값 0.10.");
+}
         }
 
         /// <summary>
@@ -1697,92 +1892,92 @@ DrowsyClearAmount = BindL(config, "先驱", "高代谢-加速后清除困倦", 0
             public ConfigEntry<string> StressBlacklist { get; private set; }
 
             public void Initialize(ConfigFile config)
-            {
-                // ---------------- 基础 ----------------
-                Enabled = BindL(config, "炊事员", "启用职业", true,
-                    "是否启用「炊事员」职业。");
-                MaxPlayers = BindL(config, "炊事员", "最大人数", 1,
-                    "本局最多分配多少名炊事员。0 = 不限制。默认 1。");
-                MinPlayers = BindL(config, "炊事员", "最小人数", 0,
-                    "本局至少分配多少名炊事员（用于随机分配时优先补齐）。默认 0。");
-                Weight = BindL(config, "炊事员", "抽取权重", 10,
-                    "随机分配时「炊事员」被抽中的权重。默认 10。");
+{
+    // ---------------- 기본 설정 ----------------
+    Enabled = BindL(config, "炊事员", "启用职业", true,
+        "「요리사」 직업의 활성화 여부.");
+    MaxPlayers = BindL(config, "炊事员", "最大人数", 1,
+        "이번 원정에서 배정할 수 있는 요리사의 최대 인원수. 0 = 제한 없음. 기본값 1.");
+    MinPlayers = BindL(config, "炊事员", "最小人数", 0,
+        "무작위 직업 배정 시 우선적으로 충족할 요리사의 최소 인원수. 기본값 0.");
+    Weight = BindL(config, "炊事员", "抽取权重", 10,
+        "무작위 직업 배정 시 요리사가 뽑힐 확률에 적용되는 가중치. 기본값 10.");
 
-                // ---------------- 后勤保障 ----------------
-                InitialStoveCount = BindL(config, "炊事员", "后勤保障-每层数量", 1,
-                    "【后勤保障】每次进入新关卡自动获得的便携烤炉数量（预制体 PortableStovetopItem）。\n" +
-                    "优先放入 3 个物品栏空位，全满则在脚下生成。默认 1。设为 0 不发放。");
-                StoveIntervalSeconds = BindL(config, "炊事员", "后勤保障-发放间隔", 180f,
-                    "【后勤保障】每隔多少秒额外获得一次便携烤炉（默认 180 秒 = 3 分钟）。\n" +
-                    "设为 0 或负数关闭。");
-                StoveCountPerInterval = BindL(config, "炊事员", "后勤保障-每次数量", 1,
-                    "【后勤保障】每次触发发放的便携烤炉数量。默认 1。");
-                SupportRadius = BindL(config, "炊事员", "后勤保障-后勤半径", 30f,
-                    "【后勤保障】自身半径多少米内存在「后勤」职业玩家时，才会触发下方的随机食物发放。\n" +
-                    "默认 30。");
-                FoodIntervalSeconds = BindL(config, "炊事员", "后勤保障-食物间隔", 90f,
-                    "【后勤保障】半径内存在后勤时，每隔多少秒向自身的 3 个物品栏发放 1 个随机食物（默认 90 秒）。\n" +
-                    "三个物品栏全满时不发放，也绝不塞主手（与后勤·紧急空投同规则）。设为 0 或负数关闭。");
-                FoodPool = BindL(config, "炊事员", "后勤保障-食物池",
-                    // 普通食物
-                    "Item_Coconut_half,Item_Coconut,Energy Drink,Sports Drink,Granola Bar,TrailMix," +
-                    "FortifiedMilk,Lollipop,Marshmallow,Glizzy,Airplane Food,ScoutCookies," +
-                    "ScoutCookies_Vanilla,Beehive,Item_Honeycomb,NestEgg,NestEgg_Raven,Egg,EggTurkey," +
-                    "EarlyWorm,FrogLegs,Bugfix," +
-                    // 浆果
-                    "Apple Berry Green,Apple Berry Yellow,Apple Berry Red,Pepper Berry," +
-                    "Berrynana Pink,Berrynana Yellow,Berrynana Blue,Berrynana Brown," +
-                    "Clusterberry Black,Clusterberry Yellow,Clusterberry Red," +
-                    "Kingberry Green,Kingberry Purple," +
-                    "Prickleberry_Gold,Prickleberry_Red,Winterberry Orange,Winterberry Yellow,Napberry," +
-                    // 蘑菇（含各种有毒变种）
-                    "Mushroom Chubby,Mushroom Cluster,Mushroom Cluster Poison," +
-                    "Mushroom Lace,Mushroom Lace Poison,Mushroom Normie,Mushroom Normie Poison," +
-                    "Shroomberry_Blue,Shroomberry_Green,Shroomberry_Purple,Shroomberry_Red,Shroomberry_Yellow",
-                    "【后勤保障】随机食物的候选池（英文逗号分隔的物品预制体名）。\n" +
-                    "默认 52 项：普通食物 22 + 浆果 18 + 蘑菇 12（含 Mushroom Cluster Poison、Mushroom Lace Poison、\n" +
-                    "Mushroom Normie Poison 等有毒变种）。\n" +
-                    "写错或未实装的名称会被自动跳过。留空时退化为「数据库中带恢复饥饿组件 Action_RestoreHunger 的全部物品」。");
+    // ---------------- 보급 지원 ----------------
+    InitialStoveCount = BindL(config, "炊事员", "后勤保障-每层数量", 1,
+        "【보급 지원】새로운 구역에 진입할 때마다 자동으로 지급되는 휴대용 화로의 수량 (프리팹 PortableStovetopItem).\n" +
+        "우선 인벤토리의 빈 슬롯 3개에 넣으며, 슬롯이 모두 차 있으면 발밑에 생성한다. 기본값 1. 0으로 설정하면 지급하지 않는다.");
+    StoveIntervalSeconds = BindL(config, "炊事员", "后勤保障-发放间隔", 180f,
+        "【보급 지원】몇 초마다 휴대용 화로를 추가로 지급할지 설정한다 (기본값 180초 = 3분).\n" +
+        "0 이하로 설정하면 비활성화.");
+    StoveCountPerInterval = BindL(config, "炊事员", "后勤保障-每次数量", 1,
+        "【보급 지원】지급이 발동될 때마다 추가로 지급하는 휴대용 화로의 수량. 기본값 1.");
+    SupportRadius = BindL(config, "炊事员", "后勤保障-后勤半径", 30f,
+        "【보급 지원】자신으로부터 몇 미터 이내에 보급관 직업 플레이어가 있어야 아래의 무작위 음식 지급 효과가 발동할지 설정한다.\n" +
+        "기본값 30.");
+    FoodIntervalSeconds = BindL(config, "炊事员", "后勤保障-食物间隔", 90f,
+        "【보급 지원】범위 안에 보급관이 있을 때 몇 초마다 자신의 인벤토리 슬롯 3개에 무작위 음식 1개를 지급할지 설정한다 (기본값 90초).\n" +
+        "인벤토리 슬롯 3개가 모두 차 있으면 지급하지 않으며, 주 손에는 절대 넣지 않는다 (보급관의 긴급 공수와 동일한 규칙). 0 이하로 설정하면 비활성화.");
+    FoodPool = BindL(config, "炊事员", "后勤保障-食物池",
+        // 일반 음식
+        "Item_Coconut_half,Item_Coconut,Energy Drink,Sports Drink,Granola Bar,TrailMix," +
+        "FortifiedMilk,Lollipop,Marshmallow,Glizzy,Airplane Food,ScoutCookies," +
+        "ScoutCookies_Vanilla,Beehive,Item_Honeycomb,NestEgg,NestEgg_Raven,Egg,EggTurkey," +
+        "EarlyWorm,FrogLegs,Bugfix," +
+        // 베리
+        "Apple Berry Green,Apple Berry Yellow,Apple Berry Red,Pepper Berry," +
+        "Berrynana Pink,Berrynana Yellow,Berrynana Blue,Berrynana Brown," +
+        "Clusterberry Black,Clusterberry Yellow,Clusterberry Red," +
+        "Kingberry Green,Kingberry Purple," +
+        "Prickleberry_Gold,Prickleberry_Red,Winterberry Orange,Winterberry Yellow,Napberry," +
+        // 버섯 (각종 독성 변종 포함)
+        "Mushroom Chubby,Mushroom Cluster,Mushroom Cluster Poison," +
+        "Mushroom Lace,Mushroom Lace Poison,Mushroom Normie,Mushroom Normie Poison," +
+        "Shroomberry_Blue,Shroomberry_Green,Shroomberry_Purple,Shroomberry_Red,Shroomberry_Yellow",
+        "【보급 지원】무작위 음식 지급에 사용할 후보 목록 (영문 쉼표로 구분한 아이템 프리팹 이름).\n" +
+        "기본 52종: 일반 음식 22종 + 베리 18종 + 버섯 12종 (Mushroom Cluster Poison, Mushroom Lace Poison,\n" +
+        "Mushroom Normie Poison 등의 독성 변종 포함).\n" +
+        "잘못 입력했거나 게임에 구현되지 않은 이름은 자동으로 건너뛴다. 비워 두면 데이터베이스에서 허기 회복 컴포넌트 Action_RestoreHunger가 있는 모든 아이템을 사용한다.");
 
-                // ---------------- 饮食供给 ----------------
-                SupplyRadius = BindL(config, "炊事员", "饮食供给-半径", 15f,
-                    "【饮食供给】烤制「从未烤过的食物」时，作用半径（默认 15 米，含自己）。");
-                SupplyHungerReduce = BindL(config, "炊事员", "饮食供给-减饥饿", 0.05f,
-                    "【饮食供给】半径内每名玩家减少的饥饿（0.05 = 5 点）。默认 0.05。");
-                SupplyStamina = BindL(config, "炊事员", "饮食供给-额外体力", 0.05f,
-                    "【饮食供给】半径内每名玩家获得的额外体力（0.05 = 5 点）。默认 0.05。");
+    // ---------------- 식량 공급 ----------------
+    SupplyRadius = BindL(config, "炊事员", "饮食供给-半径", 15f,
+        "【식량 공급】한 번도 굽지 않은 음식을 구웠을 때 효과가 적용되는 범위 (기본값 15미터, 자신 포함).");
+    SupplyHungerReduce = BindL(config, "炊事员", "饮食供给-减饥饿", 0.05f,
+        "【식량 공급】범위 안에 있는 플레이어 한 명당 감소하는 허기 수치 (0.05 = 5). 기본값 0.05.");
+    SupplyStamina = BindL(config, "炊事员", "饮食供给-额外体力", 0.05f,
+        "【식량 공급】범위 안에 있는 플레이어 한 명당 추가로 얻는 체력 수치 (0.05 = 5). 기본값 0.05.");
 
-                // ---------------- 食品安全 ----------------
-                SafetyHungerReduce = BindL(config, "炊事员", "食品安全-减饥饿", 0.025f,
-                    "【食品安全】食用「烤熟的食物」后自身减少的饥饿（0.025 = 2.5 点）。默认 0.025。");
-                SafetyInjuryReduce = BindL(config, "炊事员", "食品安全-减损伤", 0.025f,
-                    "【食品安全】食用「烤熟的食物」后自身减少的损伤（0.025 = 2.5 点）。默认 0.025。");
-                SafetyStamina = BindL(config, "炊事员", "食品安全-额外体力", 0.10f,
-                    "【食品安全】食用「烤熟的食物」后自身获得的额外体力（0.10 = 10 点）。默认 0.10。");
+    // ---------------- 식품 안전 ----------------
+    SafetyHungerReduce = BindL(config, "炊事员", "食品安全-减饥饿", 0.025f,
+        "【식품 안전】구운 음식을 먹은 후 자신에게 감소하는 허기 수치 (0.025 = 2.5). 기본값 0.025.");
+    SafetyInjuryReduce = BindL(config, "炊事员", "食品安全-减损伤", 0.025f,
+        "【식품 안전】구운 음식을 먹은 후 자신에게 감소하는 부상 수치 (0.025 = 2.5). 기본값 0.025.");
+    SafetyStamina = BindL(config, "炊事员", "食品安全-额外体力", 0.10f,
+        "【식품 안전】구운 음식을 먹은 후 자신이 추가로 얻는 체력 수치 (0.10 = 10). 기본값 0.10.");
 
-                // ---------------- 创伤应激 ----------------
-                StressInjury = BindL(config, "炊事员", "创伤应激-损伤", 0.10f,
-                    "【创伤应激】食用「未烤熟的食物」后自身增加的损伤（0.10 = 10 点）。默认 0.10。\n" +
-                    "（诡异菇、能量饮料、奶白金、大棒棒糖除外）");
-                StressPoison = BindL(config, "炊事员", "创伤应激-中毒", 0.20f,
-                    "【创伤应激】食用「未烤熟的食物」后自身增加的中毒（0.20 = 20 点）。默认 0.20。");
-                StressDrowsy = BindL(config, "炊事员", "创伤应激-困倦", 0.30f,
-                    "【创伤应激】食用「未烤熟的食物」后自身增加的困倦（0.30 = 30 点）。默认 0.30。");
-                StressRadius = BindL(config, "炊事员", "创伤应激-光环半径", 15f,
-                    "【创伤应激】持续检测的半径（默认 15 米）。");
-                StressIntervalSeconds = BindL(config, "炊事员", "创伤应激-间隔", 3f,
-                    "【创伤应激】半径内存在饥饿值超过阈值的玩家（含自身）时，每隔多少秒为自身叠加一次困倦\n" +
-                    "（默认 3 秒）。设为 0 或负数关闭。");
-                StressHungerThreshold = BindL(config, "炊事员", "创伤应激-饥饿阈值", 0.30f,
-                    "【创伤应激】判定用饥饿阈值（0.30 = 30 点）。半径内有玩家饥饿高于该值时触发。默认 0.30。");
-                StressDrowsyPerTick = BindL(config, "炊事员", "创伤应激-困倦量", 0.05f,
-                    "【创伤应激】每次触发为自身增加的困倦（0.05 = 5 点）。默认 0.05。");
-                StressBlacklist = BindL(config, "炊事员", "创伤应激-黑名单",
-                    "Mushroom Glow,Energy Drink,FortifiedMilk,Lollipop",
-                    "【创伤应激】食用这些物品时**不触发**损伤 / 中毒 / 困倦（预制体名，英文逗号分隔）。\n" +
-                    "默认：诡异菇 Mushroom Glow（转职触发物品）、能量饮料 Energy Drink、奶白金 FortifiedMilk、大棒棒糖 Lollipop。\n" +
-                    "留空表示不设黑名单。");
-            }
+    // ---------------- 외상 후 스트레스 ----------------
+    StressInjury = BindL(config, "炊事员", "创伤应激-损伤", 0.10f,
+        "【외상 후 스트레스】익히지 않은 음식을 먹은 후 자신에게 증가하는 부상 수치 (0.10 = 10). 기본값 0.10.\n" +
+        "(이상한 버섯, 에너지 드링크, FortifiedMilk, Lollipop 제외)");
+    StressPoison = BindL(config, "炊事员", "创伤应激-中毒", 0.20f,
+        "【외상 후 스트레스】익히지 않은 음식을 먹은 후 자신에게 증가하는 중독 수치 (0.20 = 20). 기본값 0.20.");
+    StressDrowsy = BindL(config, "炊事员", "创伤应激-困倦", 0.30f,
+        "【외상 후 스트레스】익히지 않은 음식을 먹은 후 자신에게 증가하는 졸음 수치 (0.30 = 30). 기본값 0.30.");
+    StressRadius = BindL(config, "炊事员", "创伤应激-光环半径", 15f,
+        "【외상 후 스트레스】지속적으로 상태를 확인하는 범위 (기본값 15미터).");
+    StressIntervalSeconds = BindL(config, "炊事员", "创伤应激-间隔", 3f,
+        "【외상 후 스트레스】범위 안에 허기 수치가 기준값을 초과하는 플레이어가 있을 때 (자신 포함), 몇 초마다 자신에게 졸음 수치를 추가할지 설정한다.\n" +
+        "기본값 3초. 0 이하로 설정하면 비활성화.");
+    StressHungerThreshold = BindL(config, "炊事员", "创伤应激-饥饿阈值", 0.30f,
+        "【외상 후 스트레스】발동 여부를 판단하는 허기 기준값 (0.30 = 30). 범위 안에 이 수치보다 허기가 높은 플레이어가 있으면 발동한다. 기본값 0.30.");
+    StressDrowsyPerTick = BindL(config, "炊事员", "创伤应激-困倦量", 0.05f,
+        "【외상 후 스트레스】효과가 발동할 때마다 자신에게 추가되는 졸음 수치 (0.05 = 5). 기본값 0.05.");
+    StressBlacklist = BindL(config, "炊事员", "创伤应激-黑名单",
+        "Mushroom Glow,Energy Drink,FortifiedMilk,Lollipop",
+        "【외상 후 스트레스】아래 아이템을 먹었을 때는 부상 / 중독 / 졸음 효과가 **발동하지 않는다** (프리팹 이름, 영문 쉼표로 구분).\n" +
+        "기본값: 이상한 버섯 Mushroom Glow (직업 변경 발동 아이템), 에너지 드링크 Energy Drink, FortifiedMilk, Lollipop.\n" +
+        "비워 두면 제외 목록을 사용하지 않는다.");
+}
         }
 
         /// <summary>
@@ -1815,52 +2010,52 @@ DrowsyClearAmount = BindL(config, "先驱", "高代谢-加速后清除困倦", 0
             public ConfigEntry<float> StreakSprintDelay { get; private set; }
 
             public void Initialize(ConfigFile config)
-            {
-                // ---------------- 基础 ----------------
-                Enabled = BindL(config, "和平主义者", "启用职业", true,
-                    "是否启用「和平主义者」职业。");
-                MaxPlayers = BindL(config, "和平主义者", "最大人数", 1,
-                    "本局最多分配多少名和平主义者。0 = 不限制。默认 1。");
-                MinPlayers = BindL(config, "和平主义者", "最小人数", 0,
-                    "本局至少分配多少名和平主义者（用于随机分配时优先补齐）。默认 0。");
-                Weight = BindL(config, "和平主义者", "抽取权重", 10,
-                    "随机分配时「和平主义者」被抽中的权重。默认 10。");
+{
+    // ---------------- 기본 설정 ----------------
+    Enabled = BindL(config, "和平主义者", "启用职业", true,
+        "「평화주의자」 직업의 활성화 여부.");
+    MaxPlayers = BindL(config, "和平主义者", "最大人数", 1,
+        "이번 원정에서 배정할 수 있는 평화주의자의 최대 인원수. 0 = 제한 없음. 기본값 1.");
+    MinPlayers = BindL(config, "和平主义者", "最小人数", 0,
+        "무작위 직업 배정 시 우선적으로 충족할 평화주의자의 최소 인원수. 기본값 0.");
+    Weight = BindL(config, "和平主义者", "抽取权重", 10,
+        "무작위 직업 배정 시 평화주의자가 뽑힐 확률에 적용되는 가중치. 기본값 10.");
 
-                // ---------------- 和平？ ----------------
-                InitCurseAmount = BindL(config, "和平主义者", "和平？-初始诅咒", 0.20f,
-                    "【和平？】开局自动获得的诅咒（0.20 = 20 点）。默认 0.20。设为 0 关闭。");
-                HitStamina = BindL(config, "和平主义者", "和平？-踢中体力", 0.05f,
-                    "【和平？】踢中一名玩家时获得的额外体力（0.05 = 5 点）。默认 0.05。");
-                MissStamina = BindL(config, "和平主义者", "和平？-未中扣体力", 0.05f,
-                    "【和平？】踢人未踢中玩家时**扣除**的额外体力（0.05 = 5 点）。默认 0.05。");
-                MissDrowsy = BindL(config, "和平主义者", "和平？-未中困倦", 0.20f,
-                    "【和平？】踢人未踢中玩家时增加的困倦（0.20 = 20 点）。默认 0.20。");
-                KickCooldown = BindL(config, "和平主义者", "和平？-踢人冷却", 0.7f,
-                    "【和平？】两次右键踢人之间的最小间隔（秒），用于去重：\n" +
-                    "按住右键后原版会在约 0.2 秒内反复广播「开始拉人」，若不限流会一次按键踢出多脚。\n" +
-                    "默认 0.7。");
-                KickDistance = BindL(config, "和平主义者", "和平？-踢人距离", 1.5f,
-                    "【和平？】踢击的判定距离（米）：只对该距离内、且位于身前锥形范围内的玩家判定为「踢中」。\n" +
-                    "默认 1.5（原版踢击的判定距离约 1 米）。");
-                KickAngle = BindL(config, "和平主义者", "和平？-踢人角度", 60f,
-                    "【和平？】踢击的判定角度（度，单侧）：目标与踢人者朝向的夹角超过该值则不算踢中。\n" +
-                    "默认 60（原版踢击约 45）。");
-                KickRagdollSeconds = BindL(config, "和平主义者", "和平？-击倒时长", 1f,
-                    "【和平？】被踢中者进入倒地（布娃娃）状态的时长（秒），与原版踢击的踢倒时长一致。\n" +
-                    "默认 1。设为 0 则只结算体力与音效、不让对方倒地。");
+    // ---------------- 평화? ----------------
+    InitCurseAmount = BindL(config, "和平主义者", "和平？-初始诅咒", 0.20f,
+        "【평화?】게임 시작 시 자동으로 얻는 저주 수치 (0.20 = 20). 기본값 0.20. 0으로 설정하면 비활성화.");
+    HitStamina = BindL(config, "和平主义者", "和平？-踢中体力", 0.05f,
+        "【평화?】다른 플레이어를 발차기로 맞혔을 때 얻는 추가 체력 수치 (0.05 = 5). 기본값 0.05.");
+    MissStamina = BindL(config, "和平主义者", "和平？-未中扣体力", 0.05f,
+        "【평화?】발차기가 플레이어에게 맞지 않았을 때 차감되는 추가 체력 수치 (0.05 = 5). 기본값 0.05.");
+    MissDrowsy = BindL(config, "和平主义者", "和平？-未中困倦", 0.20f,
+        "【평화?】발차기가 플레이어에게 맞지 않았을 때 증가하는 졸음 수치 (0.20 = 20). 기본값 0.20.");
+    KickCooldown = BindL(config, "和平主义者", "和平？-踢人冷却", 0.7f,
+        "【평화?】오른쪽 클릭으로 발차기를 할 때 적용되는 최소 간격(초). 중복 발동을 방지하기 위한 설정이다.\n" +
+        "오른쪽 클릭을 누르고 있으면 원래 게임에서 약 0.2초 동안 '잡기 시작' 신호가 반복 전송된다. 발동 제한이 없으면 한 번의 입력으로 여러 번 발차기가 발생할 수 있다.\n" +
+        "기본값 0.7.");
+    KickDistance = BindL(config, "和平主义者", "和平？-踢人距离", 1.5f,
+        "【평화?】발차기 명중 판정 거리(미터). 이 거리 안에 있고 플레이어 정면의 부채꼴 범위에 있는 대상만 명중으로 판정한다.\n" +
+        "기본값 1.5 (원래 게임의 발차기 판정 거리는 약 1미터).");
+    KickAngle = BindL(config, "和平主义者", "和平？-踢人角度", 60f,
+        "【평화?】발차기 명중 판정 각도(도, 한쪽 기준). 대상과 발차기 사용자의 정면 방향 사이의 각도가 이 값을 초과하면 명중으로 판정하지 않는다.\n" +
+        "기본값 60 (원래 게임의 발차기 판정 각도는 약 45도).");
+    KickRagdollSeconds = BindL(config, "和平主义者", "和平？-击倒时长", 1f,
+        "【평화?】발차기에 맞은 플레이어가 넘어져 래그돌 상태가 유지되는 시간(초). 원래 게임의 발차기 넘어짐 시간과 동일한 방식으로 적용된다.\n" +
+        "기본값 1. 0으로 설정하면 상대를 넘어뜨리지 않고 체력 및 효과음만 적용한다.");
 
-                // ---------------- 和平！----------------
-                DownedHealAmount = BindL(config, "和平主义者", "和平-昏迷治疗量", 0.025f,
-                    "【和平！】踢中「昏迷倒地」的玩家时，其各项负面状态的削减量（0.025 = 2.5 点）。默认 0.025。\n" +
-                    "作用项：损伤 / 中毒 / 孢子 / 寒冷 / 炎热 / 困倦 / 蛛网 / 捕蝇草（不含饥饿、诅咒、石化）。\n" +
-                    "荆棘与箭无法由主机下发，因此不在作用项内。此时不会再使对方倒地。");
-                StreakCount = BindL(config, "和平主义者", "和平-连击次数", 3,
-                    "【和平！】连续踢中同一名非昏迷玩家多少次后触发加速。默认 3。");
-                StreakWindow = BindL(config, "和平主义者", "和平-连击窗口", 10f,
-                    "【和平！】两次踢中之间允许的最大间隔（秒），超过或中途踢中其他玩家都会重新计数。默认 10。");
-                StreakSprintDelay = BindL(config, "和平主义者", "和平-加速延迟", 3f,
-                    "【和平！】连击达成后，延迟多少秒再给被踢者一次加速。默认 3。");
-            }
+    // ---------------- 평화! ----------------
+    DownedHealAmount = BindL(config, "和平主义者", "和平-昏迷治疗量", 0.025f,
+        "【평화!】의식을 잃고 쓰러진 플레이어를 발로 찼을 때 감소하는 각종 부정적 상태 수치 (0.025 = 2.5). 기본값 0.025.\n" +
+        "적용 대상: 부상 / 중독 / 포자 / 추위 / 더위 / 졸음 / 거미줄 / 파리지옥. (허기, 저주, 석화 제외)\n" +
+        "가시와 화살은 진행자가 값을 전달할 수 없어 적용 대상에서 제외된다. 이 경우 상대를 다시 넘어뜨리지 않는다.");
+    StreakCount = BindL(config, "和平主义者", "和平-连击次数", 3,
+        "【평화!】의식을 잃지 않은 동일한 플레이어를 연속으로 몇 번 발로 차야 가속 효과가 발동하는지 설정한다. 기본값 3.");
+    StreakWindow = BindL(config, "和平主义者", "和平-连击窗口", 10f,
+        "【평화!】두 번의 발차기 명중 사이에 허용되는 최대 시간 간격(초). 이 시간이 초과되거나 중간에 다른 플레이어를 발로 차면 연속 횟수가 초기화된다. 기본값 10.");
+    StreakSprintDelay = BindL(config, "和平主义者", "和平-加速延迟", 3f,
+        "【평화!】연속 발차기 조건을 달성한 후, 발차기에 맞은 플레이어에게 가속 효과를 부여하기까지 기다리는 시간(초). 기본값 3.");
+}
         }
 
         /// <summary>
@@ -1889,51 +2084,50 @@ DrowsyClearAmount = BindL(config, "先驱", "高代谢-加速后清除困倦", 0
             public ConfigEntry<bool> CleansePreferFood { get; private set; }
 
             public void Initialize(ConfigFile config)
-            {
-                // ---------------- 基础 ----------------
-                Enabled = BindL(config, "仓鼠", "启用职业", true,
-                    "是否启用「仓鼠」职业。");
-                MaxPlayers = BindL(config, "仓鼠", "最大人数", 1,
-                    "本局最多分配多少名仓鼠。0 = 不限制。默认 1。");
-                MinPlayers = BindL(config, "仓鼠", "最小人数", 0,
-                    "本局至少分配多少名仓鼠（用于随机分配时优先补齐）。默认 0。");
-                Weight = BindL(config, "仓鼠", "抽取权重", 10,
-                    "随机分配时「仓鼠」被抽中的权重。默认 10。");
+{
+    // ---------------- 기본 설정 ----------------
+    Enabled = BindL(config, "仓鼠", "启用职业", true,
+        "「햄스터」 직업의 활성화 여부.");
+    MaxPlayers = BindL(config, "仓鼠", "最大人数", 1,
+        "이번 원정에서 배정할 수 있는 햄스터의 최대 인원수. 0 = 제한 없음. 기본값 1.");
+    MinPlayers = BindL(config, "仓鼠", "最小人数", 0,
+        "무작위 직업 배정 시 우선적으로 충족할 햄스터의 최소 인원수. 기본값 0.");
+    Weight = BindL(config, "仓鼠", "抽取权重", 10,
+        "무작위 직업 배정 시 햄스터가 뽑힐 확률에 적용되는 가중치. 기본값 10.");
 
-                // ---------------- 我全都要 ----------------
-                InitialBackpacks = BindL(config, "仓鼠", "我全都要-初始背包", 1,
-                    "【我全都要】开局为仓鼠装备的背包数量。默认 1（一个空背包）。\n" +
-                    "与后勤「备战充分」同套机制：分配职业后每帧幂等补发，已装备背包会被覆盖替换。设为 0 关闭。");
-                WeightThreshold = BindL(config, "仓鼠", "我全都要-负重阈值", 0.50f,
-                    "【我全都要】触发加速所需的自身「负重」下限（0.50 = 50 点）。\n" +
-                    "负重由原版按「背包 + 3 个物品栏 + 主手 + 背负队友」实时统计，并以 0.025 为一个量子步长\n" +
-                    "写入状态数组（下标 Weight），本模组直接读取该同步值。默认 0.50。");
-                SprintIntervalSeconds = BindL(config, "仓鼠", "我全都要-加速间隔", 10f,
-                    "【我全都要】负重达标时维持加速：加速效果一结束就立刻续发（实现「无限加速」），\n" +
-                    "本项为两次续发之间的最短间隔（秒）。默认 10。\n" +
-                    "注意：原版能量饮料的加速（FasterBoi）在「已生效时再次饮用」不会延长时长\n" +
-                    "（Affliction_FasterBoi.Stack 只取 max(totalTime)、不重置已累计的 timeElapsed），\n" +
-                    "因此不能靠固定间隔盲发来衔接，本模组改为「检测到效果结束即续发」。\n" +
-                    "本值需小于能量饮料的实测时长（约 11 秒）才能保证无间断。设为 0 或负数关闭本效果。");
-                SprintDrowsyClearAmount = BindL(config, "仓鼠", "我全都要-加速清除困倦", 0.25f,
-                    "【我全都要】能量饮料的加速效果结束、玩家被附加困倦后，主机下发抵消的困倦量（0.25 = 25 点）。\n" +
-                    "与先驱「高代谢-加速后清除困倦」同理。设为 0 关闭清除。");
-                ExtraStaminaIntervalSeconds = BindL(config, "仓鼠", "我全都要-额外体力间隔", 20f,
-                    "【我全都要】负重达标时，每隔多少秒获得一次额外体力（秒）。默认 20。\n" +
-                    "与「我全都要-加速间隔」各自独立计时。设为 0 或负数关闭。");
-                ExtraStamina = BindL(config, "仓鼠", "我全都要-额外体力", 0.05f,
-                    "【我全都要】负重达标时每次获得的额外体力（0.05 = 5 点）。默认 0.05。设为 0 关闭。");
+    // ---------------- 다 내 거야 ----------------
+    InitialBackpacks = BindL(config, "仓鼠", "我全都要-初始背包", 1,
+        "【다 내 거야】게임 시작 시 햄스터에게 지급되는 배낭의 수량. 기본값 1 (빈 배낭 1개).\n" +
+        "보급관의 「철저한 준비」와 동일한 방식으로 직업 배정 후 매 프레임 지급 여부를 확인한다. 이미 착용한 배낭은 새 배낭으로 교체된다. 0으로 설정하면 비활성화.");
+    WeightThreshold = BindL(config, "仓鼠", "我全都要-负重阈值", 0.50f,
+        "【다 내 거야】질주 효과를 발동하기 위해 필요한 자신의 최소 무게 수치 (0.50 = 50).\n" +
+        "무게는 원래 게임에서 배낭 + 인벤토리 슬롯 3개 + 주 손 아이템 + 업고 있는 팀원을 기준으로 실시간 계산한다. 0.025 단위로 상태 배열의 Weight 항목에 기록되며, 이 모드는 해당 동기화 값을 직접 읽는다. 기본값 0.50.");
+    SprintIntervalSeconds = BindL(config, "仓鼠", "我全都要-加速间隔", 10f,
+        "【다 내 거야】무게 조건을 충족하면 질주 효과를 유지한다. 질주 효과가 끝나는 즉시 다시 지급하여 무한 질주를 구현한다.\n" +
+        "이 값은 질주 효과를 다시 지급할 때 적용되는 최소 간격(초)이다. 기본값 10.\n" +
+        "주의: 원래 게임의 에너지 드링크 질주 효과(FasterBoi)는 효과가 이미 적용된 상태에서 다시 마셔도 지속 시간이 연장되지 않는다.\n" +
+        "(Affliction_FasterBoi.Stack은 totalTime의 최댓값만 취하고, 누적된 timeElapsed를 초기화하지 않는다.)\n" +
+        "따라서 고정 간격으로 무조건 지급하는 대신 효과가 끝난 것을 감지한 뒤 다시 지급하도록 구현했다.\n" +
+        "끊김 없는 질주를 유지하려면 이 값은 에너지 드링크의 실제 지속 시간(약 11초)보다 작아야 한다. 0 이하로 설정하면 비활성화.");
+    SprintDrowsyClearAmount = BindL(config, "仓鼠", "我全都要-加速清除困倦", 0.25f,
+        "【다 내 거야】에너지 드링크의 질주 효과가 끝난 뒤 플레이어에게 졸음이 추가되면, 진행자가 전달하여 상쇄하는 졸음 수치 (0.25 = 25).\n" +
+        "탐험가의 「초고속 대사 - 질주 후 졸음 제거」와 동일한 방식이다. 0으로 설정하면 졸음 제거를 비활성화한다.");
+    ExtraStaminaIntervalSeconds = BindL(config, "仓鼠", "我全都要-额外体力间隔", 20f,
+        "【다 내 거야】무게 조건을 충족했을 때 몇 초마다 추가 체력을 얻을지 설정한다. 기본값 20.\n" +
+        "「다 내 거야 - 질주 간격」과는 별도로 시간을 계산한다. 0 이하로 설정하면 비활성화.");
+    ExtraStamina = BindL(config, "仓鼠", "我全都要-额外体力", 0.05f,
+        "【다 내 거야】무게 조건을 충족했을 때 한 번 발동할 때마다 얻는 추가 체력 수치 (0.05 = 5). 기본값 0.05. 0으로 설정하면 비활성화.");
 
-                // ---------------- 清仓止损 ----------------
-                CleanseInjuryThreshold = BindL(config, "仓鼠", "清仓-损伤阈值", 0.20f,
-                    "【清仓止损】单次受到的损伤达到多少时触发（0.20 = 20 点）。默认 0.20。\n" +
-                    "判定以状态轮询为采样点（默认 0.5 秒），两次轮询之间合并的多段伤害会按一次判定。");
-                CleanseCooldown = BindL(config, "仓鼠", "清仓-冷却", 300f,
-                    "【清仓止损】两次触发之间的最短间隔（秒）。默认 300。设为 0 表示无冷却（不建议）。");
-                CleansePreferFood = BindL(config, "仓鼠", "清仓-优先食物", true,
-                    "【清仓止损】消耗背包物品时是否优先消耗食物类（浆果 / 蘑菇 / 包装食物 / 熟食 / 芦荟）。\n" +
-                    "true = 优先食物，背包内没有食物时消耗第一个非空槽；false = 直接消耗第一个非空槽。默认 true。");
-            }
+    // ---------------- 손실 방지 ----------------
+    CleanseInjuryThreshold = BindL(config, "仓鼠", "清仓-损伤阈值", 0.20f,
+        "【손실 방지】한 번에 받은 부상 수치가 얼마 이상일 때 발동할지 설정한다 (0.20 = 20). 기본값 0.20.\n" +
+        "상태 확인 주기(기본값 0.5초)를 기준으로 판정한다. 두 번의 확인 사이에 여러 차례 발생한 피해는 하나의 피해로 합산하여 판정한다.");
+    CleanseCooldown = BindL(config, "仓鼠", "清仓-冷却", 300f,
+        "【손실 방지】효과가 두 번 발동하기까지 필요한 최소 대기 시간(초). 기본값 300. 0으로 설정하면 대기 시간이 없어지지만 권장하지 않는다.");
+    CleansePreferFood = BindL(config, "仓鼠", "清仓-优先食物", true,
+        "【손실 방지】배낭 속 아이템을 소모할 때 음식 종류를 우선적으로 소모할지 설정한다 (베리 / 버섯 / 포장 음식 / 조리된 음식 / 알로에).\n" +
+        "true = 음식 우선. 배낭에 음식이 없으면 비어 있지 않은 첫 번째 슬롯의 아이템을 소모한다. false = 첫 번째 비어 있지 않은 슬롯의 아이템을 바로 소모한다. 기본값 true.");
+}
         }
 
         /// <summary>
@@ -2069,67 +2263,64 @@ DrowsyClearAmount = BindL(config, "先驱", "高代谢-加速后清除困倦", 0
             public ConfigEntry<int> MakeupStackThreshold { get; private set; }
 
             public void Initialize(ConfigFile config)
-            {
-                // ---------------- 基础 ----------------
-                Enabled = BindL(config, "自恋狂", "启用职业", true,
-                    "是否启用「自恋狂」职业。");
-                MaxPlayers = BindL(config, "自恋狂", "最大人数", 1,
-                    "本局最多分配多少名自恋狂。0 = 不限制。默认 1。");
-                MinPlayers = BindL(config, "自恋狂", "最小人数", 0,
-                    "本局至少分配多少名自恋狂（用于随机分配时优先补齐）。默认 0。");
-                Weight = BindL(config, "自恋狂", "抽取权重", 10,
-                    "随机分配时「自恋狂」被抽中的权重。默认 10。");
+{
+    // ---------------- 기본 설정 ----------------
+    Enabled = BindL(config, "救火队员", "启用职业", true,
+        "「소방관」 직업의 활성화 여부.");
+    MaxPlayers = BindL(config, "救火队员", "最大人数", 1,
+        "이번 원정에서 배정할 수 있는 소방관의 최대 인원수. 0 = 제한 없음. 기본값 1.");
+    MinPlayers = BindL(config, "救火队员", "最小人数", 0,
+        "무작위 직업 배정 시 우선적으로 충족할 소방관의 최소 인원수. 기본값 0.");
+    Weight = BindL(config, "救火队员", "抽取权重", 10,
+        "무작위 직업 배정 시 소방관이 뽑힐 확률에 적용되는 가중치. 기본값 10.");
 
-                // ---------------- 化妆盒 / 精致 / 化学中毒 ----------------
-                SunscreenCount = BindL(config, "自恋狂", "化妆盒-每层数量", 3,
-                    "【化妆盒】每次进入新关卡自动获得的防晒喷雾数量（默认 3）。\n" +
-                    "强制覆盖该玩家 3 个物品栏（先清空目标槽位再写入，物品栏已满也能拿到）。设为 0 关闭。");
-                SunscreenItem = BindL(config, "自恋狂", "化妆盒-物品", "Sunscreen",
-                    "【化妆盒】发放的物品预制体名。默认 Sunscreen = 防晒喷雾。");
-                RefinedInitCurse = BindL(config, "自恋狂", "精致-初始诅咒", 0.10f,
-                    "【精致】开局初始自带的诅咒值（0.10 = 10 点）。默认 0.10。设为 0 关闭。\n" +
-                    "与领袖「宿命」等初始诅咒同套机制（绝对赋值 + 反复校正），中途加入者复活到位后幂等补齐。");
-                RefinedStamina = BindL(config, "自恋狂", "精致-额外体力", 0.30f,
-                    "【精致】每用完 1 瓶防晒喷雾获得的额外体力（0.30 = 30 点）。默认 0.30。");
-                SunscreenStatusStamina = BindL(config, "自恋狂", "精致-状态额外体力", 0.20f,
-                    "【精致】自身每次「获得防晒状态」（使用防晒喷雾套上原版 Sunscreen 状态，含刷新）时获得的额外体力（0.20 = 20 点）。默认 0.20。设为 0 关闭。");
-                SunscreenStatusCooldown = BindL(config, "自恋狂", "精致-状态额外体力冷却", 5f,
-                    "【精致】「每次获得防晒状态 +额外体力」的冷却时间（秒）。默认 5。\n" +
-                    "防晒状态在持续期间会被反复刷新（每次刷新都会触发一次「获得」），为防止高频刷额外体力，\n" +
-                    "同一玩家在冷却时间内只结算一次。设为 0 或负数关闭冷却（不限频）。");
-                ChemicalPetrify = BindL(config, "自恋狂", "化学中毒-石化", 0.10f,
-                    "【化学中毒】每用完 1 瓶防晒喷雾增加的石化值（0.10 = 10 点）。默认 0.10。设为 0 关闭。");
+    // ---------------- 따뜻한 포옹 ----------------
+    WarmIntervalSeconds = BindL(config, "救火队员", "温暖臂膀-间隔", 20f,
+        "【따뜻한 포옹】플레이어를 업고 있을 때 몇 초마다 치료 효과를 적용할지 설정한다. 기본값 20초. 0 이하로 설정하면 비활성화.");
+    WarmHealDebuff = BindL(config, "救火队员", "温暖臂膀-减负面", 0.025f,
+        "【따뜻한 포옹】플레이어를 업고 있을 때 「따뜻한 포옹-간격」마다 업힌 플레이어의 각종 부정적 상태이상을 감소시키는 수치 (0.025 = 2.5). 기본값 0.025.\n" +
+        "적용 대상: 부상 / 중독 / 포자 / 추위 / 더위 / 졸음 / 거미줄 / 파리지옥 (허기, 저주, 석화 제외).\n" +
+        "가시와 화살은 진행자가 상태를 전달할 수 없으므로 적용 대상에서 제외된다. 업힌 플레이어에게만 적용되며 소방관 자신은 치료하지 않는다.");
 
-                // ---------------- 精致（层数 / 温暖）/ 医美 / 完美妆容（v1.2.0 新增） ----------------
-                RefinedStackCap = BindL(config, "自恋狂", "精致-层数上限", 6,
-                    "【精致】每用完 1 瓶防晒喷雾使层数 +1，层数上限（默认 6）。整局累计，换关不重置；死亡清零。");
-                RefinedInfiniteEveryBottles = BindL(config, "自恋狂", "精致-无限体力瓶数", 3,
-                    "【精致】每用完多少瓶防晒喷雾获得一次无限体力。默认 3。\n每关独立计数、每关最多触发一次。");
-                RefinedWarmItem = BindL(config, "自恋狂", "精致-温暖物品", "Heat Pack",
-                    "【精致】每次获得防晒状态时（与「精致-状态额外体力」同一冷却判定）额外喂给玩家一次的物品，\n用来获得原版的「温暖」效果。默认 Heat Pack = 暖宝宝。留空关闭。");
+    // ---------------- 긴급 구조 ----------------
+    RescueInvincibleItem = BindL(config, "救火队员", "火线救援-无敌物品", "FortifiedMilk",
+        "【긴급 구조】플레이어가 기절 상태(사망이 아닌 쓰러짐)에 빠질 때 소방관에게 지급되는 무적 아이템의 프리팹 이름.\n" +
+        "기본값 FortifiedMilk = 강화 우유 (원래 게임의 무적 효과). 빈 인벤토리 슬롯에 우선 지급하며, 세 슬롯이 모두 차 있으면 발밑에 생성한다.");
+    RescueSprintDrowsyClearAmount = BindL(config, "救火队员", "火线救援-加速清除困倦", 0.25f,
+        "【긴급 구조】에너지 드링크의 질주 효과가 끝난 뒤 플레이어에게 졸음이 추가되면, 진행자가 전달하여 상쇄하는 졸음 수치 (0.25 = 25).\n" +
+        "탐험가의 「초고속 대사 - 질주 후 졸음 제거」와 동일한 방식이다. 0으로 설정하면 졸음 제거를 비활성화한다.");
+    RescueDelaySeconds = BindL(config, "救火队员", "火线救援-延迟", 3f,
+        "【긴급 구조】플레이어가 기절한 뒤 소방관이 구조하러 이동하기까지 기다리는 시간(초). 기본값 3.\n" +
+        "대기 시간이 끝났을 때 해당 플레이어가 여전히 기절 상태이고 소방관도 생존해 있다면, 소방관에게 한 번 무적 효과를 적용한 뒤 기절한 플레이어의 위치로 순간이동시켜 구조를 기다린다.");
+    RescueExtraStamina = BindL(config, "救火队员", "火线救援-额外体力", 0.70f,
+        "【긴급 구조】구조 대기 중인 기절 플레이어를 소방관이 업었을 때 한 번 지급되는 추가 체력 (0.70 = 70). 기본값 0.70. 0으로 설정하면 비활성화.\n" +
+        "주의: 원래 게임의 추가 체력에는 상한이 있다 (상한 = 1 − 석화×0.01). 상한을 초과한 수치는 그대로 버려진다.");
+    RescueCooldownSeconds = BindL(config, "救火队员", "火线救援-冷却", 10f,
+        "【긴급 구조】소방관 한 명의 구조 효과가 두 번 발동하기까지 필요한 최소 대기 시간(초). 기본값 10.\n" +
+        "플레이어가 기절했을 때 소방관에게 구조 임무를 등록하면 발동한 것으로 간주한다. 재사용 대기시간 중에는 새로운 구조 임무를 등록하지 않는다.\n" +
+        "추가로 소방관 자신이 다른 플레이어를 업고 있는 동안에는 이 효과가 발동하지 않는다. 0 이하로 설정하면 재사용 대기시간이 비활성화된다.");
+    RescuePetrifyReduce = BindL(config, "救火队员", "火线救援-减石化", 5,
+        "【긴급 구조】구조 대기 중인 기절 플레이어를 업었을 때 소방관 자신의 석화를 즉시 감소시키는 수치 (정수 백분율). 기본값 5 = 5포인트. 0으로 설정하면 비활성화.");
 
-                BeautyRootStamina = BindL(config, "自恋狂", "医美-根茎额外体力", 0.05f,
-                    "【医美】每次食用药用根茎 MedicinalRoot 获得的额外体力（0.05 = 5 点）。默认 0.05。");
-                BeautyRootPetrify = BindL(config, "自恋狂", "医美-根茎减石化", 5,
-                    "【医美】每次食用药用根茎时降低的石化（整数百分比，默认 5）。");
-                BeautyAloeSprintDrowsy = BindL(config, "自恋狂", "医美-芦荟加速清困倦", 0.25f,
-                    "【医美】使用芦荟获得的加速结束时会清除的困倦值（0.25 = 25 点）。默认 0.25。");
-                BeautyCoconutItem = BindL(config, "自恋狂", "医美-椰子物品", "Item_Coconut_half",
-                    "【医美】「半个椰子」的预制体名。默认 Item_Coconut_half（椰子蓄力砸开后得到的半个椰子）。\n若与实际不符请改成正确名字。");
-                BeautyCoconutStamina = BindL(config, "自恋狂", "医美-椰子额外体力", 0.075f,
-                    "【医美】每次食用半个椰子获得的额外体力（0.075 = 7.5 点）。默认 0.075。");
-                BeautyCureAllStamina = BindL(config, "自恋狂", "医美-万灵药额外体力", 0.50f,
-                    "【医美】每次食用万灵药获得的额外体力（0.50 = 50 点）。默认 0.50。");
-                BeautyCureAllPetrify = BindL(config, "自恋狂", "医美-万灵药减石化", 5,
-                    "【医美】每次食用万灵药降低的石化（整数百分比，默认 5）。");
-                BeautyDelaySeconds = BindL(config, "自恋狂", "医美-发放延迟", 0.5f,
-                    "【医美】检测到食用后延迟多少秒再发放额外体力（秒），用于避开原版「食用熟食的额外体力」同帧结算。默认 0.5。");
+    // ---------------- 책임감 ----------------
+    DutyPetrify = BindL(config, "救火队员", "尽职尽责-石化", 0.10f,
+        "【책임감】인간 플레이어가 사망했을 때 (완전한 사망만 해당하며 기절은 제외, 해골 플레이어의 사망도 제외) 모든 소방관이 각각 증가시키는 석화 수치 (0.10 = 10). 기본값 0.10. 0으로 설정하면 비활성화.\n" +
+        "이번 원정에서 각 플레이어의 첫 번째 사망은 이 효과를 발동시키지 않는다 (플레이어별로 최초 1회 면제).");
+    DutyCooldownSeconds = BindL(config, "救火队员", "尽职尽责-冷却", 30f,
+        "【책임감】소방관 한 명의 석화 증가가 두 번 적용되기까지 필요한 최소 대기 시간(초). 기본값 30.\n" +
+        "인간 플레이어가 사망할 때마다 발동 조건을 확인하지만, 각 소방관은 한 번의 재사용 대기시간 동안 최대 한 번만 효과를 적용받는다. 0 이하로 설정하면 재사용 대기시간이 비활성화된다.");
+    DutyDrowsyInstead = BindL(config, "救火队员", "尽职尽责-高石化改困倦", 0.20f,
+        "【책임감】자신의 석화 수치가 「높은 석화 기준」 이상이면 이번 페널티로 석화를 증가시키는 대신 졸음을 증가시킨다 (0.20 = 20). 기본값 0.20.");
+    DutyDrowsyPetrifyThreshold = BindL(config, "救火队员", "尽职尽责-高石化阈值", 0.50f,
+        "【책임감】페널티가 졸음 증가로 전환되기 위해 필요한 자신의 최소 석화 수치 (0.50 = 50). 기본값 0.50.");
 
-                MakeupIntervalSeconds = BindL(config, "自恋狂", "完美妆容-检测间隔", 60f,
-                    "【完美妆容】每隔多少秒检测一次【精致】层数是否达标（秒）。默认 60。");
-                MakeupStackThreshold = BindL(config, "自恋狂", "完美妆容-层数要求", 6,
-                    "【完美妆容】触发所需的【精致】层数（默认 6）。达标时获得一次加速 + 一次无敌。");
-            }
+    // ---------------- 튼튼함 ----------------
+    SturdyIntervalSeconds = BindL(config, "救火队员", "精壮体魄-间隔", 8f,
+        "【튼튼함】몇 초마다 자신의 각종 부정적 상태이상을 감소시킬지 설정한다. 기본값 8초. 0 이하로 설정하면 비활성화.");
+    SturdyDebuffReduce = BindL(config, "救火队员", "精壮体魄-减负面", 0.025f,
+        "【튼튼함】한 번 발동할 때마다 자신의 각종 부정적 상태이상을 감소시키는 수치 (0.025 = 2.5). 기본값 0.025.\n" +
+        "적용 대상: 부상 / 중독 / 포자 / 추위 / 더위 / 졸음 / 거미줄 / 파리지옥 (허기, 저주, 석화 제외). 가시와 화살은 진행자가 상태를 전달할 수 없으므로 적용 대상에서 제외된다.");
+}
         }
 
         /// <summary>
@@ -2165,57 +2356,57 @@ DrowsyClearAmount = BindL(config, "先驱", "高代谢-加速后清除困倦", 0
             public ConfigEntry<float> StackHealAmount { get; private set; }
             public ConfigEntry<int> StackHealStacks { get; private set; }
 
-            public void Initialize(ConfigFile config)
+                        public void Initialize(ConfigFile config)
             {
-                // ---------------- 基础 ----------------
+                // ---------------- 기본 설정 ----------------
                 Enabled = BindL(config, "独狼", "启用职业", true,
-                    "是否启用「独狼」职业。");
+                    "「외로운 늑대」 직업의 활성화 여부.");
                 MaxPlayers = BindL(config, "独狼", "最大人数", 1,
-                    "本局最多分配多少名独狼。0 = 不限制。默认 1。");
+                    "한 게임에 배정할 수 있는 외로운 늑대의 최대 인원수. 0 = 제한 없음. 기본값 1.");
                 MinPlayers = BindL(config, "独狼", "最小人数", 0,
-                    "本局至少分配多少名独狼（用于随机分配时优先补齐）。默认 0。");
+                    "무작위 배정 시 우선 배정할 외로운 늑대의 최소 인원수. 기본값 0.");
                 Weight = BindL(config, "独狼", "抽取权重", 10,
-                    "随机分配时「独狼」被抽中的权重。默认 10。");
+                    "무작위 직업 배정 시 외로운 늑대가 선택될 가중치. 기본값 10.");
 
-                // ---------------- 独行长路 ----------------
+                // ---------------- 고독한 길 ----------------
                 SoloIntervalSeconds = BindL(config, "独狼", "独行-间隔", 30f,
-                    "【独行长路】身边无其他玩家（自身 独行-半径 内没有任何其他存活玩家）时，每隔多少秒结算一次额外体力（秒）。默认 30。设为 0 关闭。");
+                    "【고독한 길】주변에 다른 플레이어가 없을 때(자신을 중심으로 「고독-판정 반경」 안에 생존한 다른 플레이어가 없을 때) 추가 체력을 얻는 간격(초). 기본값 30. 0으로 설정하면 비활성화.");
                 SoloRadius = BindL(config, "独狼", "独行-半径", 50f,
-                    "【独行长路】判定「身边无人」的距离（米），以独狼自身为中心；此半径内没有任何其他玩家即视为独行。默认 50。");
+                    "【고독한 길】주변에 다른 플레이어가 없는지 판정하는 거리(미터). 외로운 늑대를 중심으로 이 반경 안에 다른 플레이어가 없으면 고독 상태로 판정한다. 기본값 50.");
                 SoloExtraStamina = BindL(config, "独狼", "独行-额外体力", 0.10f,
-                    "【独行长路】每次独行结算获得的额外体力（0.10 = 10 点）。默认 0.10。设为 0 关闭。");
+                    "【고독한 길】고독 상태일 때 한 번의 판정으로 얻는 추가 체력(0.10 = 10). 기본값 0.10. 0으로 설정하면 비활성화.");
                 NearbyRadius = BindL(config, "独狼", "同伴-半径", 15f,
-                    "【独行长路】判定「身边有人」的距离（米），以独狼自身为中心；此半径内存在任意其他玩家即触发困倦。默认 15。");
+                    "【고독한 길】주변에 다른 플레이어가 있는지 판정하는 거리(미터). 외로운 늑대를 중심으로 이 반경 안에 다른 플레이어가 한 명이라도 있으면 졸음 효과가 발동한다. 기본값 15.");
                 NearbyDrowsyInterval = BindL(config, "独狼", "同伴-困倦间隔", 3f,
-                    "【独行长路】身边有玩家时，每隔多少秒施加一次困倦（秒）。默认 3。设为 0 关闭。");
+                    "【고독한 길】주변에 다른 플레이어가 있을 때 졸음을 적용하는 간격(초). 기본값 3. 0으로 설정하면 비활성화.");
                 NearbyDrowsy = BindL(config, "独狼", "同伴-困倦", 0.025f,
-                    "【独行长路】身边有玩家时每次施加的困倦量（0.025 = 2.5 点）。默认 0.025。设为 0 关闭。");
+                    "【고독한 길】주변에 다른 플레이어가 있을 때 한 번 적용되는 졸음 수치(0.025 = 2.5). 기본값 0.025. 0으로 설정하면 비활성화.");
 
-                // ---------------- 层数 / 篝火豁免 / 独狼归队 ----------------
+                // ---------------- 중첩 / 모닥불 면제 / 재회 ----------------
                 StackCap = BindL(config, "独狼", "独行-层数上限", 20,
-                    "【独行长路】每 30 秒独行 +1 层，层数上限（默认 20；配合「归队-每层额外体力」0.05，20 层正好 100 点）。");
+                    "【고독한 길】30초마다 고독 중첩이 1 증가한다. 중첩 최대치(기본값 20). 「재회-중첩당 추가 체력」이 0.05일 때 20중첩으로 정확히 100의 추가 체력을 제공한다.");
                 CampfireSafeLevels = BindL(config, "独狼", "独行-篝火豁免关卡数", 4,
-                    "【独行长路】前几关内、且距当前关卡篝火「独行-篝火豁免半径」以内时，整条【独行长路】不生效（既不给额外体力/层数，也不加困倦）。默认 4。");
+                    "【고독한 길】초반 지정된 지역에서 현재 지역의 모닥불 「고독-모닥불 면제 반경」 안에 있을 경우 고독한 길 효과 전체가 적용되지 않는다(추가 체력 및 중첩을 얻지 않고, 졸음도 증가하지 않는다). 기본값 4.");
                 CampfireSafeRadius = BindL(config, "独狼", "独行-篝火豁免半径", 30f,
-                    "【独行长路】篝火豁免半径（米）。默认 30。设为 0 关闭豁免。");
+                    "【고독한 길】모닥불 효과 면제 반경(미터). 기본값 30. 0으로 설정하면 면제 효과가 비활성화된다.");
 
                 ReturnRadius = BindL(config, "独狼", "归队-作用半径", 20f,
-                    "【独狼归队】消耗层数时，获得增益的其他玩家里程（米，不含自己）。默认 20。");
+                    "【재회】중첩을 소모할 때 효과를 받는 다른 플레이어와의 거리(미터, 자신 제외). 기본값 20.");
                 ReturnStaminaPerStack = BindL(config, "独狼", "归队-每层额外体力", 0.05f,
-                    "【独狼归队】每 1 层为每名受影响玩家提供的额外体力（0.05 = 5 点）。默认 0.05。");
+                    "【재회】중첩 1개당 효과를 받는 플레이어 한 명에게 제공하는 추가 체력(0.05 = 5). 기본값 0.05.");
                 ReturnDrowsyReduce = BindL(config, "独狼", "归队-减困倦", 0.30f,
-                    "【独狼归队】为每名受影响玩家削减的困倦（0.30 = 30 点）。默认 0.30。");
+                    "【재회】효과를 받는 플레이어 한 명의 졸음을 감소시키는 수치(0.30 = 30). 기본값 0.30.");
                 ReturnSprintStacks = BindL(config, "独狼", "归队-加速层数", 6,
-                    "【独狼归队】消耗层数达到该值时，额外给受影响玩家一次加速。默认 6。");
+                    "【재회】소모한 중첩이 이 수치 이상이면 효과를 받는 플레이어에게 추가로 질주 효과를 부여한다. 기본값 6.");
                 ReturnCooldownSeconds = BindL(config, "独狼", "归队-冷却", 90f,
-                    "【独狼归队】两次「给增益」之间的最短间隔（秒）。默认 90。\n"
-                    + "冷却期间层数仍会被正常消耗清零，但不会给周围玩家增益。");
+                    "【재회】팀원에게 버프를 제공하는 두 번의 동작 사이에 필요한 최소 간격(초). 기본값 90.\n" +
+                    "재사용 대기시간 중에도 중첩은 정상적으로 소모되어 초기화되지만, 주변 플레이어에게 버프를 제공하지 않는다.");
                 StackHealIntervalSeconds = BindL(config, "独狼", "层数-减伤间隔", 60f,
-                    "【独狼】每隔多少秒检测一次「层数是否达标」（秒）。默认 60。");
+                    "【외로운 늑대】중첩이 조건을 충족하는지 확인하는 간격(초). 기본값 60.");
                 StackHealAmount = BindL(config, "独狼", "层数-减伤量", 0.025f,
-                    "【独狼】层数达标时自身削减的损伤（0.025 = 2.5 点）。默认 0.025。");
+                    "【외로운 늑대】중첩 조건을 충족했을 때 자신의 부상을 감소시키는 수치(0.025 = 2.5). 기본값 0.025.");
                 StackHealStacks = BindL(config, "独狼", "层数-减伤层数", 6,
-                    "【独狼】触发减伤所需的层数下限。默认 6。");
+                    "【외로운 늑대】부상 감소 효과를 발동하는 데 필요한 최소 중첩 수. 기본값 6.");
             }
         }
 
@@ -2246,42 +2437,42 @@ DrowsyClearAmount = BindL(config, "先驱", "高代谢-加速后清除困倦", 0
             public ConfigEntry<float> FireBalloonLifetimeSeconds { get; private set; }
             public ConfigEntry<float> FireSprintClearDrowsy { get; private set; }
 
-            public void Initialize(ConfigFile config)
+                        public void Initialize(ConfigFile config)
             {
-                // ---------------- 基础 ----------------
+                // ---------------- 기본 설정 ----------------
                 Enabled = BindL(config, "炮手", "启用职业", true,
-                    "是否启用「炮手」职业。");
+                    "「포수」 직업의 활성화 여부.");
                 MaxPlayers = BindL(config, "炮手", "最大人数", 1,
-                    "本局最多分配多少名炮手。0 = 不限制。默认 1。");
+                    "한 게임에 배정할 수 있는 포수의 최대 인원수. 0 = 제한 없음. 기본값 1.");
                 MinPlayers = BindL(config, "炮手", "最小人数", 0,
-                    "本局至少分配多少名炮手（用于随机分配时优先补齐）。默认 0。");
+                    "무작위 배정 시 우선 배정할 포수의 최소 인원수. 기본값 0.");
                 Weight = BindL(config, "炮手", "抽取权重", 10,
-                    "随机分配时「炮手」被抽中的权重。默认 10。");
+                    "무작위 직업 배정 시 포수가 선택될 가중치. 기본값 10.");
 
-                // ---------------- 开炮 ----------------
+                // ---------------- 발사! ----------------
                 LevelCannonCount = BindL(config, "炮手", "开炮-每层大炮数", 1,
-                    "【开炮】每次进入新关卡自动获得的童子军大炮 ScoutCannonItem 数量（默认 1）。\n" +
-                    "优先放入空物品栏；物品栏没有空位时本次不发、后续帧继续尝试。设为 0 关闭。");
+                    "【발사!】새 지역에 진입할 때마다 자동으로 얻는 정찰 대포 ScoutCannonItem의 수량(기본값 1).\n" +
+                    "빈 인벤토리 슬롯에 우선 지급한다. 빈 슬롯이 없으면 해당 시점에는 지급하지 않고 다음 프레임에 다시 시도한다. 0으로 설정하면 비활성화.");
                 CannonIntervalSeconds = BindL(config, "炮手", "开炮-大炮间隔", 180f,
-                    "【开炮】每隔多少秒额外获得一次童子军大炮（秒）。默认 180（3 分钟）。设为 0 关闭。");
+                    "【발사!】정찰 대포를 추가로 얻는 간격(초). 기본값 180(3분). 0으로 설정하면 비활성화.");
                 CannonCount = BindL(config, "炮手", "开炮-大炮数", 1,
-                    "【开炮】每到大炮间隔时获得的童子军大炮 ScoutCannonItem 数量（默认 1）。");
+                    "【발사!】대포 지급 간격이 돌아올 때 얻는 정찰 대포 ScoutCannonItem의 수량(기본값 1).");
                 ExplosiveCount = BindL(config, "炮手", "炸膛-炸药", 1,
-                    "【炸膛】每次受到损伤（损伤状态较上一轮增加）时获得的炸药 Dynamite 数量（默认 1）。\n" +
-                    "优先放入空物品栏；3 个物品栏全满时放入主手并强制握住。设为 0 关闭。");
+                    "【반동】부상을 입을 때(이전 검사보다 부상 상태가 증가했을 때) 얻는 다이너마이트 Dynamite의 수량(기본값 1).\n" +
+                    "빈 인벤토리 슬롯에 우선 지급한다. 인벤토리 3칸이 모두 차 있으면 주 손에 넣고 강제로 들게 한다. 0으로 설정하면 비활성화.");
 
-                // ---------------- 火力 ----------------
+                // ---------------- 화력 지원 ----------------
                 FireRadius = BindL(config, "炮手", "火力-半径", 15f,
-                    "【火力】被童子军大炮发射的玩家，距离任意一名炮手不超过该值（米）时获得加速与气球。默认 15。\n" +
-                    "判定基准是「被发射者 ↔ 炮手」的距离，而不是「炮 ↔ 炮手」；设为 0 关闭【火力】。");
+                    "【화력 지원】정찰 대포에서 발사된 플레이어가 포수 중 한 명으로부터 이 거리(미터) 이내에 있으면 질주 효과와 풍선을 얻는다. 기본값 15.\n" +
+                    "판정 기준은 「발사된 플레이어 ↔ 포수」 사이의 거리이며, 「대포 ↔ 포수」 사이의 거리가 아니다. 0으로 설정하면 【화력 지원】이 비활성화된다.");
                 FireBalloonCount = BindL(config, "炮手", "火力-气球数", 2,
-                    "【火力】触发时给被发射者绑上的气球数量（默认 2）。设为 0 则只给加速、不绑气球。");
+                    "【화력 지원】효과 발동 시 발사된 플레이어에게 묶어 주는 풍선의 수량(기본값 2). 0으로 설정하면 풍선 없이 질주 효과만 제공한다.");
                 FireBalloonLifetimeSeconds = BindL(config, "炮手", "火力-气球清除延迟", 10f,
-                    "【火力】绑上的气球多少秒后由主机强制清除（秒）。默认 10。\n" +
-                    "原版气球自身也是 10 秒自爆（TiedBalloon.popTime）；本项设为更短可提前清除，设为更长会同步延长该自爆时间。\n" +
-                    "设为 0 表示不主动清除、完全交给原版自爆。");
+                    "【화력 지원】풍선을 묶은 뒤 진행자가 강제로 제거하기까지 걸리는 시간(초). 기본값 10.\n" +
+                    "기본 게임의 풍선도 10초 후 자동으로 터진다(TiedBalloon.popTime). 이 값을 더 짧게 설정하면 일찍 제거하고, 더 길게 설정하면 자동으로 터지는 시간도 함께 연장된다.\n" +
+                    "0으로 설정하면 직접 제거하지 않고 기본 게임의 자동 폭발에 맡긴다.");
                 FireSprintClearDrowsy = BindL(config, "炮手", "火力-加速清除困倦", 0.25f,
-                    "【火力】加速效果结束后清除的困倦量（0.25 = 25 点）。默认 0.25。设为 0 则不清除。");
+                    "【화력 지원】질주 효과가 끝난 뒤 감소시키는 졸음 수치(0.25 = 25). 기본값 0.25. 0으로 설정하면 졸음을 감소시키지 않는다.");
             }
         }
 
@@ -2338,92 +2529,92 @@ DrowsyClearAmount = BindL(config, "先驱", "高代谢-加速后清除困倦", 0
             // ---- 体弱 ----
             public ConfigEntry<float> FrailInitCurse { get; private set; }
 
-            public void Initialize(ConfigFile config)
+                        public void Initialize(ConfigFile config)
             {
-                // ---------------- 基础 ----------------
+                // ---------------- 기본 설정 ----------------
                 Enabled = BindL(config, "乐队成员", "启用职业", true,
-                    "是否启用「乐队成员」职业。");
+                    "「밴드」 직업의 활성화 여부.");
                 MaxPlayers = BindL(config, "乐队成员", "最大人数", 5,
-                    "本局最多分配多少名乐队成员。0 = 不限制。默认 5。");
+                    "한 게임에 배정할 수 있는 밴드의 최대 인원수. 0 = 제한 없음. 기본값 5.");
                 MinPlayers = BindL(config, "乐队成员", "最小人数", 0,
-                    "本局至少分配多少名乐队成员（用于随机分配时优先补齐）。默认 0。");
+                    "무작위 배정 시 우선 배정할 밴드의 최소 인원수. 기본값 0.");
                 Weight = BindL(config, "乐队成员", "抽取权重", 5,
-                    "随机分配时「乐队成员」被抽中的权重。默认 5。");
+                    "무작위 직업 배정 시 밴드가 선택될 가중치. 기본값 5.");
 
-                // ---------------- 乐器 ----------------
+                // ---------------- 악기 ----------------
                 InstrumentNoChangeWeight = BindL(config, "乐队成员", "乐器-不变权重", 50,
-                    "【乐器】拾取物品时「保持不变」的权重（默认 50）。");
+                    "【악기】아이템을 주웠을 때 원래 아이템을 그대로 유지할 가중치(기본값 50).");
                 InstrumentBugleWeight = BindL(config, "乐队成员", "乐器-小号权重", 30,
-                    "【乐器】拾取物品时「变成小号 Bugle」的权重（默认 30）。");
+                    "【악기】아이템을 주웠을 때 트럼펫 Bugle로 바뀔 가중치(기본값 30).");
                 InstrumentScoutmasterWeight = BindL(config, "乐队成员", "乐器-号角权重", 10,
-                    "【乐器】拾取物品时「变成童军领队的号角 Bugle_Scoutmaster Variant」的权重（默认 10）。");
+                    "【악기】아이템을 주웠을 때 정찰대장의 뿔피리 Bugle_Scoutmaster Variant로 바뀔 가중치(기본값 10).");
                 InstrumentMagicWeight = BindL(config, "乐队成员", "乐器-友谊喇叭权重", 10,
-                    "【乐器】拾取物品时「变成友谊喇叭 Bugle_Magic」的权重（默认 10）。");
+                    "【악기】아이템을 주웠을 때 우정의 뿔피리 Bugle_Magic로 바뀔 가중치(기본값 10).");
                 InstrumentBlacklist = BindL(config, "乐队成员", "乐器-黑名单",
                     "Mushroom Glow,Bugle,Bugle_Scoutmaster Variant,Bugle_Magic,Flare," +
                     "Amulet_Healing,Amulet_SuperJump,Amulet_Clone,Amulet_InfiniteStamina,ScoutsHonor,Strange Gem",
-                    "【乐器】拾取替换黑名单（英文逗号分隔的预制体名）：命中的物品永不被替换为乐器。\n" +
-                    "默认排除诡异菇、三种乐器本体、信号棒与 5 件童军护符。");
+                    "【악기】아이템 교체 제외 목록(쉼표로 구분한 프리팹 이름). 목록에 포함된 아이템은 악기로 교체되지 않는다.\n" +
+                    "기본적으로 수상한 버섯, 세 종류의 악기, 신호탄, 정찰대장의 부적 5종을 제외한다.");
                 InstrumentIntervalSeconds = BindL(config, "乐队成员", "乐器-检测间隔", 30f,
-                    "【乐器】每隔多少秒扫描一次自身 3 个物品栏中身背的乐器（秒）。默认 30。设为 0 关闭。");
+                    "【악기】자신의 인벤토리 3칸에 악기를 소지하고 있는지 확인하는 간격(초). 기본값 30. 0으로 설정하면 비활성화.");
                 BugleExtraStamina = BindL(config, "乐队成员", "乐器-小号额外体力", 0.025f,
-                    "【乐器】每检测到时身上有 1 个小号 Bugle 增加的额外体力（0.025 = 2.5 点）。默认 0.025。");
+                    "【악기】확인할 때 트럼펫 Bugle을 1개 소지하고 있으면 얻는 추가 체력(0.025 = 2.5). 기본값 0.025.");
                 ScoutmasterExtraStamina = BindL(config, "乐队成员", "乐器-号角额外体力", 0.05f,
-                    "【乐器】每检测到时身上有 1 个童军领队的号角 Bugle_Scoutmaster Variant 增加的额外体力（0.05 = 5 点）。默认 0.05。");
+                    "【악기】확인할 때 정찰대장의 뿔피리 Bugle_Scoutmaster Variant를 1개 소지하고 있으면 얻는 추가 체력(0.05 = 5). 기본값 0.05.");
                 MagicExtraStamina = BindL(config, "乐队成员", "乐器-友谊喇叭额外体力", 0.05f,
-                    "【乐器】每检测到时身上有 1 个友谊喇叭 Bugle_Magic 增加的额外体力（0.05 = 5 点）。默认 0.05。");
+                    "【악기】확인할 때 우정의 뿔피리 Bugle_Magic를 1개 소지하고 있으면 얻는 추가 체력(0.05 = 5). 기본값 0.05.");
 
-                // ---------------- 演奏 ----------------
+                // ---------------- 공연 ----------------
                 BlowRadius = BindL(config, "乐队成员", "演奏-单次半径", 15f,
-                    "【演奏】单次吹响时作用半径（米，不含自身）。默认 15。");
+                    "【공연】악기를 한 번 불었을 때 효과가 적용되는 반경(미터, 자신 제외). 기본값 15.");
                 BlowExtraStamina = BindL(config, "乐队成员", "演奏-单次额外体力", 0.025f,
-                    "【演奏】每次吹响为半径内其他玩家增加的额外体力（0.025 = 2.5 点）。默认 0.025。设为 0 关闭。");
+                    "【공연】악기를 한 번 불 때 반경 안의 다른 플레이어에게 제공하는 추가 체력(0.025 = 2.5). 기본값 0.025. 0으로 설정하면 비활성화.");
                 BlowCooldown = BindL(config, "乐队成员", "演奏-冷却", 1f,
-                    "【演奏】小号单次吹响效果的冷却 / 去重窗口（秒）。默认 1。设为 0 关闭去重。");
+                    "【공연】트럼펫을 한 번 불었을 때 효과의 재사용 대기시간 및 중복 판정 방지 시간(초). 기본값 1. 0으로 설정하면 중복 판정을 방지하지 않는다.");
                 HornSelfExtraStamina = BindL(config, "乐队成员", "演奏-号角自身额外体力", 0.025f,
-                    "【演奏】吹响「童军领队的号角 Bugle_Scoutmaster Variant」时为自身增加的额外体力（0.025 = 2.5 点）。默认 0.025。设为 0 关闭。");
+                    "【공연】정찰대장의 뿔피리 Bugle_Scoutmaster Variant를 불었을 때 자신에게 제공하는 추가 체력(0.025 = 2.5). 기본값 0.025. 0으로 설정하면 비활성화.");
                 DrowsyEveryBlows = BindL(config, "乐队成员", "演奏-困倦每当吹响次数", 4,
-                    "【演奏】每累计吹响多少次（小号 / 号角 / 友谊喇叭合计）为自身施加一次困倦。默认 4。设为 0 关闭。");
+                    "【공연】트럼펫, 뿔피리, 우정의 뿔피리를 합산해 몇 번 불 때마다 자신에게 졸음을 적용할지 설정한다. 기본값 4. 0으로 설정하면 비활성화.");
                 DrowsyPerBlows = BindL(config, "乐队成员", "演奏-困倦量", 0.05f,
-                    "【演奏】每累计吹响「演奏-困倦每当吹响次数」次为自身增加的困倦（0.05 = 5 点）。默认 0.05。");
+                    "【공연】「공연-졸음 적용 횟수」만큼 악기를 불 때마다 자신에게 증가하는 졸음 수치(0.05 = 5). 기본값 0.05.");
 
-                // ---------------- 乐队 ----------------
+                // ---------------- 밴드 ----------------
                 GroupIntervalSeconds = BindL(config, "乐队成员", "乐队-间隔", 30f,
-                    "【乐队】每隔多少秒按附近其他乐队成员数量结算一次（秒）。默认 30。设为 0 关闭。");
+                    "【밴드】주변의 다른 밴드 구성원 수에 따라 효과를 계산하는 간격(초). 기본값 30. 0으로 설정하면 비활성화.");
                 GroupRadius = BindL(config, "乐队成员", "乐队-半径", 15f,
-                    "【乐队】扫描附近其他乐队成员的距离（米）。默认 15。");
+                    "【밴드】주변의 다른 밴드 구성원을 탐색하는 거리(미터). 기본값 15.");
                 GroupExtraStamina = BindL(config, "乐队成员", "乐队-额外体力", 0.05f,
-                    "【乐队】每有 1 名附近的其他乐队成员增加的额外体力（0.05 = 5 点）。默认 0.05。");
+                    "【밴드】주변에 다른 밴드 구성원이 1명 있을 때마다 증가하는 추가 체력(0.05 = 5). 기본값 0.05.");
                 GroupClearDrowsy = BindL(config, "乐队成员", "乐队-清除困倦", 0.30f,
-                    "【乐队】每有 1 名附近的其他乐队成员清除的困倦（0.30 = 30 点）。默认 0.30。");
+                    "【밴드】주변에 다른 밴드 구성원이 1명 있을 때마다 감소하는 졸음 수치(0.30 = 30). 기본값 0.30.");
                 GroupRadiusBonus = BindL(config, "乐队成员", "乐队-半径加成", 5f,
-                    "【乐队】每有 1 名附近的其他乐队成员为【演奏】半径增加的米数。默认 5。");
+                    "【밴드】주변에 다른 밴드 구성원이 1명 있을 때마다 【공연】의 효과 반경에 추가되는 거리(미터). 기본값 5.");
                 GroupRadiusBonusCap = BindL(config, "乐队成员", "乐队-半径加成上限", 20f,
-                    "【乐队】【演奏】半径加成的上限（米）。默认 20。");
+                    "【밴드】의 【공연】 효과 반경에 추가할 수 있는 최대 거리(미터). 기본값 20.");
 
-                // ---------------- 转职（补充效果） ----------------
+                // ---------------- 밴드 합류(추가 효과) ----------------
                 TransferEnabled = BindL(config, "乐队成员", "转职-启用", true,
-                    "是否启用【乐队】的补充效果「长期在乐队成员身边身背乐器的玩家有概率转职为乐队成员」。");
+                    "【밴드】의 추가 효과인 「밴드 구성원 곁에서 악기를 소지하고 오래 머무른 플레이어가 일정 확률로 밴드에 합류하는 기능」의 활성화 여부.");
                 TransferItems = BindL(config, "乐队成员", "转职-物品",
                     "Bugle,Bugle_Scoutmaster Variant,Bugle_Magic",
-                    "【乐队】触发转职判定所需的「乐器」预制体名（英文逗号分隔）：\n" +
-                    "玩家 3 个物品栏中至少有 1 格是其中任意一件，才算满足条件。\n" +
-                    "默认小号 Bugle、童军领队的号角 Bugle_Scoutmaster Variant、友谊喇叭 Bugle_Magic。");
+                    "【밴드】합류 판정에 필요한 악기의 프리팹 이름(쉼표로 구분).\n" +
+                    "플레이어의 인벤토리 3칸 중 최소 1칸에 목록에 포함된 악기가 있어야 조건을 충족한다.\n" +
+                    "기본값은 트럼펫 Bugle, 정찰대장의 뿔피리 Bugle_Scoutmaster Variant, 우정의 뿔피리 Bugle_Magic이다.");
                 TransferRadius = BindL(config, "乐队成员", "转职-半径", 5f,
-                    "【乐队】判定「附近存在乐队成员」的距离（米）。默认 5。");
+                    "【밴드】주변에 밴드 구성원이 있는지 판정하는 거리(미터). 기본값 5.");
                 TransferIntervalSeconds = BindL(config, "乐队成员", "转职-检测间隔", 30f,
-                    "【乐队】补充效果的检测间隔（秒）。默认 30。设为 0 关闭本效果。");
+                    "【밴드】추가 효과의 조건을 확인하는 간격(초). 기본값 30. 0으로 설정하면 이 효과가 비활성화된다.");
                 TransferStreakRequired = BindL(config, "乐队成员", "转职-连续次数", 2,
-                    "【乐队】连续检测到多少次满足条件后才进入「概率转职判定」。\n" +
-                    "默认 2（即需连续满足约 2 × 转职-检测间隔 秒），未连续满足时不做任何判定，以节省性能。");
+                    "【밴드】조건을 연속으로 몇 번 충족해야 확률에 따른 합류 판정을 시작할지 설정한다.\n" +
+                    "기본값 2(즉, 약 「합류-확인 간격 × 2」초 동안 연속으로 조건을 충족해야 한다). 조건을 연속으로 충족하지 못하면 성능 절약을 위해 합류 판정을 하지 않는다.");
                 TransferChance = BindL(config, "乐队成员", "转职-概率", 0.10f,
-                    "【乐队】满足条件后每「转职-检测间隔」秒判定一次、立即转职为乐队成员的概率（0.10 = 10%）。默认 0.10。\n" +
-                    "该转职由被动效果触发，不消耗也不受「转职-次数」限制，并会绕过「最大人数」限制。");
+                    "【밴드】조건을 충족한 뒤 「합류-확인 간격」마다 밴드에 즉시 합류할 확률(0.10 = 10%). 기본값 0.10.\n" +
+                    "이 합류는 패시브 효과로 발동하므로 합류 횟수 제한을 소모하거나 영향을 받지 않으며, 최대 인원수 제한도 무시한다.");
 
-                // ---------------- 体弱 ----------------
+                // ---------------- 허약함 ----------------
                 FrailInitCurse = BindL(config, "乐队成员", "体弱-初始诅咒", 0.20f,
-                    "【体弱】开局初始自带的诅咒值（0.20 = 20 点）。默认 0.20。设为 0 关闭。\n" +
-                    "与领袖「宿命」等初始诅咒同套机制（绝对赋值 + 反复校正），中途加入者复活到位后幂等补齐。");
+                    "【허약함】게임 시작 시 보유하는 초기 저주 수치(0.20 = 20). 기본값 0.20. 0으로 설정하면 비활성화.\n" +
+                    "리더의 「운명」 등 초기 저주와 동일한 방식으로 적용된다(절대값 지정 후 반복 보정). 게임 도중 참가한 플레이어도 부활이 완료된 뒤 중복 적용 없이 초기 저주를 보정한다.");
             }
         }
 
@@ -2486,131 +2677,134 @@ DrowsyClearAmount = BindL(config, "先驱", "高代谢-加速后清除困倦", 0
             public ConfigEntry<bool> SealReleaseEnabled { get; private set; }
             public ConfigEntry<float> SealReleaseExtraStamina { get; private set; }
 
-            public void Initialize(ConfigFile config)
+                        public void Initialize(ConfigFile config)
             {
-                // ---------------- 基础 ----------------
+                // ---------------- 기본 설정 ----------------
                 Enabled = BindL(config, "残魂", "启用职业", true,
-                    "是否启用「领队·迈尔斯残魂」职业。");
+                    "「정찰대장의 영혼」 직업의 활성화 여부.");
                 MaxPlayers = BindL(config, "残魂", "最大人数", 1,
-                    "本局最多分配多少名迈尔斯残魂。0 = 不限制。默认 1。");
+                    "한 게임에 배정할 수 있는 정찰대장의 영혼 최대 인원수. 0 = 제한 없음. 기본값 1.");
                 MinPlayers = BindL(config, "残魂", "最小人数", 0,
-                    "本局至少分配多少名迈尔斯残魂（用于随机分配时优先补齐）。默认 0。");
+                    "무작위 배정 시 우선 배정할 정찰대장의 영혼 최소 인원수. 기본값 0.");
                 Weight = BindL(config, "残魂", "抽取权重", 5,
-                    "随机分配时「迈尔斯残魂」被抽中的权重。默认 5。");
+                    "무작위 직업 배정 시 정찰대장의 영혼이 선택될 가중치. 기본값 5.");
 
-                // ---------------- 受诅残魂 ----------------
+                // ---------------- 저주받은 영혼 ----------------
                 InitCurse = BindL(config, "残魂", "受诅残魂-初始诅咒", 0.15f,
-                    "【受诅残魂】开局初始自带的诅咒值（0.15 = 15 点）。默认 0.15。设为 0 关闭。\n" +
-                    "与领袖「宿命」等初始诅咒同套机制（绝对赋值 + 反复校正），中途加入者复活到位后幂等补齐。");
+                    "【저주받은 영혼】게임 시작 시 보유하는 초기 저주 수치(0.15 = 15). 기본값 0.15. 0으로 설정하면 비활성화.\n" +
+                    "리더의 「운명」 등 초기 저주와 동일한 방식으로 적용된다(절대값 지정 후 반복 보정). 게임 도중 참가한 플레이어도 부활이 완료된 뒤 중복 적용 없이 초기 저주를 보정한다.");
                 CurseProtectEnabled = BindL(config, "残魂", "受诅残魂-保护启用", true,
-                    "【受诅残魂】是否启用诅咒保护：除「自身职业效果」与「法师·魔法卷轴·净化」以外，\n" +
-                    "任何方式降低自身诅咒都会被强制恢复到「最新记录值」。默认 true。");
+                    "【저주받은 영혼】저주 보호 기능의 활성화 여부. 자신의 직업 효과와 「마법사 - 마법 두루마리 - 정화」를 제외하고,\n" +
+                    "어떤 방법으로든 자신의 저주가 감소하면 가장 최근에 기록된 저주 수치로 강제로 복구한다. 기본값 true.");
                 CurseCheckInterval = BindL(config, "残魂", "受诅残魂-检测间隔", 1f,
-                    "【受诅残魂】每隔多少秒检测一次自身诅咒是否被外部降低（秒）。默认 1。");
+                    "【저주받은 영혼】외부 효과로 자신의 저주가 감소했는지 확인하는 간격(초). 기본값 1.");
                 PandoraImmune = BindL(config, "残魂", "受诅残魂-免疫潘多拉", true,
-                    "【受诅残魂】是否免疫潘多拉之子的【潘多拉】效果（不被施加潘多拉魔盒）。默认 true。\n" +
-                    "与圣人【超然物外】共用潘多拉入口守卫。");
+                    "【저주받은 영혼】판도라의 자식의 「판도라」 효과에 면역이 되는지 설정한다(판도라의 상자가 적용되지 않음). 기본값 true.\n" +
+                    "성자의 「초연」 효과와 동일한 판도라 적용 방지 기능을 사용한다.");
                 BeachOnly = BindL(config, "残魂", "受诅残魂-仅海滩可成为", true,
-                    "【受诅残魂】是否限制「只有第一关海滩（Shore 生物群系）才能成为本职业」：\n" +
-                    "点燃海滩篝火进入第二关（雨林 / 森蕈等）之后，**新的中途加入玩家**与**在场玩家转职**都无法再成为残魂\n" +
-                    "（已经分配到的残魂不受影响，只是不再新增）。默认 true。");
+                    "【저주받은 영혼】첫 번째 지역인 해안(Shore 생물군계)에서만 이 직업을 얻을 수 있도록 제한할지 설정한다.\n" +
+                    "해안 모닥불에 불을 붙여 두 번째 지역(열대우림 / 버섯 숲 등)으로 이동한 뒤에는 새로운 중도 참가자와 현재 플레이어의 직업 변경 모두 정찰대장의 영혼으로 변경할 수 없다.\n" +
+                    "이미 이 직업으로 배정된 플레이어는 영향을 받지 않으며, 추가 배정만 제한된다. 기본값 true.");
 
-                // ---------------- 众魂阻挠 ----------------
+                // ---------------- 영혼의 방해 ----------------
                 CursePerLevel = BindL(config, "残魂", "众魂阻挠-每层诅咒", 0.05f,
-                    "【众魂阻挠】每次进入新关卡时自身增加的诅咒（0.05 = 5 点）。默认 0.05。\n" +
-                    "进入「顶峰（Peak 生物群系）」与「天底（Void 生物群系）」时不再增加。");
+                    "【영혼의 방해】새 지역에 진입할 때마다 자신에게 추가되는 저주(0.05 = 5). 기본값 0.05.\n" +
+                    "정상(Peak 생물군계)과 나디르(Void 생물군계)에 진입할 때는 저주가 추가되지 않는다.");
                 GemUsesPerScoutmaster = BindL(config, "残魂", "众魂阻挠-触发次数", 13,
-                    "【众魂阻挠】每累计使用多少次童军宝石道具（毅力 / 进取 / 盛情 / 野心合计），\n" +
-                    "在自身半径外生成 1 名童军领队。默认 13。设为 0 关闭。");
+                    "【영혼의 방해】정찰 보석 아이템(끈기 / 진취 / 환대 / 야망)을 누적 몇 회 사용하면 자신의 반경 바깥에 정찰대장 1명이 생성되는지 설정한다.\n" +
+                    "기본값 13. 0으로 설정하면 비활성화.");
                 ScoutmasterSpawnDistance = BindL(config, "残魂", "众魂阻挠-生成距离", 30f,
-                    "【众魂阻挠】童军领队的生成距离：在自身「该距离之外」随机方向生成（米）。默认 30。");
+                    "【영혼의 방해】정찰대장이 생성되는 거리. 자신을 기준으로 지정된 거리 바깥의 무작위 방향에 생성된다(미터). 기본값 30.");
                 ScoutmasterChaseTime = BindL(config, "残魂", "众魂阻挠-追击时间", 30f,
-                    "【众魂阻挠】童军领队生成后强制追击的时间（秒），超时后恢复原版 AI。默认 30。");
+                    "【영혼의 방해】정찰대장이 생성된 뒤 강제로 추격하는 시간(초). 시간이 지나면 기본 AI로 돌아간다. 기본값 30.");
 
-                // ---------------- 封印之力 ----------------
+                // ---------------- 봉인의 힘 ----------------
                 SealEnabled = BindL(config, "残魂", "封印之力-启用", true,
-                    "【封印之力】总开关。开启后除「特殊物品」外的任何物品被拾取都会直接消失。默认 true。");
+                    "【봉인의 힘】전체 기능 활성화 여부. 활성화하면 「특수 아이템」을 제외한 모든 아이템은 주울 때 즉시 사라진다. 기본값 true.");
                 SpecialItems = BindL(config, "残魂", "封印之力-特殊物品",
                     "Mushroom Glow,Flare,Amulet_Healing,Amulet_SuperJump,Amulet_Clone,Amulet_InfiniteStamina,ScoutsHonor,Strange Gem,Backpack,Fannypack",
-                    "【封印之力】特殊物品白名单（英文逗号分隔的预制体名）：这些物品仍可正常拾取。\n" +
-                    "默认 = 诡异菇、信号棒、童军的毅力 / 进取 / 盛情 / 野心 / 荣耀、奇怪水晶、背包、滑稽背包。");
+                    "【봉인의 힘】특수 아이템 허용 목록(쉼표로 구분한 프리팹 이름). 목록에 포함된 아이템은 정상적으로 획득할 수 있다.\n" +
+                    "기본값 = 수상한 버섯, 신호탄, 정찰대장의 끈기 / 진취 / 환대 / 야망 / 명예, 이상한 수정, 배낭, 허리 가방.");
                 RemoteGemPetrifyThreshold = BindL(config, "残魂", "封印之力-客机判定阈值", 2.5f,
-                    "【封印之力】客机玩家「使用童军宝石道具」的判定阈值（点）。\n" +
-                    "原因：童军宝石的直接使用是使用者客户端的**本地动作**、不广播 RPC，主机无法直接感知。\n" +
-                    "因此对客机改用启发式：玩家**手执童军宝石道具**（`CharacterData.currentItem`）时，\n" +
-                    "其石化值**一次性增加 ≥ 本阈值**即视为「使用了一次该宝石」。默认 2.5：\n" +
-                    "熔炉 / 雾沼特殊石头每接触一次恰好 +2.5（不触发），而宝石每次使用的石化增量大于 2.5（触发）。\n" +
-                    "设为 0 或负数关闭该客机判定通道（此时客机使用宝石将不被感知）。");
+                    "【봉인의 힘】클라이언트 플레이어가 「정찰 보석 아이템을 사용했다」고 판정하기 위한 기준값(점수).\n" +
+                    "정찰 보석의 직접 사용은 사용자의 클라이언트에서만 처리되는 로컬 동작이며 RPC를 전송하지 않으므로 호스트가 직접 감지할 수 없다.\n" +
+                    "따라서 클라이언트 플레이어는 정찰 보석을 손에 든 상태(CharacterData.currentItem)에서 석화 수치가 한 번에 이 기준값 이상 증가하면 보석을 사용한 것으로 간주한다. 기본값 2.5.\n" +
+                    "용광로 / 안개 늪의 특수 바위는 접촉할 때마다 정확히 2.5 증가하므로 발동하지 않고, 보석 사용 시에는 2.5보다 큰 석화 증가가 발생하므로 발동한다.\n" +
+                    "0 또는 음수로 설정하면 클라이언트 판정 기능이 비활성화된다(클라이언트의 보석 사용을 감지하지 못함).");
                 RemoteGemCheckInterval = BindL(config, "残魂", "封印之力-客机判定间隔", 0.5f,
-                    "【封印之力】客机「手执宝石 + 石化增加」启发式判定的轮询间隔（秒）。默认 0.5。");
+                    "【봉인의 힘】클라이언트의 「보석을 손에 든 상태 + 석화 증가」 조건을 확인하는 간격(초). 기본값 0.5.");
                 RemoteGemUseCooldown = BindL(config, "残魂", "封印之力-客机判定冷却", 1.5f,
-                    "【封印之力】未安装主模组或新版附属模组的客机，四种童军宝石效果的触发冷却（秒）。\n" +
-                    "同一玩家的**同一件**宝石在冷却内使用不会触发对应职业效果（含减石化等），\n" +
-                    "可靠 RPC、喂食与石化启发式统一经过该限制；换用另一件宝石不受影响。默认 1.5。");
+                    "【봉인의 힘】메인 모드 또는 최신 보조 모드가 설치되지 않은 클라이언트에서 네 가지 정찰 보석 효과가 발동하는 재사용 대기시간(초).\n" +
+                    "같은 플레이어가 같은 보석을 대기시간 안에 다시 사용하면 석화 감소 등을 포함한 해당 직업 효과가 발동하지 않는다.\n" +
+                    "정상적인 RPC, 먹이기, 석화 변화 추정 판정 모두 이 제한을 적용한다. 다른 보석으로 바꾸어 사용하면 영향을 받지 않는다. 기본값 1.5.");
+
                 HealingPetrify = BindL(config, "残魂", "毅力-石化", 0.10f,
-                    "【童军的毅力 Amulet_Healing】每次使用后立即降低的石化（0.10 = 10 点）。默认 0.10。");
+                    "【정찰대장의 끈기 Amulet_Healing】사용할 때마다 즉시 감소하는 석화 수치(0.10 = 10). 기본값 0.10.");
                 HealingHunger = BindL(config, "残魂", "毅力-饥饿", 0.10f,
-                    "【童军的毅力】每次使用后立即降低的饥饿（0.10 = 10 点）。默认 0.10。");
+                    "【정찰대장의 끈기】사용할 때마다 즉시 감소하는 허기 수치(0.10 = 10). 기본값 0.10.");
                 HealingFirstCurse = BindL(config, "残魂", "毅力-首拾诅咒", 0.05f,
-                    "【童军的毅力】本局第一次拾取时降低的诅咒（0.05 = 5 点）。默认 0.05。");
+                    "【정찰대장의 끈기】이번 게임에서 처음 획득했을 때 감소하는 저주 수치(0.05 = 5). 기본값 0.05.");
+
                 SuperJumpPetrify = BindL(config, "残魂", "进取-石化", 0.05f,
-                    "【童军的进取 Amulet_SuperJump】每次使用后立即降低的石化（0.05 = 5 点）。默认 0.05。");
+                    "【정찰대장의 진취 Amulet_SuperJump】사용할 때마다 즉시 감소하는 석화 수치(0.05 = 5). 기본값 0.05.");
                 SuperJumpHunger = BindL(config, "残魂", "进取-饥饿", 0.05f,
-                    "【童军的进取】每次使用后立即降低的饥饿（0.05 = 5 点）。默认 0.05。");
+                    "【정찰대장의 진취】사용할 때마다 즉시 감소하는 허기 수치(0.05 = 5). 기본값 0.05.");
                 SuperJumpExtraStamina = BindL(config, "残魂", "进取-额外体力", 0.05f,
-                    "【童军的进取】每次使用后立即增加的额外体力（0.05 = 5 点）。默认 0.05。设为 0 关闭。");
+                    "【정찰대장의 진취】사용할 때마다 즉시 증가하는 추가 체력(0.05 = 5). 기본값 0.05. 0으로 설정하면 비활성화.");
                 SuperJumpFirstCurse = BindL(config, "残魂", "进取-首拾诅咒", 0.05f,
-                    "【童军的进取】本局第一次拾取时降低的诅咒（0.05 = 5 点）。默认 0.05。");
+                    "【정찰대장의 진취】이번 게임에서 처음 획득했을 때 감소하는 저주 수치(0.05 = 5). 기본값 0.05.");
+
                 ClonePetrify = BindL(config, "残魂", "盛情-石化", 0.20f,
-                    "【童军的盛情 Amulet_Clone】每次「使用且成功复制了物品」后立即降低的石化（0.20 = 20 点）。默认 0.20。");
+                    "【정찰대장의 환대 Amulet_Clone】사용하여 아이템 복사에 성공했을 때 즉시 감소하는 석화 수치(0.20 = 20). 기본값 0.20.");
                 CloneHunger = BindL(config, "残魂", "盛情-饥饿", 0.10f,
-                    "【童军的盛情】每次「使用且成功复制了物品」后立即降低的饥饿（0.10 = 10 点）。默认 0.10。");
+                    "【정찰대장의 환대】아이템 복사에 성공했을 때 즉시 감소하는 허기 수치(0.10 = 10). 기본값 0.10.");
                 CloneExtraStamina = BindL(config, "残魂", "盛情-额外体力", 0.20f,
-                    "【童军的盛情】每次「使用且成功复制了物品」后立即增加的额外体力（0.20 = 20 点）。默认 0.20。设为 0 关闭。");
+                    "【정찰대장의 환대】아이템 복사에 성공했을 때 즉시 증가하는 추가 체력(0.20 = 20). 기본값 0.20. 0으로 설정하면 비활성화.");
                 CloneFirstCurse = BindL(config, "残魂", "盛情-首拾诅咒", 0.05f,
-                    "【童军的盛情】本局第一次拾取时降低的诅咒（0.05 = 5 点）。默认 0.05。");
+                    "【정찰대장의 환대】이번 게임에서 처음 획득했을 때 감소하는 저주 수치(0.05 = 5). 기본값 0.05.");
+
                 AmbitionPetrify = BindL(config, "残魂", "野心-石化", 0.25f,
-                    "【童军的野心 Amulet_InfiniteStamina】每次使用后立即降低的石化（0.25 = 25 点）。默认 0.25。");
+                    "【정찰대장의 야망 Amulet_InfiniteStamina】사용할 때마다 즉시 감소하는 석화 수치(0.25 = 25). 기본값 0.25.");
                 AmbitionHunger = BindL(config, "残魂", "野心-饥饿", 0.10f,
-                    "【童军的野心】每次使用后立即降低的饥饿（0.10 = 10 点）。默认 0.10。");
+                    "【정찰대장의 야망】사용할 때마다 즉시 감소하는 허기 수치(0.10 = 10). 기본값 0.10.");
                 AmbitionExtraStamina = BindL(config, "残魂", "野心-额外体力", 0.25f,
-                    "【童军的野心】每次使用后立即增加的额外体力（0.25 = 25 点）。默认 0.25。");
+                    "【정찰대장의 야망】사용할 때마다 즉시 증가하는 추가 체력(0.25 = 25). 기본값 0.25.");
                 AmbitionFirstCurse = BindL(config, "残魂", "野心-首拾诅咒", 0.05f,
-                    "【童军的野心】本局第一次拾取时降低的诅咒（0.05 = 5 点）。默认 0.05。");
+                    "【정찰대장의 야망】이번 게임에서 처음 획득했을 때 감소하는 저주 수치(0.05 = 5). 기본값 0.05.");
+
                 PowerCurse = BindL(config, "残魂", "童军力量-诅咒", 0.10f,
-                    "【童军的力量】四种童军宝石道具都拾取过后，额外降低的诅咒（0.10 = 10 点），\n" +
-                    "并清除「诅咒以外」的所有负面状态（包括石化）。默认 0.10。");
+                    "【정찰대장의 힘】네 종류의 정찰 보석 아이템을 모두 획득한 뒤 추가로 감소하는 저주 수치(0.10 = 10).\n" +
+                    "저주를 제외한 모든 부정적인 상태이상도 함께 제거한다(석화 포함). 기본값 0.10.");
 
-                // ---------------- 零号守则 ----------------
+                // ---------------- 규칙 제로 ----------------
                 RuleZeroHealAssist = BindL(config, "残魂", "零号守则-毅力助人", true,
-                    "【零号守则】**把童军的毅力喂给「昏迷（倒地未死亡）」的其他玩家**时：\n" +
-                    "本次使用给自身追加的石化**等量清除**（净变化为 0），且该次使用不计入【众魂阻挠】的次数累计。\n" +
-                    "注意区分三种情形（只有毅力分情形）：自用 = 封印之力（−10 石化 / −10 饥饿）；\n" +
-                    "喂给未昏迷的其他玩家 = 无任何职业效果（原版涨多少石化就是多少，仍计入次数）；喂给昏迷玩家 = 本项。默认 true。");
+                    "【규칙 제로】정찰대장의 끈기를 「기절 상태(쓰러졌지만 사망하지 않은 상태)」인 다른 플레이어에게 먹였을 때:\n" +
+                    "이번 사용으로 자신에게 추가된 석화를 동일한 양만큼 제거하여 석화의 최종 변화량을 0으로 만든다. 또한 이번 사용은 【영혼의 방해】 누적 횟수에 포함되지 않는다.\n" +
+                    "세 가지 상황을 구분해야 한다(끈기만 해당): 자신에게 사용 = 봉인의 힘 효과(석화 -10 / 허기 -10);\n" +
+                    "기절하지 않은 다른 플레이어에게 먹임 = 직업 효과 없음(기본 게임에서 증가하는 석화가 그대로 적용되며 사용 횟수에도 포함됨); 기절한 플레이어에게 먹임 = 이 설정의 효과. 기본값 true.");
                 RuleZeroHealAssistExtraStamina = BindL(config, "残魂", "零号守则-额外体力", 0.30f,
-                    "【零号守则】把毅力喂给「昏迷（倒地未死亡）」玩家时，除了等量清除本次追加的石化，\n" +
-                    "还为自己增加的额外体力（0.30 = 30 点）。默认 0.30。设为 0 关闭。");
+                    "【규칙 제로】정찰대장의 끈기를 「기절 상태(쓰러졌지만 사망하지 않은 상태)」인 플레이어에게 먹였을 때, 이번 사용으로 추가된 석화를 동일한 양만큼 제거하는 것 외에 자신에게 제공하는 추가 체력(0.30 = 30). 기본값 0.30. 0으로 설정하면 비활성화.");
                 RuleZeroInvincibleItem = BindL(config, "残魂", "零号守则-无敌物品", "FortifiedMilk",
-                    "【零号守则】有人进入昏迷时为自己施加的无敌效果物品（默认奶白金 FortifiedMilk）。\n" +
-                    "留空则不施加无敌效果（仅传送）。");
+                    "【규칙 제로】다른 플레이어가 기절 상태에 빠졌을 때 자신에게 적용하는 무적 효과 아이템(기본값 FortifiedMilk).\n" +
+                    "비워 두면 무적 효과를 적용하지 않고 순간이동만 수행한다.");
                 RuleZeroTeleportCooldown = BindL(config, "残魂", "零号守则-传送冷却", 10f,
-                    "【零号守则】「昏迷 → 无敌 + 传送到昏迷者处」的触发冷却（秒）。默认 10。设为 0 关闭冷却。");
+                    "【규칙 제로】「플레이어 기절 → 무적 효과 적용 + 기절한 플레이어에게 순간이동」이 발동하는 재사용 대기시간(초). 기본값 10. 0으로 설정하면 대기시간이 비활성화된다.");
                 RuleZeroDeathInjury = BindL(config, "残魂", "零号守则-死亡损伤", 0.10f,
-                    "【零号守则】每有 1 名玩家死亡时，自身增加的损伤（0.10 = 10 点）。默认 0.10。");
+                    "【규칙 제로】플레이어가 1명 사망할 때마다 자신에게 증가하는 부상 수치(0.10 = 10). 기본값 0.10.");
                 RuleZeroNearbyInterval = BindL(config, "残魂", "零号守则-附近玩家-间隔", 30f,
-                    "【零号守则】每隔多少秒检测一次自身周围「半径」内的人数（秒）。默认 30。设为 0 关闭。");
+                    "【규칙 제로】자신을 중심으로 지정된 반경 안에 있는 플레이어 수를 확인하는 간격(초). 기본값 30. 0으로 설정하면 비활성화.");
                 RuleZeroNearbyRadius = BindL(config, "残魂", "零号守则-附近玩家-半径", 30f,
-                    "【零号守则】上述检测的半径（米）。默认 30。");
+                    "【규칙 제로】주변 플레이어 수를 확인하는 반경(미터). 기본값 30.");
                 RuleZeroNearbyStamina = BindL(config, "残魂", "零号守则-附近玩家-额外体力", 0.05f,
-                    "【零号守则】检测半径内**每有一名玩家**（**不包括自己**）为自身增加的额外体力（0.05 = 5 点）。默认 0.05。\n" +
-                    "例：半径内有 4 人 → 一次 +0.20（20 点）。");
+                    "【규칙 제로】판정 반경 안에 있는 플레이어가 1명 늘어날 때마다 자신에게 증가하는 추가 체력(자신 제외, 0.05 = 5). 기본값 0.05.\n" +
+                    "예: 반경 안에 다른 플레이어가 4명 있으면 한 번에 +0.20(20)을 얻는다.");
 
-                // ---------------- 封印解放 ----------------
+                // ---------------- 봉인 해제 ----------------
                 SealReleaseEnabled = BindL(config, "残魂", "封印解放-启用", true,
-                    "【封印解放】是否启用：在天底解放童军领队的灵魂后，清除在场所有玩家的全部负面状态\n" +
-                    "（含诅咒与石化）并增加额外体力。默认 true。");
+                    "【봉인 해제】나디르에서 정찰대장의 영혼을 해방했을 때 현재 게임에 있는 모든 플레이어의 부정적인 상태이상을 제거하고,\n" +
+                    "저주와 석화를 포함한 모든 상태이상을 해제한 뒤 추가 체력을 제공하는 기능의 활성화 여부. 기본값 true.");
                 SealReleaseExtraStamina = BindL(config, "残魂", "封印解放-额外体力", 1f,
-                    "【封印解放】解放时给予在场每名玩家的额外体力（1 = 100 点）。默认 1。");
+                    "【봉인 해제】해방 시 현재 게임에 있는 각 플레이어에게 제공하는 추가 체력(1 = 100). 기본값 1.");
             }
         }
 
@@ -2673,123 +2867,167 @@ DrowsyClearAmount = BindL(config, "先驱", "高代谢-加速后清除困倦", 0
             public ConfigEntry<bool> ToxinEnabled { get; private set; }
             public ConfigEntry<float> ToxinCurse { get; private set; }
 
-            public void Initialize(ConfigFile config)
-            {
-                // ---------------- 基础 ----------------
-                Enabled = BindL(config, "区", "启用职业", true,
-                    "是否启用「区」职业。");
-                MaxPlayers = BindL(config, "区", "最大人数", 4,
-                    "本局最多分配多少名区。0 = 不限制。默认 4。\n" +
-                    "【好多区】按「自身半径内（见『好多区-阈值半径』）区的存活人数（**含自己**）」（≥3 / ≥4）结算加成，\n" +
-                    "且【区块链】会把孢子过量的玩家强制转职成区，需要邻近能凑出多名区，故默认给到 4。");
-                MinPlayers = BindL(config, "区", "最小人数", 0,
-                    "本局至少分配多少名区（用于随机分配时优先补齐）。默认 0。");
-                Weight = BindL(config, "区", "抽取权重", 5,
-                    "随机分配时「区」被抽中的权重。默认 5。");
+            
+public void Initialize(ConfigFile config)
+{
+    // ---------------- 기본 설정 ----------------
+    Enabled = BindL(config, "区", "启用职业", true,
+        "감염자 직업의 활성화 여부.");
 
-                // ---------------- 【！？区区？！】攀爬湿滑 ----------------
-                ClimbEnabled = BindL(config, "区", "攀爬-启用", true,
-                    "【！？区区？！】是否启用「攀爬时固定有雨林下雨湿滑」效果。默认 true。\n" +
-                    "原版「攀爬速度」与「攀爬体力消耗倍率」都在**攀爬者自己的客户端**上结算（`data.climbMod` 不网络同步、\n" +
-                    "每帧被属主按本机射线覆盖），主机**无法改写** → 「速度减慢」**已放弃实现**。\n" +
-                    "现改为「周期性强制脱手」（见下两项），由「必须重新抓墙、把同一段高度再爬一次」等效实现「体力消耗增加」。");
-                ClimbInterval = BindL(config, "区", "攀爬-间隔", 0.5f,
-                    "【！？区区？！】攀爬期间，每隔多少秒强制中断一次攀爬（秒）。默认 0.5。设为 0 或负数关闭。\n" +
-                    "中断后角色会脱手（掉落 / 需重新抓墙恢复攀爬），从而**等效额外消耗体力**。\n" +
-                    "计时只在「正在攀爬」时累计：一旦被中断（`isClimbing` 变假）即清零，故不会在脱手后空转，\n" +
-                    "而是等玩家重新抓墙并再爬满该间隔后才会再次触发。");
-                ClimbIgnoreAids = BindL(config, "区", "攀爬-忽略攀爬物", true,
-                    "【！？区区？！】攀爬时若**借助已放置/已挂载的攀爬物**（藤蔓 / 绳索 / 反重绳索 / 锁链 / 岩钉），是否**不触发**强制脱手。默认 true。\n" +
-                    "true = 只有**自然岩壁**（原版 `isClimbing`）才会「湿滑」脱手；\n" +
-                    "      借助上述攀爬物（绳索 / 反重绳索 / 锁链 → `isRopeClimbing`；藤蔓 → `isVineClimbing`；\n" +
-                    "      岩钉锤入后变成的攀爬钉 / 镐 → 悬挂在 `ClimbHandle`）时**不脱手**。\n" +
-                    "false = 任何攀爬（自然岩壁 / 绳索 / 藤蔓）都会脱手。");
+    MaxPlayers = BindL(config, "区", "最大人数", 4,
+        "이번 게임에서 감염자를 최대 몇 명까지 배정할지 설정합니다. 0 = 제한 없음. 기본값 4.\n" +
+        "【감염자의 무리】는 자신의 반경 내 생존한 감염자 수(자신 포함)에 따라 효과가 강화됩니다.\n" +
+        "또한 【블록체인】으로 포자가 과도하게 쌓인 플레이어를 감염자로 강제 전환하므로,\n" +
+        "주변에 여러 감염자가 모일 수 있도록 기본값을 4명으로 설정합니다.");
 
-                // ---------------- 【！？区区？！】死亡产虫 ----------------
-                DeathWormEnabled = BindL(config, "区", "死亡生成虫儿-启用", true,
-                    "【！？区区？！】区真正死亡时，是否在尸体处生成一只**烤熟的**早起虫儿。默认 true。");
+    MinPlayers = BindL(config, "区", "最小人数", 0,
+        "무작위 직업 배정 시 감염자를 최소 몇 명까지 우선 배정할지 설정합니다. 기본값 0.");
 
-                // ---------------- 【分解者】 ----------------
-                DecomposerEnabled = BindL(config, "区", "分解者-启用", true,
-                    "【分解者】是否启用：拾取下方物品池中的物品时，物品直接消失并使自身饥饿下降。默认 true。");
-                DecomposerHunger = BindL(config, "区", "分解者-饥饿", 0.05f,
-                    "【分解者】每次触发时自身**减少**的饥饿（0.05 = 5 点，负向下发）。默认 0.05。");
-                DecomposerItems = BindL(config, "区", "分解者-物品池",
-                    "Berrynana Peel Pink Variant,Berrynana Peel Blue Variant,Berrynana Peel Brown Variant," +
-                    "Berrynana Peel Yellow,FireWood,Torch,Mushroom Lace Poison,Mushroom Cluster Poison," +
-                    "Mushroom Normie Poison,BounceShroom,ShelfShroom,CloudFungus,WarpFungus,HealingPuffShroom," +
-                    "CactusBall,MagicBean,Guidebook,GuidebookPageScroll Variant,GuidebookPage," +
-                    "BookOfBones",
-                    "【分解者】会把拾取物直接分解掉的物品清单（英文逗号分隔的预制体名）。默认 = \n" +
-                    "四种香蕉皮、木棍、火把、三种有毒蘑菇（喇叭菇 / 银针菇 / 馒头菇的有毒变种）、\n" +
-                    "弹力菇、踏板菇、云雾菇、曲迁菇、灵药菇、仙人球、魔豆、旅行指南、卷轴、骸骨之书。\n" +
-                    "⚠ 撕下的书页（含卷轴使用后生成的纸页）**不需要**写进本清单：它们的预制体名统一以\n" +
-                    "`GuidebookPage` 开头（实测为 `GuidebookPage_0_Intro` / `GuidebookPage_3_Revival` /\n" +
-                    "`GuidebookPage_10_Sleepy` / `GuidebookPage_7_BurningSun` …，各版本的编号与名称会变），\n" +
-                    "代码里按该前缀统一命中，因此本清单里的 `GuidebookPage` / `GuidebookPageScroll Variant` 仅为\n" +
-                    "文档说明用途。写错或未实装的名称会被自动跳过。");
+    Weight = BindL(config, "区", "抽取权重", 5,
+        "무작위 직업 배정에서 감염자가 선택될 확률 가중치입니다. 기본값 5.");
 
-                // ---------------- 【区块链】 ----------------
-                BlockchainEnabled = BindL(config, "区", "区块链-启用", true,
-                    "【区块链】是否启用。默认 true。");
-                BlockchainInterval = BindL(config, "区", "区块链-间隔", 7f,
-                    "【区块链】每隔多少秒结算一次「自身清除孢子 + 半径内其他玩家增加孢子 + 传染判定」（秒）。默认 7。");
-                BlockchainSelfSporeClear = BindL(config, "区", "区块链-自身清除孢子", 1f,
-                    "【区块链】每次结算为**自身**清除的孢子量（1 = 100 点，足以清空）。默认 1。设为 0 关闭。");
-                BlockchainAllySpore = BindL(config, "区", "区块链-同伴孢子", 0.025f,
-                    "【区块链】每次结算为半径内「除区以外」的所有玩家增加的孢子（0.025 = 2.5 点）。默认 0.025。\n" +
-                    "**多名区不叠加**：只要玩家 10 米内有任意存活区就加一次，而不是按区数量反复叠加。");
-                BlockchainRadius = BindL(config, "区", "区块链-作用半径", 10f,
-                    "【区块链】作用半径（米）：半径内的其他玩家获得孢子，半径内孢子过量的玩家会被强制转职成区。默认 10。");
-                BlockchainFeedSpore = BindL(config, "区", "区块链-喂食孢子", 0.15f,
-                    "【区块链】区每喂其他玩家食用 1 只早起虫儿（无论是否烤熟），额外使被喂玩家增加的孢子（0.15 = 15 点）。默认 0.15。");
-                BlockchainCampfireSafeLevels = BindL(config, "区", "区块链-篝火豁免关卡数", 4,
-                    "【区块链】前多少关内，处于当前关卡篝火附近的区不会通过光环给其他玩家加孢子。默认 4。\n" +
-                    "只影响「区块链-同伴孢子」的施加；自身清孢、传染判定（由既有孢子触发）不受影响。\n" +
-                    "多名区时按「是否至少有一名不在豁免区的区在半径内」判定，不叠加。设为 0 关闭该豁免。");
-                BlockchainCampfireSafeRadius = BindL(config, "区", "区块链-篝火豁免半径", 50f,
-                    "【区块链】篝火豁免的判定半径（米）。默认 50。设为 0 关闭该豁免。");
-                BlockchainConvertEnabled = BindL(config, "区", "区块链-传染启用", true,
-                    "【区块链】孢子值达到阈值且位于半径内的玩家是否会被**强制转职成区**。默认 true。");
-                BlockchainConvertThreshold = BindL(config, "区", "区块链-传染阈值", 0.5f,
-                    "【区块链】传染所需的孢子阈值（0.5 = 50 点）。默认 0.5。");
-                BlockchainRewardWorm = BindL(config, "区", "区块链-奖励虫儿", true,
-                    "【区块链】每次成功把其他玩家传染成区时，是否让**场上所有区**各获得 1 只早起虫儿。默认 true。");
+    // ---------------- 【?! 감염자?!】 등반 방해 ----------------
+    ClimbEnabled = BindL(config, "区", "攀爬-启用", true,
+        "【?! 감염자?!】 등반 중 항상 비에 젖은 것처럼 미끄러지는 효과를 활성화합니다. 기본값 true.\n" +
+        "원래 게임의 등반 속도와 등반 체력 소모 배율은 등반하는 플레이어의 클라이언트에서 계산되므로,\n" +
+        "호스트가 직접 변경할 수 없습니다. 따라서 등반 속도 감소 효과는 구현하지 않았습니다.\n" +
+        "대신 일정 간격으로 강제로 손을 놓게 하여 다시 벽을 잡고 등반하도록 만드는 방식으로\n" +
+        "추가적인 체력 소모 효과를 구현합니다.");
 
-                // ---------------- 【好多区】 ----------------
-                ManyQuEnabled = BindL(config, "区", "好多区-启用", true,
-                    "【好多区】是否启用。默认 true。");
-                ManyQuTriggerCount = BindL(config, "区", "好多区-触发次数", 5,
-                    "【好多区】自身每触发多少次【分解者】，就获得 1 只早起虫儿（各玩家独立计数）。默认 5。设为 0 关闭。");
-                ManyQuInterval = BindL(config, "区", "好多区-间隔", 60f,
-                    "【好多区】每隔多少秒结算一次「虫儿 / 区 数量」加成（秒）。默认 60。");
-                ManyQuHunger = BindL(config, "区", "好多区-减饥饿", 0.025f,
-                    "【好多区】每 1 个「虫儿或附近区」为自身减少的饥饿（0.025 = 2.5 点）。默认 0.025。");
-                ManyQuStamina = BindL(config, "区", "好多区-额外体力", 0.025f,
-                    "【好多区】每 1 个「虫儿或附近区」为自身增加的额外体力（0.025 = 2.5 点）。默认 0.025。");
-                ManyQuQuRadius = BindL(config, "区", "好多区-区半径", 30f,
-                    "【好多区】「自身半径多少米内的区」也计入加成（米）。默认 30。");
-                ManyQuThresholdRadius = BindL(config, "区", "好多区-阈值半径", 20f,
-                    "【好多区】「加速 / 无限体力」阈值判定时，统计「自身半径多少米内存活的区人数（**含自己**）」所用的半径（米）。默认 20。\n" +
-                    "（与上面「好多区-区半径」30m 是两套半径：后者用于计算层数，本项用于判定加速 / 无限体力。）");
-                ManyQuMaxStacks = BindL(config, "区", "好多区-最大层数", 4,
-                    "【好多区】加成最多叠加多少层。默认 4。\n" +
-                    "层数 = 物品栏中的早起虫儿数 + 自身半径内（见「好多区-区半径」）的区数（不含自己），\n" +
-                    "超过本值后按本值封顶（每层 = 「好多区-减饥饿」的饥饿 + 「好多区-额外体力」的额外体力）。\n" +
-                    "设为 0 或负数 = 不限制层数。");
-                ManyQuSpeedWormCount = BindL(config, "区", "好多区-加速虫儿数", 3,
-                    "【好多区】物品栏中早起虫儿数量达到该值时，额外获得一次**加速**效果。默认 3。");
-                ManyQuSpeedQuCount = BindL(config, "区", "好多区-加速区数", 3,
-                    "【好多区】「自身『好多区-阈值半径』内存活的区人数（含自己）」达到该值时，额外获得一次**加速**效果。默认 3。");
-                ManyQuInfiniteQuCount = BindL(config, "区", "好多区-无限体力区数", 4,
-                    "【好多区】「自身『好多区-阈值半径』内存活的区人数（含自己）」达到该值时，再额外获得一次**无限体力**效果。默认 4。");
+    ClimbInterval = BindL(config, "区", "攀爬-间隔", 0.5f,
+        "【?! 감염자?!】 등반 중 몇 초마다 강제로 등반을 중단시킬지 설정합니다. 단위: 초. 기본값 0.5.\n" +
+        "0 또는 음수로 설정하면 비활성화됩니다.\n" +
+        "발동하면 캐릭터가 손을 놓고 떨어지며, 다시 벽을 잡아야 등반을 이어갈 수 있습니다.\n" +
+        "시간은 실제 등반 중일 때만 누적됩니다. 손을 놓으면 시간이 초기화되며,\n" +
+        "다시 벽을 잡고 설정된 시간만큼 등반해야 효과가 다시 발동합니다.");
 
-                // ---------------- 【区毒不食子】 ----------------
-                ToxinEnabled = BindL(config, "区", "区毒不食子-启用", true,
-                    "【区毒不食子】是否启用。默认 true。");
-                ToxinCurse = BindL(config, "区", "区毒不食子-诅咒", 0.10f,
-                    "【区毒不食子】区每食用 1 只早起虫儿（无论是否烤熟），自身增加的诅咒（0.10 = 10 点）。默认 0.10。");
-            }
+    ClimbIgnoreAids = BindL(config, "区", "攀爬-忽略攀爬物", true,
+        "【?! 감염자?!】 설치하거나 매달린 등반 보조물을 이용할 때 강제 손 놓기 효과를 무시할지 설정합니다. 기본값 true.\n" +
+        "true = 자연 암벽을 등반할 때만 손을 놓습니다.\n" +
+        "      밧줄, 중력 밧줄, 사슬, 덩굴, 피톤 및 곡괭이 등 등반 보조물에서는 발동하지 않습니다.\n" +
+        "false = 자연 암벽과 밧줄, 덩굴 등 모든 등반 상황에서 손을 놓습니다.");
+
+    // ---------------- 【?! 감염자?!】 사망 시 벌레 생성 ----------------
+    DeathWormEnabled = BindL(config, "区", "死亡生成虫儿-启用", true,
+        "【?! 감염자?!】 감염자가 완전히 사망했을 때 시체 위치에 구워진 얼리버드 벌레 1마리를 생성할지 설정합니다. 기본값 true.");
+
+    // ---------------- 【분해자】 ----------------
+    DecomposerEnabled = BindL(config, "区", "分解者-启用", true,
+        "【분해자】 아래 아이템 목록에 포함된 물건을 주우면 아이템이 사라지고 자신의 허기가 감소하는 효과를 활성화합니다. 기본값 true.");
+
+    DecomposerHunger = BindL(config, "区", "分解者-饥饿", 0.05f,
+        "【분해자】 효과가 발동할 때 자신의 허기를 감소시키는 양입니다. 0.05 = 5포인트. 기본값 0.05.");
+
+    DecomposerItems = BindL(config, "区", "分解者-物品池",
+        "Berrynana Peel Pink Variant,Berrynana Peel Blue Variant,Berrynana Peel Brown Variant," +
+        "Berrynana Peel Yellow,FireWood,Torch,Mushroom Lace Poison,Mushroom Cluster Poison," +
+        "Mushroom Normie Poison,BounceShroom,ShelfShroom,CloudFungus,WarpFungus,HealingPuffShroom," +
+        "CactusBall,MagicBean,Guidebook,GuidebookPageScroll Variant,GuidebookPage," +
+        "BookOfBones",
+        "【분해자】 주웠을 때 아이템이 즉시 분해되는 물건 목록입니다. 영문 쉼표로 구분합니다. 기본값은 다음과 같습니다.\n" +
+        "바나나 껍질 4종, 장작, 횃불, 독버섯 3종, 탄력 버섯, 선반 버섯, 구름 버섯, 워프 버섯, 치유 버섯,\n" +
+        "선인장 열매, 마법 콩, 여행 안내서, 두루마리, 뼈의 서.\n" +
+        "⚠ 찢어진 책 페이지(두루마리 사용 후 생성되는 종이 포함)는 이 목록에 별도로 추가할 필요가 없습니다.\n" +
+        "해당 아이템의 프리팹 이름은 GuidebookPage로 시작하며, 코드에서 이 접두어를 기준으로 처리합니다.\n" +
+        "목록에 잘못된 이름이나 게임에 존재하지 않는 이름을 입력하면 자동으로 건너뜁니다.");
+
+    // ---------------- 【블록체인】 ----------------
+    BlockchainEnabled = BindL(config, "区", "区块链-启用", true,
+        "【블록체인】 효과의 활성화 여부입니다. 기본값 true.");
+
+    BlockchainInterval = BindL(config, "区", "区块链-间隔", 7f,
+        "【블록체인】 자신의 포자 제거, 주변 플레이어의 포자 증가, 감염 판정을 몇 초마다 처리할지 설정합니다. 기본값 7초.");
+
+    BlockchainSelfSporeClear = BindL(config, "区", "区块链-自身清除孢子", 1f,
+        "【블록체인】 한 번 처리할 때 자신의 포자를 얼마나 제거할지 설정합니다. 1 = 100포인트. 기본값 1.\n" +
+        "0으로 설정하면 비활성화됩니다.");
+
+    BlockchainAllySpore = BindL(config, "区", "区块链-同伴孢子", 0.025f,
+        "【블록체인】 효과 범위 안에 있는 감염자가 아닌 다른 모든 플레이어에게 추가할 포자 수치입니다.\n" +
+        "0.025 = 2.5포인트. 기본값 0.025.\n" +
+        "감염자가 여러 명 있어도 중복 적용되지 않습니다. 반경 10m 안에 생존한 감염자가 한 명이라도 있으면 한 번만 적용됩니다.");
+
+    BlockchainRadius = BindL(config, "区", "区块链-作用半径", 10f,
+        "【블록체인】 효과가 적용되는 반경입니다. 단위: 미터.\n" +
+        "범위 안의 다른 플레이어는 포자가 증가하며, 포자가 과도하게 쌓인 플레이어는 감염자로 강제 전환됩니다. 기본값 10.");
+
+    BlockchainFeedSpore = BindL(config, "区", "区块链-喂食孢子", 0.15f,
+        "【블록체인】 감염자가 다른 플레이어에게 얼리버드 벌레를 먹일 때 대상 플레이어에게 추가되는 포자 수치입니다.\n" +
+        "벌레가 구워졌는지 여부와 관계없이 적용됩니다. 0.15 = 15포인트. 기본값 0.15.");
+
+    BlockchainCampfireSafeLevels = BindL(config, "区", "区块链-篝火豁免关卡数", 4,
+        "【블록체인】 현재 구역의 모닥불 근처에 있는 감염자가 다른 플레이어에게 포자를 전파하지 않는 구역 수입니다. 기본값 4.\n" +
+        "이 설정은 【블록체인-동료 포자】 효과에만 영향을 줍니다.\n" +
+        "자신의 포자 제거와 기존 포자에 의한 감염 판정에는 영향을 주지 않습니다.\n" +
+        "감염자가 여러 명이면 효과 범위 안에 면제 구역 밖에 있는 감염자가 한 명이라도 있는지 판정합니다.\n" +
+        "0으로 설정하면 면제 효과가 비활성화됩니다.");
+
+    BlockchainCampfireSafeRadius = BindL(config, "区", "区块链-篝火豁免半径", 50f,
+        "【블록체인】 모닥불 면제 여부를 판정하는 반경입니다. 단위: 미터. 기본값 50.\n" +
+        "0으로 설정하면 면제 효과가 비활성화됩니다.");
+
+    BlockchainConvertEnabled = BindL(config, "区", "区块链-传染启用", true,
+        "【블록체인】 포자가 기준치 이상인 플레이어가 효과 범위 안에 있을 때 감염자로 강제 전환할지 설정합니다. 기본값 true.");
+
+    BlockchainConvertThreshold = BindL(config, "区", "区块链-传染阈值", 0.5f,
+        "【블록체인】 감염에 필요한 포자 기준치입니다. 0.5 = 50포인트. 기본값 0.5.");
+
+    BlockchainRewardWorm = BindL(config, "区", "区块链-奖励虫儿", true,
+        "【블록체인】 다른 플레이어를 감염자로 전환하는 데 성공했을 때, 생존한 모든 감염자에게 얼리버드 벌레 1마리씩 지급할지 설정합니다. 기본값 true.");
+
+    // ---------------- 【감염자의 무리】 ----------------
+    ManyQuEnabled = BindL(config, "区", "好多区-启用", true,
+        "【감염자의 무리】 효과의 활성화 여부입니다. 기본값 true.");
+
+    ManyQuTriggerCount = BindL(config, "区", "好多区-触发次数", 5,
+        "【감염자의 무리】 분해자 효과가 몇 번 발동할 때마다 얼리버드 벌레 1마리를 얻을지 설정합니다.\n" +
+        "각 플레이어별로 횟수를 따로 계산합니다. 기본값 5. 0으로 설정하면 비활성화됩니다.");
+
+    ManyQuInterval = BindL(config, "区", "好多区-间隔", 60f,
+        "【감염자의 무리】 벌레 및 주변 감염자 수에 따른 보너스를 몇 초마다 계산할지 설정합니다. 기본값 60초.");
+
+    ManyQuHunger = BindL(config, "区", "好多区-减饥饿", 0.025f,
+        "【감염자의 무리】 벌레 또는 주변 감염자 1명당 자신의 허기를 감소시키는 양입니다.\n" +
+        "0.025 = 2.5포인트. 기본값 0.025.");
+
+    ManyQuStamina = BindL(config, "区", "好多区-额外体力", 0.025f,
+        "【감염자의 무리】 벌레 또는 주변 감염자 1명당 추가 체력을 증가시키는 양입니다.\n" +
+        "0.025 = 2.5포인트. 기본값 0.025.");
+
+    ManyQuQuRadius = BindL(config, "区", "好多区-区半径", 30f,
+        "【감염자의 무리】 자신의 반경 몇 미터 안에 있는 감염자를 보너스 계산에 포함할지 설정합니다. 기본값 30m.");
+
+    ManyQuThresholdRadius = BindL(config, "区", "好多区-阈值半径", 20f,
+        "【감염자의 무리】 가속 및 무한 체력 효과의 발동 기준을 판정할 때 사용하는 반경입니다.\n" +
+        "자신을 포함한 생존 감염자 수를 계산합니다. 단위: 미터. 기본값 20.\n" +
+        "위의 【감염자의 무리-감염자 반경】 30m와는 별개의 설정입니다.\n" +
+        "앞의 설정은 보너스 중첩 계산에, 이 설정은 가속 및 무한 체력 발동 판정에 사용됩니다.");
+
+    ManyQuMaxStacks = BindL(config, "区", "好多区-最大层数", 4,
+        "【감염자의 무리】 보너스가 최대 몇 단계까지 중첩될지 설정합니다. 기본값 4.\n" +
+        "중첩 수 = 인벤토리에 있는 얼리버드 벌레 수 + 자신의 반경 안에 있는 감염자 수(자신 제외).\n" +
+        "설정한 최대 단계를 초과하면 해당 단계까지만 적용됩니다.\n" +
+        "각 단계는 【감염자의 무리-허기 감소】와 【감염자의 무리-추가 체력】 설정값만큼 적용됩니다.\n" +
+        "0 또는 음수로 설정하면 중첩 단계 제한이 없어집니다.");
+
+    ManyQuSpeedWormCount = BindL(config, "区", "好多区-加速虫儿数", 3,
+        "【감염자의 무리】 인벤토리에 얼리버드 벌레가 설정한 수량 이상 있으면 추가로 가속 효과를 얻습니다. 기본값 3.");
+
+    ManyQuSpeedQuCount = BindL(config, "区", "好多区-加速区数", 3,
+        "【감염자의 무리】 자신의 【감염자의 무리-기준 반경】 안에 생존한 감염자 수(자신 포함)가 설정한 수 이상이면 추가로 가속 효과를 얻습니다. 기본값 3.");
+
+    ManyQuInfiniteQuCount = BindL(config, "区", "好多区-无限体力区数", 4,
+        "【감염자의 무리】 자신의 【감염자의 무리-기준 반경】 안에 생존한 감염자 수(자신 포함)가 설정한 수 이상이면 추가로 무한 체력 효과를 얻습니다. 기본값 4.");
+
+    // ---------------- 【감염자의 독】 ----------------
+    ToxinEnabled = BindL(config, "区", "区毒不食子-启用", true,
+        "【감염자의 독】 효과의 활성화 여부입니다. 기본값 true.");
+
+    ToxinCurse = BindL(config, "区", "区毒不食子-诅咒", 0.10f,
+        "【감염자의 독】 감염자가 얼리버드 벌레를 1마리 먹을 때마다 자신의 저주 수치가 증가하는 양입니다.\n" +
+        "벌레가 구워졌는지 여부와 관계없이 적용됩니다. 0.10 = 10포인트. 기본값 0.10.");
+}
+
         }
 
         // ===============================================================
@@ -2822,77 +3060,95 @@ DrowsyClearAmount = BindL(config, "先驱", "高代谢-加速后清除困倦", 0
             public ConfigEntry<float> NasaExtraBonus { get; private set; }
             public ConfigEntry<float> NasaExtraCooldownSeconds { get; private set; }
 
-            public void Initialize(ConfigFile config)
-            {
-                Enabled = BindL(config, "太空人", "启用职业", true, "是否启用太空人职业。");
-                MaxPlayers = BindL(config, "太空人", "最大人数", 1,
-                    "太空人最多分配给几名玩家。设为 0 表示不限制。");
-                MinPlayers = BindL(config, "太空人", "最小人数", 0,
-                    "太空人最少分配给几名玩家。人数不足时会优先补齐该职业。");
-                Weight = BindL(config, "太空人", "抽取权重", 10, "随机分配时太空人被抽中的权重。");
+            
+public void Initialize(ConfigFile config)
+{
+    Enabled = BindL(config, "太空人", "启用职业", true, "우주비행사 직업의 활성화 여부입니다.");
+    MaxPlayers = BindL(config, "太空人", "最大人数", 1,
+        "우주비행자를 최대 몇 명까지 배정할지 설정합니다. 0으로 설정하면 인원 제한이 없습니다.");
+    MinPlayers = BindL(config, "太空人", "最小人数", 0,
+        "우주비행자를 최소 몇 명까지 배정할지 설정합니다. 인원이 부족하면 해당 직업을 우선 배정합니다.");
+    Weight = BindL(config, "太空人", "抽取权重", 10, "무작위 직업 배정에서 우주비행사가 선택될 확률 가중치입니다.");
 
-                // ---------------- 【轻飘飘】 ----------------
-                FloatInitialBalloons = BindL(config, "太空人", "轻飘飘-初始气球数", 2,
-                    "【轻飘飘】开局初始为太空人绑上的气球个数。默认 2。设为 0 关闭初始气球。");
-                FloatIntervalSeconds = BindL(config, "太空人", "轻飘飘-间隔", 120f,
-                    "【轻飘飘】每隔多少秒再次为该太空人绑上气球（秒）。默认 120（2 分钟）。设为 0 关闭周期绑气球。");
-                FloatBalloonsPerTick = BindL(config, "太空人", "轻飘飘-每次气球数", 2,
-                    "【轻飘飘】每到「轻飘飘-间隔」时为该太空人绑上的气球个数。默认 2。");
-                FloatPickupDisappear = BindL(config, "太空人", "轻飘飘-拾取气球消失", true,
-                    "【轻飘飘】太空人拾取「气球 Balloon」或「一束气球 BalloonBunch」时，物品是否直接消失（不进物品栏）。\n" +
-                    "默认 true。设为 false 则按原版正常拾取。");
+    // ---------------- 【둥실둥실】 ----------------
+    FloatInitialBalloons = BindL(config, "太空人", "轻飘飘-初始气球数", 2,
+        "【둥실둥실】게임 시작 시 우주비행자에게 묶어 주는 풍선 개수입니다. 기본값 2. 0으로 설정하면 시작 풍선이 지급되지 않습니다.");
 
-                // ---------------- 【飞起来】 ----------------
-                FlyEnabled = BindL(config, "太空人", "飞起来-启用", true,
-                    "【飞起来】是否启用。默认 true。");
-                FlyRocketpackChance = BindL(config, "太空人", "飞起来-火箭背包概率", 0.20f,
-                    "【飞起来】拾取物品时变为火箭背包 Rocketpack 的概率（0.20 = 20%）。\n" +
-                    "概率判定成功时：拾取的物品直接消失，并在脚下生成 1 个火箭背包。默认 0.20。设为 0 关闭该分支。");
-                FlyJetpackChance = BindL(config, "太空人", "飞起来-喷气背包概率", 0.10f,
-                    "【飞起来】拾取物品时变为喷气背包 Jetpack 的概率（0.10 = 10%）。\n" +
-                    "先判定火箭背包分支，未命中时再判定本分支。命中时拾取物品消失并在脚下生成喷气背包。默认 0.10。设为 0 关闭该分支。");
-                FlyIncludeFood = BindL(config, "太空人", "飞起来-对食物物品也生效", false,
-                    "【飞起来】是否让「食物物品」也参与概率变化。默认 false。\n" +
-                    "需求口径：拾取「非食物物品（且不在特殊物品黑名单内）」的物品才有概率变为火箭背包 / 喷气背包；\n" +
-                    "拾取**食物物品**与**特殊物品黑名单**内的物品时必定保持不变、**不做概率判定**。\n" +
-                    "食物物品 = 带 Berry（浆果）/ Mushroom（蘑菇）/ PackagedFood（包装食物）标签，或 CookedAmount ≥ 1（烤过）的物品。\n" +
-                    "仅当你希望「连食物也可能变成背包」时才改为 true（会偏离需求口径）。");
-                FlyBlacklist = BindL(config, "太空人", "飞起来-特殊物品黑名单",
-                    "Mushroom Glow,Rocketpack,Jetpack,Flare,Strange Gem," +
-                    "Amulet_Healing,Amulet_SuperJump,Amulet_Clone,Amulet_InfiniteStamina,ScoutsHonor",
-                    "【飞起来】不受影响（不会被变成背包）的特殊物品预制体名，英文逗号分隔。\n" +
-                    "默认：诡异菇 Mushroom Glow、火箭背包 Rocketpack、喷气背包 Jetpack、信号棒 Flare、奇怪水晶 Strange Gem、" +
-                    "童军的毅力/进取/盛情/野心（四种护符）、童军的荣耀 ScoutsHonor。");
+    FloatIntervalSeconds = BindL(config, "太空人", "轻飘飘-间隔", 120f,
+        "【둥실둥실】우주비행자에게 풍선을 다시 묶어 주는 간격입니다. 단위: 초. 기본값 120(2분).\n" +
+        "0으로 설정하면 주기적으로 풍선을 지급하지 않습니다.");
 
-                // ---------------- 【太空食品安全】 ----------------
-                FoodSafetyPoison = BindL(config, "太空人", "太空食品安全-中毒", 0.20f,
-                    "【太空食品安全】太空人每次食用「不符合条件的食物」时增加的中毒值（0.20 = 20 点）。\n" +
-                    "符合条件 = 包装食物（PackagedFood 标签）或烤过的食物（CookedAmount ≥ 1）。\n" +
-                    "黑名单内的物品豁免、不触发中毒（不包括诡异菇、万灵药）。默认 0.20。设为 0 关闭。");
-                FoodSafetyBlacklist = BindL(config, "太空人", "太空食品安全-黑名单", "Mushroom Glow,Cure-All",
-                    "【太空食品安全】食用这些物品**不触发**中毒（预制体名，英文逗号分隔）。\n" +
-                    "默认 Mushroom Glow（诡异菇）/ Cure-All（万灵药）—— 即「不包括诡异菇、万灵药」。\n" +
-                    "留空表示不豁免任何物品（此时诡异菇、万灵药也会触发中毒）。");
+    FloatBalloonsPerTick = BindL(config, "太空人", "轻飘飘-每次气球数", 2,
+        "【둥실둥실】설정한 지급 간격마다 우주비행자에게 묶어 주는 풍선 개수입니다. 기본값 2.");
 
-                // ---------------- 【我去，老美的NASA这么厉害】 ----------------
-                NasaIntervalSeconds = BindL(config, "太空人", "NASA-间隔", 5f,
-                    "【我去，老美的NASA这么厉害】每隔多少秒结算一次「炎热 / 寒冷」削减（秒）。默认 5。");
-                NasaHotReduce = BindL(config, "太空人", "NASA-炎热", 0.05f,
-                    "【NASA】每次为该太空人减少的炎热（Hot）值（0.05 = 5 点）。默认 0.05。设为 0 关闭。");
-                NasaColdReduce = BindL(config, "太空人", "NASA-寒冷", 0.05f,
-                    "【NASA】每次为该太空人减少的寒冷（Cold）值（0.05 = 5 点）。默认 0.05。设为 0 关闭。");
-                NasaExtraBonus = BindL(config, "太空人", "NASA-额外增加", 0.2f,
-                    "【NASA】每次该太空人获得（增加）蛛网 / 捕蝇草时，额外追加的同种状态值（0.2 = 20 点）。\n" +
-                    "诅咒不参与该效果。默认 0.2。设为 0 关闭。");
-                NasaExtraCooldownSeconds = BindL(config, "太空人", "NASA-额外增加-冷却", 1f,
-                    "【NASA】每次为「蛛网 / 捕蝇草」额外追加一次后，在多少秒内**不再检测、也不再追加**（秒）。\n" +
-                    "用于避免「主机读到的远端状态同步滞后 → 同一笔增加被反复识别 → 状态异常连加」。\n" +
-                    "默认 1.0。设为 0 或负数关闭冷却（退回旧行为）。");
-            }
+    FloatPickupDisappear = BindL(config, "太空人", "轻飘飘-拾取气球消失", true,
+        "【둥실둥실】우주비행자가 풍선(Balloon) 또는 풍선 다발(BalloonBunch)을 주웠을 때 아이템을 즉시 사라지게 할지 설정합니다.\n" +
+        "기본값 true. false로 설정하면 일반 아이템처럼 정상적으로 인벤토리에 들어갑니다.");
+
+    // ---------------- 【날아올라】 ----------------
+    FlyEnabled = BindL(config, "太空人", "飞起来-启用", true,
+        "【날아올라】효과의 활성화 여부입니다. 기본값 true.");
+
+    FlyRocketpackChance = BindL(config, "太空人", "飞起来-火箭背包概率", 0.20f,
+        "【날아올라】아이템을 주웠을 때 로켓팩(Rocketpack)으로 바뀔 확률입니다. 0.20 = 20%.\n" +
+        "확률 판정에 성공하면 주운 아이템은 사라지고 발밑에 로켓팩 1개가 생성됩니다. 기본값 0.20. 0으로 설정하면 해당 효과가 비활성화됩니다.");
+
+    FlyJetpackChance = BindL(config, "太空人", "飞起来-喷气背包概率", 0.10f,
+        "【날아올라】아이템을 주웠을 때 제트팩(Jetpack)으로 바뀔 확률입니다. 0.10 = 10%.\n" +
+        "먼저 로켓팩 확률을 판정하고, 실패하면 이 확률을 판정합니다. 성공하면 주운 아이템은 사라지고 발밑에 제트팩이 생성됩니다.\n" +
+        "기본값 0.10. 0으로 설정하면 해당 효과가 비활성화됩니다.");
+
+    FlyIncludeFood = BindL(config, "太空人", "飞起来-对食物物品也生效", false,
+        "【날아올라】음식 아이템에도 확률 변환 효과를 적용할지 설정합니다. 기본값 false.\n" +
+        "기본 설정에서는 특수 아이템 블랙리스트에 포함되지 않은 비식품 아이템만 로켓팩 또는 제트팩으로 바뀔 확률이 있습니다.\n" +
+        "음식 아이템과 특수 아이템 블랙리스트에 포함된 아이템은 변환되지 않으며 확률 판정도 하지 않습니다.\n" +
+        "음식 아이템은 Berry(베리), Mushroom(버섯), PackagedFood(포장식품) 태그가 있거나 CookedAmount가 1 이상인(조리된) 아이템입니다.\n" +
+        "음식까지 배낭으로 바뀌게 하고 싶을 때만 true로 변경하세요. 이 경우 원래 의도와 달라집니다.");
+
+    FlyBlacklist = BindL(config, "太空人", "飞起来-特殊物品黑名单",
+        "Mushroom Glow,Rocketpack,Jetpack,Flare,Strange Gem," +
+        "Amulet_Healing,Amulet_SuperJump,Amulet_Clone,Amulet_InfiniteStamina,ScoutsHonor",
+        "【날아올라】변환 효과의 영향을 받지 않는 특수 아이템 프리팹 이름입니다. 영문 쉼표로 구분합니다.\n" +
+        "기본값: 발광 버섯(Mushroom Glow), 로켓팩(Rocketpack), 제트팩(Jetpack), 신호탄(Flare), 이상한 보석(Strange Gem),\n" +
+        "정찰대의 네 가지 부적(치유, 도약, 복제, 무한 체력), 정찰대의 명예(ScoutsHonor).");
+
+    // ---------------- 【우주 식품 안전】 ----------------
+    FoodSafetyPoison = BindL(config, "太空人", "太空食品安全-中毒", 0.20f,
+        "【우주 식품 안전】조건에 맞지 않는 음식을 먹을 때 증가하는 중독 수치입니다. 0.20 = 20포인트.\n" +
+        "조건에 맞는 음식은 포장식품(PackagedFood 태그가 있는 음식) 또는 조리된 음식(CookedAmount가 1 이상인 음식)입니다.\n" +
+        "블랙리스트에 포함된 아이템은 중독 효과가 면제됩니다. 발광 버섯과 만능 치료제는 제외됩니다.\n" +
+        "기본값 0.20. 0으로 설정하면 비활성화됩니다.");
+
+    FoodSafetyBlacklist = BindL(config, "太空人", "太空食品安全-黑名单", "Mushroom Glow,Cure-All",
+        "【우주 식품 안전】이 목록에 포함된 아이템을 먹으면 중독 효과가 발동하지 않습니다.\n" +
+        "아이템 프리팹 이름을 영문 쉼표로 구분합니다.\n" +
+        "기본값: 발광 버섯(Mushroom Glow), 만능 치료제(Cure-All).\n" +
+        "목록을 비워 두면 어떤 아이템도 면제되지 않으며, 발광 버섯과 만능 치료제에도 중독 효과가 적용됩니다.");
+
+    // ---------------- 【미국 NASA 정말 대단하네】 ----------------
+    NasaIntervalSeconds = BindL(config, "太空人", "NASA-间隔", 5f,
+        "【미국 NASA 정말 대단하네】더위와 추위 수치를 얼마나 자주 감소시킬지 설정합니다. 단위: 초. 기본값 5.");
+
+    NasaHotReduce = BindL(config, "太空人", "NASA-炎热", 0.05f,
+        "【NASA】우주비행자의 더위(Hot) 수치를 한 번에 감소시키는 양입니다. 0.05 = 5포인트. 기본값 0.05. 0으로 설정하면 비활성화됩니다.");
+
+    NasaColdReduce = BindL(config, "太空人", "NASA-寒冷", 0.05f,
+        "【NASA】우주비행자의 추위(Cold) 수치를 한 번에 감소시키는 양입니다. 0.05 = 5포인트. 기본값 0.05. 0으로 설정하면 비활성화됩니다.");
+
+    NasaExtraBonus = BindL(config, "太空人", "NASA-额外增加", 0.2f,
+        "【NASA】우주비행자가 거미줄 또는 파리지옥 상태이상을 얻을 때 추가로 증가시키는 동일한 상태 수치입니다.\n" +
+        "0.2 = 20포인트. 저주에는 적용되지 않습니다. 기본값 0.2. 0으로 설정하면 비활성화됩니다.");
+
+    NasaExtraCooldownSeconds = BindL(config, "太空人", "NASA-额外增加-冷却", 1f,
+        "【NASA】거미줄 또는 파리지옥 상태이상에 추가 효과를 적용한 뒤, 다시 확인하고 추가 효과를 적용하지 않는 대기 시간입니다. 단위: 초.\n" +
+        "호스트가 원격 플레이어의 상태 동기화를 늦게 받아 같은 증가를 반복 감지하면서 상태 수치가 비정상적으로 누적되는 문제를 방지합니다.\n" +
+        "기본값 1.0. 0 또는 음수로 설정하면 대기 시간이 비활성화되어 이전 방식으로 동작합니다.");
+}
+
         }
 
-        // ===============================================================
-        // 榔王（Langwang）
+                // ===============================================================
+        // 중독왕（Langwang）
         // ===============================================================
         public class LangwangConfig
         {
@@ -2921,78 +3177,75 @@ DrowsyClearAmount = BindL(config, "先驱", "高代谢-加速后清除困倦", 0
 
             public void Initialize(ConfigFile config)
             {
-                Enabled = BindL(config, "榔王", "启用职业", true, "是否启用榔王职业。");
+                Enabled = BindL(config, "榔王", "启用职业", true, "중독왕 직업의 활성화 여부.");
                 MaxPlayers = BindL(config, "榔王", "最大人数", 10,
-                    "榔王最多分配给几名玩家。设为 0 表示不限制。默认 10。\n" +
-                    "（榔王能通过【没吃的赶紧戒】把其他玩家强制转职为榔王，属于「可传染」职业，\n" +
-                    "故默认人数与待皓 / 区 同类放宽到 10，而不是 1。）\n" +
-                    "注：【没吃的赶紧戒】的强制转职不受本上限限制。");
+                    "중독왕을 최대 몇 명에게 배정할지 설정합니다. 0으로 설정하면 인원 제한이 없습니다. 기본값은 10입니다.\n" +
+                    "중독왕은 【참을 수 없는 유혹】 효과로 다른 플레이어를 강제로 중독왕으로 전직시킬 수 있는 전염성 직업입니다.\n" +
+                    "따라서 다이하오 / 감염자와 마찬가지로 기본 최대 인원이 1명이 아닌 10명으로 설정되어 있습니다.\n" +
+                    "참고: 【참을 수 없는 유혹】으로 발생하는 강제 전직은 이 인원 제한의 영향을 받지 않습니다.");
                 MinPlayers = BindL(config, "榔王", "最小人数", 0,
-                    "榔王最少分配给几名玩家。人数不足时会优先补齐该职业。");
+                    "중독왕을 최소 몇 명에게 배정할지 설정합니다. 인원이 부족하면 해당 직업을 우선 배정합니다.");
                 Weight = BindL(config, "榔王", "抽取权重", 5,
-                    "随机分配时榔王被抽中的权重。默认 5（可传染职业，与待皓 / 区 同档，低于普通职业的 10）。");
+                    "무작위 직업 배정 시 중독왕이 선택될 확률 가중치입니다. 기본값은 5입니다. 전염성 직업인 다이하오 / 감염자와 같은 수준이며 일반 직업의 10보다 낮습니다.");
 
-                // ---------------- 【精品大果】 ----------------
+                // ---------------- 【최고급 열매】 ----------------
                 BerryIntervalSeconds = BindL(config, "榔王", "精品大果-发放间隔", 100f,
-                    "【精品大果】每隔多少秒给每名榔王发放 1 个荔莓（秒）。默认 100。\n" +
-                    "优先放入 3 个物品栏空位；物品栏已满则在脚下生成。设为 0 关闭发放。");
+                    "【최고급 열매】중독왕에게 열매 1개를 지급하는 간격입니다(초). 기본값은 100입니다.\n" +
+                    "인벤토리의 빈 슬롯에 우선 지급하며, 빈 슬롯이 없으면 발밑에 생성됩니다. 0으로 설정하면 지급을 비활성화합니다.");
                 GreenBerryItem = BindL(config, "榔王", "精品大果-青荔莓物品", "Kingberry Green",
-                    "【精品大果】「青荔莓」的物品预制体名。默认 Kingberry Green（绿王莓）。\n" +
-                    "食用后榔王获得一次加速效果。");
+                    "【최고급 열매】초록 왕베리의 아이템 프리팹 이름입니다. 기본값은 Kingberry Green입니다.\n" +
+                    "먹으면 중독왕에게 일시적인 이동 속도 증가 효과를 부여합니다.");
                 GreenBerryWeight = BindL(config, "榔王", "精品大果-青荔莓权重", 10,
-                    "【精品大果】抽中「青荔莓」的权重。默认 10。");
+                    "【최고급 열매】초록 왕베리가 선택될 확률 가중치입니다. 기본값은 10입니다.");
                 PurpleBerryItem = BindL(config, "榔王", "精品大果-紫荔莓物品", "Kingberry Purple",
-                    "【精品大果】「紫荔莓」的物品预制体名。默认 Kingberry Purple（紫王莓）。\n" +
-                    "食用后榔王获得一次无限体力效果。");
+                    "【최고급 열매】보라 왕베리의 아이템 프리팹 이름입니다. 기본값은 Kingberry Purple입니다.\n" +
+                    "먹으면 중독왕에게 무한 체력 효과를 부여합니다.");
                 PurpleBerryWeight = BindL(config, "榔王", "精品大果-紫荔莓权重", 5,
-                    "【精品大果】抽中「紫荔莓」的权重。默认 5。");
+                    "【최고급 열매】보라 왕베리가 선택될 확률 가중치입니다. 기본값은 5입니다.");
                 BerryItems = BindL(config, "榔王", "荔莓物品", "Kingberry Green,Kingberry Purple",
-                    "【上瘾】【没吃的赶紧戒】中视为「荔莓」的物品预制体名，英文逗号分隔。\n" +
-                    "默认：绿王莓 / 紫王莓（王莓系列）。\n" +
-                    "若与实际游戏内「荔莓」称呼不符，请把真实预制体名填入此处（含青 / 紫荔莓）。");
+                    "【중독】과 【참을 수 없는 유혹】에서 왕베리로 취급할 아이템의 프리팹 이름입니다. 영문 쉼표로 구분합니다.\n" +
+                    "기본값: 초록 왕베리 / 보라 왕베리.\n" +
+                    "게임 내 실제 왕베리 아이템 이름과 다르다면 실제 프리팹 이름을 입력하세요.");
 
-                // ---------------- 【上瘾】 ----------------
+                // ---------------- 【중독】 ----------------
                 AddictionDrowsyPerEat = BindL(config, "榔王", "上瘾-每次困倦", 0.30f,
-                    "【上瘾】榔王每次食用「非荔莓」食物时增加的困倦值（0.30 = 30 点）。默认 0.30。设为 0 关闭。");
+                    "【중독】왕베리가 아닌 음식을 먹을 때마다 증가하는 졸음 수치입니다(0.30 = 30포인트). 기본값은 0.30입니다. 0으로 설정하면 비활성화합니다.");
                 AddictionNoBerryInterval = BindL(config, "榔王", "上瘾-未食用间隔", 300f,
-                    "【上瘾】距上次食用荔莓超过多少秒后开始持续增加困倦（秒）。默认 300。");
+                    "【중독】마지막으로 왕베리를 먹은 뒤 몇 초가 지나면 졸음 수치가 지속적으로 증가하기 시작하는지 설정합니다. 기본값은 300초입니다.");
                 AddictionTickInterval = BindL(config, "榔王", "上瘾-检查间隔", 3f,
-                    "【上瘾】超时后每隔多少秒结算一次困倦（秒）。默认 3。");
+                    "【중독】시간 초과 후 졸음 수치를 계산하는 간격입니다(초). 기본값은 3초입니다.");
                 AddictionDrowsyPerTick = BindL(config, "榔王", "上瘾-困倦", 0.025f,
-                    "【上瘾】超时后每次结算增加的困倦值（0.025 = 2.5 点）。默认 0.025。设为 0 关闭。");
+                    "【중독】시간 초과 후 한 번 계산할 때마다 증가하는 졸음 수치입니다(0.025 = 2.5포인트). 기본값은 0.025입니다. 0으로 설정하면 비활성화합니다.");
 
-                // ---------------- 【纤维化】 ----------------
+                // ---------------- 【섬유화】 ----------------
                 FibrosisInjuryPerEat = BindL(config, "榔王", "纤维化-损伤", 0.05f,
-                    "【纤维化】榔王每次食用任意物品时增加的损伤值（0.05 = 5 点）。默认 0.05。设为 0 关闭。\n" +
-                    "（诡异菇、能量饮料、奶白金、大棒棒糖除外）");
+                    "【섬유화】중독왕이 음식을 먹을 때마다 증가하는 부상 수치입니다(0.05 = 5포인트). 기본값은 0.05입니다. 0으로 설정하면 비활성화합니다.\n" +
+                    "단, 기이한 버섯, 만병통치약, 에너지 드링크, 강화 우유, 대형 막대사탕은 제외됩니다.");
                 FibrosisBlacklist = BindL(config, "榔王", "纤维化-黑名单",
                     "Mushroom Glow,Cure-All,Energy Drink,FortifiedMilk,Lollipop",
-                    "【纤维化】食用这些物品时**不触发**加损伤（预制体名，英文逗号分隔）。\n" +
-                    "默认：诡异菇 Mushroom Glow（转职触发物品）、万灵药 Cure-All、能量饮料 Energy Drink、" +
-                    "奶白金 FortifiedMilk、大棒棒糖 Lollipop。\n" +
-                    "⚠ 其中「万灵药 Cure-All」也在黑名单内（需求列举的 5 项之一），故实际豁免 5 项；" +
-                    "效果描述里的括注按需求原文只写了 4 项。留空表示不设黑名单。");
+                    "【섬유화】다음 아이템을 먹어도 부상 수치가 증가하지 않습니다. 아이템 프리팹 이름을 영문 쉼표로 구분합니다.\n" +
+                    "기본값: 기이한 버섯 Mushroom Glow, 만병통치약 Cure-All, 에너지 드링크 Energy Drink, 강화 우유 FortifiedMilk, 대형 막대사탕 Lollipop.\n" +
+                    "목록을 비워 두면 예외 없이 적용됩니다.");
 
-                // ---------------- 【没吃的赶紧戒】 ----------------
+                // ---------------- 【참을 수 없는 유혹】 ----------------
                 ConvertEnabled = BindL(config, "榔王", "没吃的赶紧戒-启用", true,
-                    "【没吃的赶紧戒】本局存在榔王时，其他玩家连续食用荔莓超过指定次数会被强制转职为榔王。默认 true。");
+                    "【참을 수 없는 유혹】이번 게임에 중독왕이 존재할 때 다른 플레이어가 왕베리를 연속으로 일정 횟수 이상 먹으면 강제로 중독왕으로 전직합니다. 기본값은 true입니다.");
                 ConvertStreak = BindL(config, "榔王", "没吃的赶紧戒-连续次数", 3,
-                    "【没吃的赶紧戒】连续食用荔莓的次数「大于」该值时触发强制转职（连续次数 > 本值）。默认 3（即连续第 4 次起触发）。\n" +
-                    "“连续”指期间没有食用非荔莓食物；玩家各局独立计数。设为 0 或负数关闭。");
+                    "【참을 수 없는 유혹】왕베리를 연속으로 먹은 횟수가 이 설정값보다 커지면 강제 전직이 발동합니다. 기본값은 3입니다(즉, 4회 연속 섭취부터 발동).\n" +
+                    "연속 섭취 중 왕베리가 아닌 음식을 먹으면 횟수가 초기화됩니다. 플레이어마다 별도로 횟수를 계산합니다. 0 이하로 설정하면 비활성화합니다.");
             }
         }
-
         // ===============================================================
         // 程序员（Programmer）：【BUG】/【溢出】/【熬夜】/【开挂】
         // ===============================================================
-        public class ProgrammerConfig
+                public class ProgrammerConfig
         {
             public ConfigEntry<bool> Enabled { get; private set; }
             public ConfigEntry<int> MaxPlayers { get; private set; }
             public ConfigEntry<int> MinPlayers { get; private set; }
             public ConfigEntry<int> Weight { get; private set; }
 
-            // ---------------- 【BUG】：每 N 秒获得一个随机昆虫 ----------------
+            // ---------------- 【BUG】: N초마다 무작위 곤충 획득 ----------------
             public ConfigEntry<float> BugIntervalSeconds { get; private set; }
             public ConfigEntry<string> BugTickItem { get; private set; }
             public ConfigEntry<int> BugTickWeight { get; private set; }
@@ -3003,15 +3256,15 @@ DrowsyClearAmount = BindL(config, "先驱", "高代谢-加速后清除困倦", 0
             public ConfigEntry<float> BugTickPoison { get; private set; }
             public ConfigEntry<float> BugScorpionPoison { get; private set; }
 
-            // ---------------- 【溢出】：额外体力超过上限后取模 ----------------
+            // ---------------- 【초과】: 추가 체력이 한도를 넘으면 나머지 값 적용 ----------------
             public ConfigEntry<bool> OverflowEnabled { get; private set; }
             public ConfigEntry<float> OverflowLimit { get; private set; }
 
-            // ---------------- 【熬夜】：夜晚定时获得一次能量饮料效果 ----------------
+            // ---------------- 【밤샘】: 밤에 일정 간격으로 에너지 드링크 효과 획득 ----------------
             public ConfigEntry<bool> NightOwlEnabled { get; private set; }
             public ConfigEntry<float> NightOwlIntervalSeconds { get; private set; }
 
-            // ---------------- 【开挂】：无队友时削减负面状态 / 复制在场玩家职业效果 ----------------
+            // ---------------- 【치트】: 주변에 팀원이 없을 때 부정적 상태 감소 / 다른 직업 효과 복사 ----------------
             public ConfigEntry<bool> CheatEnabled { get; private set; }
             public ConfigEntry<float> CheatCleanIntervalSeconds { get; private set; }
             public ConfigEntry<float> CheatSoloRadius { get; private set; }
@@ -3024,79 +3277,79 @@ DrowsyClearAmount = BindL(config, "先驱", "高代谢-加速后清除困倦", 0
 
             public void Initialize(ConfigFile config)
             {
-                Enabled = BindL(config, "程序员", "启用职业", true, "是否启用程序员职业。");
+                Enabled = BindL(config, "程序员", "启用职业", true, "프로그래머 직업의 활성화 여부.");
                 MaxPlayers = BindL(config, "程序员", "最大人数", 1,
-                    "程序员最多分配给几名玩家。设为 0 表示不限制。默认 1。");
+                    "프로그래머를 최대 몇 명에게 배정할지 설정합니다. 0으로 설정하면 인원 제한이 없습니다. 기본값은 1입니다.");
                 MinPlayers = BindL(config, "程序员", "最小人数", 0,
-                    "程序员最少分配给几名玩家。人数不足时会优先补齐该职业。");
+                    "프로그래머를 최소 몇 명에게 배정할지 설정합니다. 인원이 부족하면 해당 직업을 우선 배정합니다.");
                 Weight = BindL(config, "程序员", "抽取权重", 10,
-                    "随机分配时程序员被抽中的权重。默认 10。");
+                    "무작위 직업 배정 시 프로그래머가 선택될 확률 가중치입니다. 기본값은 10입니다.");
 
                 // ---------------- 【BUG】 ----------------
                 BugIntervalSeconds = BindL(config, "程序员", "BUG-间隔", 180f,
-                    "【BUG】每隔多少秒获得一个随机昆虫（秒）。默认 180。设为 0 关闭发放。");
+                    "【BUG】무작위 곤충 아이템을 획득하는 간격입니다(초). 기본값은 180초입니다. 0으로 설정하면 지급을 비활성화합니다.");
                 BugTickItem = BindL(config, "程序员", "BUG-蜱虫物品", "Bugfix",
-                    "【BUG】「蜱虫」的物品预制体名。默认 Bugfix。");
+                    "【BUG】진드기 아이템의 프리팹 이름입니다. 기본값은 Bugfix입니다.");
                 BugTickWeight = BindL(config, "程序员", "BUG-蜱虫权重", 70,
-                    "【BUG】抽中「蜱虫」的权重。默认 70。");
+                    "【BUG】진드기 아이템이 선택될 확률 가중치입니다. 기본값은 70입니다.");
                 BugScorpionItem = BindL(config, "程序员", "BUG-蝎子物品", "Scorpion",
-                    "【BUG】「蝎子」的物品预制体名。默认 Scorpion。");
+                    "【BUG】전갈 아이템의 프리팹 이름입니다. 기본값은 Scorpion입니다.");
                 BugScorpionWeight = BindL(config, "程序员", "BUG-蝎子权重", 20,
-                    "【BUG】抽中「蝎子」的权重。默认 20。");
+                    "【BUG】전갈 아이템이 선택될 확률 가중치입니다. 기본값은 20입니다.");
                 BugWormItem = BindL(config, "程序员", "BUG-早起虫儿物品", "EarlyWorm",
-                    "【BUG】「早起虫儿」的物品预制体名。默认 EarlyWorm。");
+                    "【BUG】얼리 웜 아이템의 프리팹 이름입니다. 기본값은 EarlyWorm입니다.");
                 BugWormWeight = BindL(config, "程序员", "BUG-早起虫儿权重", 10,
-                    "【BUG】抽中「早起虫儿」的权重。默认 10。");
+                    "【BUG】얼리 웜 아이템이 선택될 확률 가중치입니다. 기본값은 10입니다.");
                 BugTickPoison = BindL(config, "程序员", "BUG-蜱虫中毒", 0.10f,
-                    "【BUG】抽中「蜱虫」时立刻增加的中毒值（0.10 = 10 点）。默认 0.10。设为 0 关闭。");
+                    "【BUG】진드기 아이템을 획득했을 때 즉시 증가하는 중독 수치입니다(0.10 = 10포인트). 기본값은 0.10입니다. 0으로 설정하면 비활성화합니다.");
                 BugScorpionPoison = BindL(config, "程序员", "BUG-蝎子中毒", 0.25f,
-                    "【BUG】抽中「蝎子」时立刻增加的中毒值（0.25 = 25 点）。默认 0.25。设为 0 关闭。");
+                    "【BUG】전갈 아이템을 획득했을 때 즉시 증가하는 중독 수치입니다(0.25 = 25포인트). 기본값은 0.25입니다. 0으로 설정하면 비활성화합니다.");
 
-                // ---------------- 【溢出】 ----------------
+                // ---------------- 【초과】 ----------------
                 OverflowEnabled = BindL(config, "程序员", "溢出-启用", true,
-                    "【溢出】是否启用。默认 true。");
+                    "【초과】기능의 활성화 여부입니다. 기본값은 true입니다.");
                 OverflowLimit = BindL(config, "程序员", "溢出-上限", 100f,
-                    "【溢出】额外体力达到该值后不再封顶、而是取模（100 = 满，与游戏内额外体力上限一致）。默认 100。\n" +
-                    "例：额外体力 95 时吃下本会 +10 额外体力的食物，(95+10) mod 100 = 5，额外体力变为 5。");
+                    "【초과】추가 체력이 이 값에 도달하면 상한으로 고정하지 않고 나머지 값을 적용합니다(100 = 게임 내 추가 체력의 최대치). 기본값은 100입니다.\n" +
+                    "예: 추가 체력이 95일 때 추가 체력 10을 얻으면 (95 + 10) % 100 = 5가 되어 추가 체력이 5가 됩니다.");
 
-                // ---------------- 【熬夜】 ----------------
+                // ---------------- 【밤샘】 ----------------
                 NightOwlEnabled = BindL(config, "程序员", "熬夜-启用", true,
-                    "【熬夜】是否启用。默认 true。");
+                    "【밤샘】기능의 활성화 여부입니다. 기본값은 true입니다.");
                 NightOwlIntervalSeconds = BindL(config, "程序员", "熬夜-间隔", 60f,
-                    "【熬夜】每隔多少秒检测一次（秒）。默认 60。\n" +
-                    "检测时若为「夜晚」（DayNightManager.isDay < 0.5），则获得一次能量饮料效果；\n" +
-                    "加速结束后**不会**额外清除因此产生的困倦。设为 0 关闭。");
+                    "【밤샘】효과를 확인하는 간격입니다(초). 기본값은 60초입니다.\n" +
+                    "확인 시점이 밤(DayNightManager.isDay < 0.5)이면 에너지 드링크 효과를 한 번 얻습니다.\n" +
+                    "이동 속도 증가 효과가 끝나도 이로 인해 발생한 졸음은 추가로 제거되지 않습니다. 0으로 설정하면 비활성화합니다.");
 
-                // ---------------- 【开挂】 ----------------
+                // ---------------- 【치트】 ----------------
                 CheatEnabled = BindL(config, "程序员", "开挂-启用", true,
-                    "【开挂】是否启用。默认 true。");
+                    "【치트】기능의 활성화 여부입니다. 기본값은 true입니다.");
                 CheatCleanIntervalSeconds = BindL(config, "程序员", "开挂-检测间隔", 10f,
-                    "【开挂·无队友】每隔多少秒检测一次（秒）。默认 10。\n" +
-                    "检测时若自身「无队友半径」内没有其他玩家，则随机削减自身 1 项负面状态。设为 0 关闭。");
+                    "【치트·솔로】상태를 확인하는 간격입니다(초). 기본값은 10초입니다.\n" +
+                    "확인 시 자신의 '팀원 판정 반경' 안에 다른 플레이어가 없으면 부정적 상태 하나를 무작위로 감소시킵니다. 0으로 설정하면 비활성화합니다.");
                 CheatSoloRadius = BindL(config, "程序员", "开挂-无队友半径", 30f,
-                    "【开挂·无队友】判定「没有其他玩家」的半径（米）。默认 30。");
+                    "【치트·솔로】주변에 다른 플레이어가 없는 것으로 판정할 반경입니다(미터). 기본값은 30입니다.");
                 CheatCleanAmount = BindL(config, "程序员", "开挂-削减量", 0.025f,
-                    "【开挂·无队友】每次随机削减 1 项负面状态的值（0.025 = 2.5 点）。默认 0.025。设为 0 关闭。");
+                    "【치트·솔로】매번 무작위로 선택된 부정적 상태 하나를 감소시키는 수치입니다(0.025 = 2.5포인트). 기본값은 0.025입니다. 0으로 설정하면 비활성화합니다.");
                 CheatCleanTypes = BindL(config, "程序员", "开挂-负面状态", "Injury,Spores,Poison,Drowsy,Cold,Hot",
-                    "【开挂·无队友】可被随机削减的负面状态（STATUSTYPE 名，英文逗号分隔）。\n" +
-                    "默认：损伤 / 孢子 / 中毒 / 睡眠 / 寒冷 / 炎热。");
+                    "【치트·솔로】무작위 감소 대상으로 지정할 부정적 상태입니다. STATUSTYPE 이름을 영문 쉼표로 구분합니다.\n" +
+                    "기본값: 부상 / 포자 / 중독 / 졸음 / 추위 / 더위.");
                 CheatCopyEnabled = BindL(config, "程序员", "开挂-复制启用", true,
-                    "【开挂·复制】是否启用。默认 true。");
+                    "【치트·복사】기능의 활성화 여부입니다. 기본값은 true입니다.");
                 CheatCopyIntervalSeconds = BindL(config, "程序员", "开挂-复制间隔", 180f,
-                    "【开挂·复制】每隔多少秒检测一次（秒）。默认 180。\n" +
-                    "检测时若自身「没有任何负面状态」（见「开挂-负面状态」），\n" +
-                    "则复制在场随机一名其他玩家当前职业的随机 1 个职业效果，持续「开挂-复制时长」秒。设为 0 关闭。");
+                    "【치트·복사】효과를 확인하는 간격입니다(초). 기본값은 180초입니다.\n" +
+                    "자신에게 아무런 부정적 상태도 없으면(「치트-부정적 상태」 설정 참조),\n" +
+                    "현재 게임에 있는 다른 플레이어 한 명의 직업 효과 중 하나를 무작위로 복사합니다. 복사한 효과는 「치트-복사 지속 시간」 동안 유지됩니다. 0으로 설정하면 비활성화합니다.");
                 CheatCopyDurationSeconds = BindL(config, "程序员", "开挂-复制时长", 180f,
-                    "【开挂·复制】复制到的职业效果生效时长（秒）。默认 180（与复制间隔一致，直到下一次检测）。\n" +
-                    "对「加速 / 无限体力」这类有持续时间的 affliction 效果会在窗口内自动续发，\n" +
-                    "对一次性效果（发放物品 / 施加状态）只生效一次。设为 0 表示只生效一次、不续发。");
+                    "【치트·복사】복사한 직업 효과가 유지되는 시간입니다(초). 기본값은 180초입니다(복사 간격과 동일하여 다음 확인 시점까지 유지됩니다).\n" +
+                    "이동 속도 증가 / 무한 체력처럼 지속 시간이 있는 효과는 설정된 시간 동안 자동으로 갱신됩니다.\n" +
+                    "아이템 지급 / 상태 부여처럼 일회성 효과는 한 번만 발동합니다. 0으로 설정하면 한 번만 발동하고 갱신하지 않습니다.");
                 CheatCopyNotify = BindL(config, "程序员", "开挂-复制提示", true,
-                    "【开挂·复制】成功复制到效果时是否在屏幕上显示提示（与法师效果提示同款 Toast）。默认 true。");
+                    "【치트·복사】효과 복사에 성공했을 때 화면에 알림을 표시할지 설정합니다. 마법사 효과 알림과 같은 토스트 메시지입니다. 기본값은 true입니다.");
             }
         }
 
-        // ===============================================================
-        // 混乱末影人（ChaosEnderman）：【混乱传送】/【混乱】/【末影】
+                // ===============================================================
+        // 혼돈의 엔더맨（Chaos Enderman）
         // ===============================================================
         public class ChaosEndermanConfig
         {
@@ -3105,17 +3358,17 @@ DrowsyClearAmount = BindL(config, "先驱", "高代谢-加速后清除困倦", 0
             public ConfigEntry<int> MinPlayers { get; private set; }
             public ConfigEntry<int> Weight { get; private set; }
 
-            // ---------------- 【混乱传送】：周期检测自身负面状态 → 易位 / 获得曲迁菇 ----------------
+            // ---------------- 【혼돈의 순간이동】: 부정적 상태를 주기적으로 확인 → 순간이동 / 곡천 버섯 획득 ----------------
             public ConfigEntry<float> TeleportIntervalSeconds { get; private set; }
             public ConfigEntry<float> TeleportRotateSeconds { get; private set; }
             public ConfigEntry<string> TeleportStatusPool { get; private set; }
             public ConfigEntry<bool> TeleportGrantFungus { get; private set; }
 
-            // ---------------- 【混乱】：拾取物品概率消失并强制使用潘多拉餐盒 ----------------
+            // ---------------- 【혼돈】: 아이템을 주울 때 일정 확률로 사라지고 강제로 판도라의 도시락 사용 ----------------
             public ConfigEntry<float> ChaosPickupVanishChance { get; private set; }
             public ConfigEntry<string> ChaosPickupBlacklist { get; private set; }
 
-            // ---------------- 【末影】：惩罚饮品 / 死亡掉落 / 水体 / 曲迁菇积攒 ----------------
+            // ---------------- 【엔더】: 음료 페널티 / 사망 시 아이템 생성 / 물속 효과 / 곡천 버섯 누적 ----------------
             public ConfigEntry<string> EnderPenaltyDrinks { get; private set; }
             public ConfigEntry<float> EnderDrinkInjury { get; private set; }
             public ConfigEntry<bool> EnderDeathFungus { get; private set; }
@@ -3129,76 +3382,76 @@ DrowsyClearAmount = BindL(config, "先驱", "高代谢-加速后清除困倦", 0
 
             public void Initialize(ConfigFile config)
             {
-                Enabled = BindL(config, "混乱末影人", "启用职业", true, "是否启用混乱末影人职业。");
+                Enabled = BindL(config, "混乱末影人", "启用职业", true, "혼돈의 엔더맨 직업의 활성화 여부.");
                 MaxPlayers = BindL(config, "混乱末影人", "最大人数", 1,
-                    "混乱末影人最多分配给几名玩家。设为 0 表示不限制。默认 1。");
+                    "혼돈의 엔더맨을 최대 몇 명에게 배정할지 설정합니다. 0으로 설정하면 인원 제한이 없습니다. 기본값은 1입니다.");
                 MinPlayers = BindL(config, "混乱末影人", "最小人数", 0,
-                    "混乱末影人最少分配给几名玩家。人数不足时会优先补齐该职业。");
+                    "혼돈의 엔더맨을 최소 몇 명에게 배정할지 설정합니다. 인원이 부족하면 해당 직업을 우선 배정합니다.");
                 Weight = BindL(config, "混乱末影人", "抽取权重", 5,
-                    "随机分配时混乱末影人被抽中的权重。默认 5（负面代价较重，低于普通职业的 10）。");
+                    "무작위 직업 배정 시 혼돈의 엔더맨이 선택될 확률 가중치입니다. 부정적인 페널티가 큰 직업이므로 기본 직업의 10보다 낮은 5입니다.");
 
-                // ---------------- 【混乱传送】 ----------------
+                // ---------------- 【혼돈의 순간이동】 ----------------
                 TeleportIntervalSeconds = BindL(config, "混乱末影人", "混乱传送-检测间隔", 30f,
-                    "【混乱传送】每隔多少秒检测一次自身负面状态（秒）。默认 30。设为 0 关闭该检测。");
+                    "【혼돈의 순간이동】자신의 부정적 상태를 확인하는 간격입니다(초). 기본값은 30초입니다. 0으로 설정하면 확인을 비활성화합니다.");
                 TeleportRotateSeconds = BindL(config, "混乱末影人", "混乱传送-状态轮换间隔", 150f,
-                    "【混乱传送】每隔多少秒从状态池中**随机换一种**被检测状态（秒）。默认 150。");
+                    "【혼돈의 순간이동】상태 목록에서 확인할 부정적 상태를 무작위로 변경하는 간격입니다(초). 기본값은 150초입니다.");
                 TeleportStatusPool = BindL(config, "混乱末影人", "混乱传送-状态池",
                     "Injury,Hot,Cold,Poison,Spores,Thorns,Drowsy,Curse,Petrify,Arrow",
-                    "【混乱传送】参与轮换检测的负面状态（STATUSTYPE 名，英文逗号分隔）。\n" +
-                    "默认：损伤 / 炎热 / 寒冷 / 中毒 / 孢子 / 荆棘 / 困倦 / 诅咒 / 石化 / 箭。\n" +
-                    "每次轮换会从池中**随机抽取**一种（尽量不重复上一种）；无法识别的名字会被跳过（并在日志中提示一次）。");
+                    "【혼돈의 순간이동】순환 확인 대상인 부정적 상태입니다. STATUSTYPE 이름을 영문 쉼표로 구분합니다.\n" +
+                    "기본값: 부상 / 더위 / 추위 / 중독 / 포자 / 가시 / 졸음 / 저주 / 석화 / 화살.\n" +
+                    "상태를 변경할 때마다 목록에서 하나를 무작위로 선택하며, 직전 상태가 반복되지 않도록 최대한 피합니다. 인식할 수 없는 이름은 건너뛰며 로그에 한 번 표시됩니다.");
                 TeleportGrantFungus = BindL(config, "混乱末影人", "混乱传送-未增加发放曲迁菇", true,
-                    "【混乱传送】检测时若该状态相比上次检测**没有增加**，是否获得 1 个曲迁菇。默认 true。\n" +
-                    "曲迁菇只放入 3 个物品栏空位；物品栏已满时**不获得**。\n" +
-                    "（首次检测因没有上次记录，按「没有增加」处理，也会尝试获得 1 个。）");
+                    "【혼돈의 순간이동】상태를 확인했을 때 해당 상태가 이전 확인 시점보다 증가하지 않았다면 곡천 버섯 1개를 지급할지 설정합니다. 기본값은 true입니다.\n" +
+                    "곡천 버섯은 인벤토리의 빈 슬롯에만 지급됩니다. 빈 슬롯이 없으면 지급되지 않습니다.\n" +
+                    "최초 확인 시에는 이전 기록이 없으므로 상태가 증가하지 않은 것으로 처리하여 지급을 시도합니다.");
 
-                // ---------------- 【混乱】 ----------------
+                // ---------------- 【혼돈】 ----------------
                 ChaosPickupVanishChance = BindL(config, "混乱末影人", "混乱-拾取消失概率", 0.5f,
-                    "【混乱】拾取物品时物品直接消失的概率（0.5 = 50%）。\n" +
-                    "命中时：物品消失，并强制对自身使用一次潘多拉餐盒。默认 0.50。设为 0 关闭。");
+                    "【혼돈】아이템을 주울 때 해당 아이템이 즉시 사라질 확률입니다(0.5 = 50%).\n" +
+                    "발동하면 아이템이 사라지고 자신에게 판도라의 도시락 효과가 강제로 한 번 사용됩니다. 기본값은 0.50입니다. 0으로 설정하면 비활성화합니다.");
                 ChaosPickupBlacklist = BindL(config, "混乱末影人", "混乱-特殊物品黑名单",
                     "Mushroom Glow,WarpFungus,PandorasBox,Flare,Strange Gem," +
                     "Amulet_Healing,Amulet_SuperJump,Amulet_Clone,Amulet_InfiniteStamina,ScoutsHonor",
-                    "【混乱】拾取这些物品时不受影响（不会消失、也不会触发潘多拉餐盒），英文逗号分隔。\n" +
-                    "默认：诡异菇、曲迁菇、潘多拉餐盒、信号棒、奇怪水晶、童军的毅力 / 进取 / 盛情 / 野心、童军的荣耀。");
+                    "【혼돈】다음 아이템은 주워도 영향을 받지 않습니다. 아이템이 사라지거나 판도라의 도시락 효과가 발동하지 않습니다. 영문 쉼표로 구분합니다.\n" +
+                    "기본값: 기이한 버섯, 곡천 버섯, 판도라의 도시락, 신호탄, 기묘한 수정, 정찰대의 끈기 / 도약 / 분신 / 무한 체력 펜던트, 정찰대의 명예.");
 
-                // ---------------- 【末影】 ----------------
+                // ---------------- 【엔더】 ----------------
                 EnderPenaltyDrinks = BindL(config, "混乱末影人", "末影-惩罚饮品", "Sports Drink,Cure-All",
-                    "【末影】食用这些饮品（预制体名，英文逗号分隔）后增加损伤。\n" +
-                    "默认 Sports Drink（运动饮料）/ Cure-All（万灵药）。");
+                    "【엔더】다음 음료를 마시면 부상 수치가 증가합니다. 아이템 프리팹 이름을 영문 쉼표로 구분합니다.\n" +
+                    "기본값: 스포츠 음료 Sports Drink / 만병통치약 Cure-All.");
                 EnderDrinkInjury = BindL(config, "混乱末影人", "末影-饮品损伤", 0.2f,
-                    "【末影】每次食用「末影-惩罚饮品」后增加的损伤（0.2 = 20 点）。默认 0.20。设为 0 关闭。");
+                    "【엔더】지정된 페널티 음료를 마실 때마다 증가하는 부상 수치입니다(0.2 = 20포인트). 기본값은 0.20입니다. 0으로 설정하면 비활성화합니다.");
                 EnderDeathFungus = BindL(config, "混乱末影人", "末影-死亡生成曲迁菇", true,
-                    "【末影】死亡时是否在尸体处生成 1 个曲迁菇。默认 true。");
+                    "【엔더】사망했을 때 시체가 있는 위치에 곡천 버섯 1개를 생성할지 설정합니다. 기본값은 true입니다.");
                 EnderWaterIntervalSeconds = BindL(config, "混乱末影人", "末影-水体检测间隔", 5f,
-                    "【末影】每隔多少秒检测一次自身是否处于水体、以及曲迁菇数量（秒）。默认 5。\n" +
-                    "水体指海滩 / 森蕈 / 雾沼等实际水体；雪山 / 方山的温泉不计入。\n" +
-                    "设为 0 关闭水体检测与曲迁菇积攒检测。");
+                    "【엔더】자신이 물속에 있는지, 곡천 버섯을 몇 개 가지고 있는지 확인하는 간격입니다(초). 기본값은 5초입니다.\n" +
+                    "물속은 해변 / 버섯 숲 / 안개 늪 등의 실제 수역을 의미합니다. 설산 / 평원산의 온천은 포함되지 않습니다.\n" +
+                    "0으로 설정하면 물속 확인과 곡천 버섯 누적 확인을 비활성화합니다.");
                 EnderWaterInjury = BindL(config, "混乱末影人", "末影-水中损伤", 0.10f,
-                    "【末影】检测时若自身处于水体，增加的损伤（0.10 = 10 点）。默认 0.10。设为 0 关闭。");
+                    "【엔더】확인 시 자신이 물속에 있다면 증가하는 부상 수치입니다(0.10 = 10포인트). 기본값은 0.10입니다. 0으로 설정하면 비활성화합니다.");
                 EnderWaterTeleport = BindL(config, "混乱末影人", "末影-水中传送", true,
-                    "【末影】检测时若自身处于水体，是否立即把自身传送到随机一名其他存活玩家处。默认 true。");
+                    "【엔더】확인 시 자신이 물속에 있다면 생존 중인 다른 플레이어 한 명에게 무작위로 순간이동할지 설정합니다. 기본값은 true입니다.");
                 EnderFungusDrowsyThreshold = BindL(config, "混乱末影人", "末影-曲迁菇数量阈值", 1,
-                    "【末影】当自身物品栏 + 已装备背包中的曲迁菇总数**大于**该值时触发困倦。默认 1（即总数 ≥ 2 时触发）。");
+                    "【엔더】인벤토리와 장착한 배낭에 보유한 곡천 버섯의 총개수가 이 값보다 많으면 졸음 효과가 발동합니다. 기본값은 1입니다(총 2개 이상 보유 시 발동).");
                 EnderFungusDrowsy = BindL(config, "混乱末影人", "末影-曲迁菇困倦", 0.20f,
-                    "【末影】曲迁菇总数超过阈值时，每次检测增加的困倦（0.20 = 20 点）。默认 0.20。设为 0 关闭。");
+                    "【엔더】곡천 버섯 보유 개수가 설정한 기준을 초과하면 확인할 때마다 증가하는 졸음 수치입니다(0.20 = 20포인트). 기본값은 0.20입니다. 0으로 설정하면 비활성화합니다.");
 
                 WarpFungusItem = BindL(config, "混乱末影人", "曲迁菇物品", "WarpFungus",
-                    "「曲迁菇」的物品预制体名。用于发放、计数与死亡掉落。默认 WarpFungus。");
+                    "곡천 버섯의 아이템 프리팹 이름입니다. 지급, 개수 확인, 사망 시 생성에 사용됩니다. 기본값은 WarpFungus입니다.");
             }
         }
-
+    
         // ===============================================================
         // 石像鬼（Gargoyle）：【石躯】/【石化】/【破壳】/【畏光】/【守护】
         // ===============================================================
-        public class GargoyleConfig
+                public class GargoyleConfig
         {
             public ConfigEntry<bool> Enabled { get; private set; }
             public ConfigEntry<int> MaxPlayers { get; private set; }
             public ConfigEntry<int> MinPlayers { get; private set; }
             public ConfigEntry<int> Weight { get; private set; }
 
-            // ---------------- 【石躯】：静止蓄石化 / 达到阈值获得状态收益 ----------------
+            // ---------------- 【석상 육체】: 움직이지 않고 석화 축적 / 임계값 도달 시 상태 효과 획득 ----------------
             public ConfigEntry<float> InitialPetrify { get; private set; }
             public ConfigEntry<float> MoveCheckIntervalSeconds { get; private set; }
             public ConfigEntry<float> MoveThresholdMeters { get; private set; }
@@ -3219,7 +3472,7 @@ DrowsyClearAmount = BindL(config, "先驱", "高代谢-加速后清除困倦", 0
             public ConfigEntry<float> InvincibleThreshold { get; private set; }
             public ConfigEntry<bool> InvincibleEnabled { get; private set; }
 
-            // ---------------- 【石化】：食物变石头 / 拾取石头的随机结果 ----------------
+            // ---------------- 【석화】: 음식을 돌로 변환 / 돌을 주웠을 때 무작위 효과 ----------------
             public ConfigEntry<int> FoodPetrifyThreshold { get; private set; }
             public ConfigEntry<string> FoodToStoneItem { get; private set; }
             public ConfigEntry<string> FoodExemptItems { get; private set; }
@@ -3241,7 +3494,7 @@ DrowsyClearAmount = BindL(config, "先驱", "高代谢-加速后清除困倦", 0
             public ConfigEntry<float> StoneStatueCurse { get; private set; }
             public ConfigEntry<int> StoneStatuePetrifyClear { get; private set; }
 
-            // ---------------- 【破壳】：高石化一次性爆发 ----------------
+            // ---------------- 【껍질 깨기】: 석화 수치가 높을 때 한 번 발동하는 폭발 효과 ----------------
             public ConfigEntry<float> ShellIntervalSeconds { get; private set; }
             public ConfigEntry<float> ShellCooldownSeconds { get; private set; }
             public ConfigEntry<int> ShellPetrifyThreshold { get; private set; }
@@ -3253,7 +3506,7 @@ DrowsyClearAmount = BindL(config, "先驱", "高代谢-加速后清除困倦", 0
             public ConfigEntry<bool> ShellSprint { get; private set; }
             public ConfigEntry<bool> ShellInfiniteStamina { get; private set; }
 
-            // ---------------- 【畏光】：白天叠困倦 / 困倦高时叠石化 ----------------
+            // ---------------- 【빛 공포증】: 낮 동안 졸음 축적 / 졸음이 높으면 석화 축적 ----------------
             public ConfigEntry<float> LightIntervalSeconds { get; private set; }
             public ConfigEntry<int> LightLowPetrifyThreshold { get; private set; }
             public ConfigEntry<float> LightDayDrowsy { get; private set; }
@@ -3261,7 +3514,7 @@ DrowsyClearAmount = BindL(config, "先驱", "高代谢-加速后清除困倦", 0
             public ConfigEntry<float> LightDrowsyInjury { get; private set; }
             public ConfigEntry<int> LightDrowsyPetrify { get; private set; }
 
-            // ---------------- 【守护】：高石化时范围减伤 + 无敌 ----------------
+            // ---------------- 【수호】: 석화 수치가 높을 때 주변 플레이어 피해 감소 및 무적 부여 ----------------
             public ConfigEntry<float> GuardIntervalSeconds { get; private set; }
             public ConfigEntry<int> GuardPetrifyThreshold { get; private set; }
             public ConfigEntry<float> GuardRadius { get; private set; }
@@ -3270,158 +3523,158 @@ DrowsyClearAmount = BindL(config, "先驱", "高代谢-加速后清除困倦", 0
 
             public void Initialize(ConfigFile config)
             {
-                Enabled = BindL(config, "石像鬼", "启用职业", true, "是否启用石像鬼职业。");
+                Enabled = BindL(config, "石像鬼", "启用职业", true, "가고일 직업을 활성화할지 여부입니다.");
                 MaxPlayers = BindL(config, "石像鬼", "最大人数", 1,
-                    "石像鬼最多分配给几名玩家。设为 0 表示不限制。默认 1。");
+                    "가고일을 최대 몇 명의 플레이어에게 배정할지 설정합니다. 0으로 설정하면 제한이 없습니다. 기본값 1.");
                 MinPlayers = BindL(config, "石像鬼", "最小人数", 0,
-                    "石像鬼最少分配给几名玩家。人数不足时会优先补齐该职业。");
+                    "가고일을 최소 몇 명의 플레이어에게 배정할지 설정합니다. 인원이 부족하면 이 직업을 우선 배정합니다.");
                 Weight = BindL(config, "石像鬼", "抽取权重", 5,
-                    "随机分配时石像鬼被抽中的权重。默认 5（需要长期站桩，负面代价较重）。");
+                    "무작위 직업 배정 시 가고일이 선택될 확률 가중치입니다. 기본값 5 (장시간 가만히 있어야 하며 부정적인 대가가 큽니다).");
 
-                // ---------------- 【石躯】 ----------------
+                // ---------------- 【석상 육체】 ----------------
                 InitialPetrify = BindL(config, "石像鬼", "石躯-初始石化", 0.40f,
-                    "【石躯】开局初始自带的石化值（0.40 = 40 点）。默认 0.40。");
+                    "【석상 육체】게임 시작 시 기본으로 보유하는 석화 수치입니다 (0.40 = 40 포인트). 기본값 0.40.");
                 MoveCheckIntervalSeconds = BindL(config, "石像鬼", "石躯-位移检测间隔", 5f,
-                    "【石躯】每隔多少秒记录并检测一次位置（秒）。默认 5。设为 0 关闭位移检测。");
+                    "【석상 육체】몇 초마다 위치를 기록하고 이동 여부를 확인할지 설정합니다 (초). 기본값 5. 0으로 설정하면 이동 감지를 비활성화합니다.");
                 MoveThresholdMeters = BindL(config, "石像鬼", "石躯-静止位移阈值", 1.0f,
-                    "【石躯】两次检测之间位移小于该值（米）视为「静止」。默认 1.0。");
+                    "【석상 육체】두 번의 검사 사이 이동 거리가 이 값(미터)보다 작으면 정지 상태로 판정합니다. 기본값 1.0.");
                 StationaryPetrifyGain = BindL(config, "石像鬼", "石躯-静止石化增加", 5,
-                    "【石躯】判定为静止时，每次检测增加的石化值（百分比整数）。默认 5。");
+                    "【석상 육체】정지 상태로 판정될 때마다 증가하는 석화 수치입니다 (정수 퍼센트). 기본값 5.");
                 PetrifyCap = BindL(config, "石像鬼", "石躯-石化上限", 80,
-                    "【石躯】站立增加的石化上限：达到该值后不再因静止而增加。默认 80。");
+                    "【석상 육체】가만히 서 있을 때 증가하는 석화 수치의 상한입니다. 이 값에 도달하면 더 이상 정지 상태로 석화가 증가하지 않습니다. 기본값 80.");
                 MovingPetrifyLoss = BindL(config, "石像鬼", "石躯-移动石化减少", 1,
-                    "【石躯】判定为移动时，每次检测减少的石化值（百分比整数）。默认 1。");
+                    "【석상 육체】이동 상태로 판정될 때마다 감소하는 석화 수치입니다 (정수 퍼센트). 기본값 1.");
                 StatusCheckIntervalSeconds = BindL(config, "石像鬼", "石躯-状态检测间隔", 10f,
-                    "【石躯】每隔多少秒按石化值结算一次状态收益（秒）。默认 10。设为 0 关闭。");
+                    "【석상 육체】몇 초마다 석화 수치에 따른 상태 효과를 적용할지 설정합니다 (초). 기본값 10. 0으로 설정하면 비활성화합니다.");
                 DrowsyThreshold = BindL(config, "石像鬼", "石躯-困倦阈值", 0.30f,
-                    "【石躯】石化达到该值时，开始削减困倦（0.30 = 30 点）。默认 0.30。");
+                    "【석상 육체】석화 수치가 이 값에 도달하면 졸음 수치를 감소시키기 시작합니다 (0.30 = 30 포인트). 기본값 0.30.");
                 DrowsyReduce = BindL(config, "石像鬼", "石躯-困倦削减", 0.25f,
-                    "【石躯】每次状态检测削减的困倦（0.25 = 25 点）。默认 0.25。");
+                    "【석상 육체】상태 검사 때마다 감소시키는 졸음 수치입니다 (0.25 = 25 포인트). 기본값 0.25.");
                 StaminaThreshold = BindL(config, "石像鬼", "石躯-额外体力阈值", 0.50f,
-                    "【石躯】石化达到该值时，额外获得体力 / 削减中毒与孢子（0.50 = 50 点）。默认 0.50。");
+                    "【석상 육체】석화 수치가 이 값에 도달하면 추가 체력을 얻고 중독 및 포자 수치를 감소시킵니다 (0.50 = 50 포인트). 기본값 0.50.");
                 StaminaGain = BindL(config, "石像鬼", "石躯-额外体力", 5f,
-                    "【石躯】每次状态检测增加的额外体力。默认 5。");
+                    "【석상 육체】상태 검사 때마다 증가하는 추가 체력입니다. 기본값 5.");
                 PoisonReduce = BindL(config, "石像鬼", "石躯-中毒削减", 0.30f,
-                    "【石躯】每次状态检测削减的中毒（0.30 = 30 点）。默认 0.30。");
+                    "【석상 육체】상태 검사 때마다 감소시키는 중독 수치입니다 (0.30 = 30 포인트). 기본값 0.30.");
                 SporesReduce = BindL(config, "石像鬼", "石躯-孢子削减", 0.30f,
-                    "【石躯】每次状态检测削减的孢子（0.30 = 30 点）。默认 0.30。");
+                    "【석상 육체】상태 검사 때마다 감소시키는 포자 수치입니다 (0.30 = 30 포인트). 기본값 0.30.");
                 HungerThreshold = BindL(config, "石像鬼", "石躯-饥饿阈值", 0.70f,
-                    "【石躯】石化达到该值时，额外削减饥饿 / 寒冷 / 炎热（0.70 = 70 点）。默认 0.70。");
+                    "【석상 육체】석화 수치가 이 값에 도달하면 허기, 추위, 더위 수치를 추가로 감소시킵니다 (0.70 = 70 포인트). 기본값 0.70.");
                 HungerReduce = BindL(config, "石像鬼", "石躯-饥饿削减", 0.025f,
-                    "【石躯】每次状态检测削减的饥饿（0.025 = 2.5 点）。默认 0.025。");
+                    "【석상 육체】상태 검사 때마다 감소시키는 허기 수치입니다 (0.025 = 2.5 포인트). 기본값 0.025.");
                 ColdReduce = BindL(config, "石像鬼", "石躯-寒冷削减", 0.50f,
-                    "【石躯】每次状态检测削减的寒冷（0.50 = 50 点）。默认 0.50。");
+                    "【석상 육체】상태 검사 때마다 감소시키는 추위 수치입니다 (0.50 = 50 포인트). 기본값 0.50.");
                 HotReduce = BindL(config, "石像鬼", "石躯-炎热削减", 0.50f,
-                    "【石躯】每次状态检测削减的炎热（0.50 = 50 点）。默认 0.50。");
+                    "【석상 육체】상태 검사 때마다 감소시키는 더위 수치입니다 (0.50 = 50 포인트). 기본값 0.50.");
                 InvincibleThreshold = BindL(config, "石像鬼", "石躯-无敌阈值", 0.80f,
-                    "【石躯】石化达到该值时，每次状态检测获得一次无敌（0.80 = 80 点）。默认 0.80。");
+                    "【석상 육체】석화 수치가 이 값에 도달하면 상태 검사 때마다 무적 효과를 한 번 얻습니다 (0.80 = 80 포인트). 기본값 0.80.");
                 InvincibleEnabled = BindL(config, "石像鬼", "石躯-无敌启用", true,
-                    "【石躯】是否启用「石化 ≥ 阈值时获得无敌」。默认 true。");
+                    "【석상 육체】석화 수치가 임계값 이상일 때 무적 효과를 얻는 기능을 활성화할지 설정합니다. 기본값 true.");
 
-                // ---------------- 【石化】 ----------------
+                // ---------------- 【석화】 ----------------
                 FoodPetrifyThreshold = BindL(config, "石像鬼", "石化-食物石化阈值", 30,
-                    "【石化】自身石化达到该值时，拾取可食用物品会被变成石头（百分比整数）。默认 30。");
+                    "【석화】자신의 석화 수치가 이 값에 도달하면 식용 아이템을 주울 때 돌로 변환됩니다 (정수 퍼센트). 기본값 30.");
                 FoodToStoneItem = BindL(config, "石像鬼", "石化-食物变石物品", "Stone",
-                    "【石化】可食用物品被转化成的物品预制体名。默认 Stone（石头）。");
+                    "【석화】식용 아이템을 변환할 때 사용하는 아이템 프리팹 이름입니다. 기본값 Stone.");
                 FoodExemptItems = BindL(config, "石像鬼", "石化-食物豁免物品", "Mushroom Glow,Cure-All,PandorasBox",
-                    "【石化】这些可食用物品即使达到阈值也不会变成石头（英文逗号分隔）。\n" +
-                    "默认：诡异菇 Mushroom Glow、万灵药 Cure-All、潘多拉餐盒 PandorasBox。");
+                    "【석화】아래 식용 아이템은 임계값에 도달해도 돌로 변하지 않습니다 (영문 쉼표로 구분).\n" +
+                    "기본값: 발광 버섯 Mushroom Glow, 만병통치약 Cure-All, 판도라 상자 PandorasBox.");
                 StoneItem = BindL(config, "石像鬼", "石化-石头物品", "Stone",
-                    "【石化】触发随机判定的「石头」物品预制体名。默认 Stone。");
+                    "【석화】무작위 판정이 적용되는 '돌' 아이템의 프리팹 이름입니다. 기본값 Stone.");
                 StatueItem = BindL(config, "石像鬼", "石化-雕像物品", "ScoutEffigy",
-                    "【石化】2.5% 分支把石头变成的物品预制体名。默认 ScoutEffigy（童军雕像）。");
+                    "【석화】2.5% 확률 분기에서 돌을 변환하는 아이템 프리팹 이름입니다. 기본값 ScoutEffigy (정찰병 조각상).");
                 StoneNoChangeChance = BindL(config, "石像鬼", "石化-石头-无变化概率", 0.30f,
-                    "【石化】拾取石头时「无变化」的概率。默认 0.30。");
+                    "【석화】돌을 주웠을 때 아무 변화도 일어나지 않을 확률입니다. 기본값 0.30.");
                 StonePetrifyStaminaChance = BindL(config, "石像鬼", "石化-石头-石化回体概率", 0.30f,
-                    "【石化】拾取石头时「+石化 / -损伤 / +额外体力」的概率。默认 0.30。");
+                    "【석화】돌을 주웠을 때 석화 증가, 부상 감소, 추가 체력 획득 효과가 발생할 확률입니다. 기본값 0.30.");
                 StonePetrifyGain = BindL(config, "石像鬼", "石化-石头-石化回体-石化", 5,
-                    "【石化】该分支增加的石化值（百分比整数）。默认 5。");
+                    "【석화】해당 효과가 발동하면 증가하는 석화 수치입니다 (정수 퍼센트). 기본값 5.");
                 StoneInjuryReduce = BindL(config, "石像鬼", "石化-石头-石化回体-损伤", 0.05f,
-                    "【石化】该分支削减的损伤（0.05 = 5 点）。默认 0.05。");
+                    "【석화】해당 효과가 발동하면 감소하는 부상 수치입니다 (0.05 = 5 포인트). 기본값 0.05.");
                 StoneStaminaGain = BindL(config, "石像鬼", "石化-石头-石化回体-体力", 10f,
-                    "【石化】该分支增加的额外体力。默认 10。");
+                    "【석화】해당 효과가 발동하면 증가하는 추가 체력입니다. 기본값 10.");
                 StoneHungerSprintChance = BindL(config, "石像鬼", "石化-石头-解饿加速概率", 0.30f,
-                    "【石化】拾取石头时「-饥饿 / 获得一次加速」的概率。默认 0.30。");
+                    "【석화】돌을 주웠을 때 허기 감소 및 가속 효과를 한 번 얻을 확률입니다. 기본값 0.30.");
                 StoneHungerReduce = BindL(config, "石像鬼", "石化-石头-解饿加速-饥饿", 0.10f,
-                    "【石化】该分支削减的饥饿（0.10 = 10 点）。默认 0.10。");
+                    "【석화】해당 효과가 발동하면 감소하는 허기 수치입니다 (0.10 = 10 포인트). 기본값 0.10.");
                 StoneSprintEnabled = BindL(config, "石像鬼", "石化-石头-解饿加速-加速", true,
-                    "【石化】该分支是否给予一次加速（结束不清除困倦）。默认 true。");
+                    "【석화】해당 효과가 발동하면 가속 효과를 한 번 부여할지 설정합니다 (효과가 끝나도 졸음은 제거되지 않습니다). 기본값 true.");
                 StoneCleanseChance = BindL(config, "石像鬼", "石化-石头-清负概率", 0.075f,
-                    "【石化】拾取石头时「清除负面（诅咒与石化除外）+ 获得一次无敌」的概率。默认 0.075。");
+                    "【석화】돌을 주웠을 때 저주와 석화를 제외한 부정적인 상태를 제거하고 무적 효과를 한 번 얻을 확률입니다. 기본값 0.075.");
                 StoneCleanseInvincible = BindL(config, "石像鬼", "石化-石头-清负-无敌", true,
-                    "【石化】清负分支是否额外给予一次无敌。默认 true。");
+                    "【석화】부정적인 상태 제거 효과가 발동할 때 추가로 무적 효과를 부여할지 설정합니다. 기본값 true.");
                 StoneStatueChance = BindL(config, "石像鬼", "石化-石头-雕像概率", 0.025f,
-                    "【石化】拾取石头时触发「化成童军雕像」特殊判定的概率。默认 0.025。");
+                    "【석화】돌을 주웠을 때 정찰병 조각상으로 변하는 특별 판정이 발생할 확률입니다. 기본값 0.025.");
                 StoneStatueLowThreshold = BindL(config, "石像鬼", "石化-石头-雕像-低档阈值", 50,
-                    "【石化】雕像判定的低档石化阈值：≥该值但 < 高档阈值时，额外 +诅咒。默认 50。");
+                    "【석화】조각상 판정의 낮은 단계 석화 임계값입니다. 이 값 이상이고 높은 단계 임계값 미만이면 저주가 추가됩니다. 기본값 50.");
                 StoneStatueHighThreshold = BindL(config, "石像鬼", "石化-石头-雕像-高档阈值", 70,
-                    "【石化】雕像判定的高档石化阈值：≥该值时不加诅咒。默认 70。");
+                    "【석화】조각상 판정의 높은 단계 석화 임계값입니다. 이 값 이상이면 저주가 추가되지 않습니다. 기본값 70.");
                 StoneStatueCurse = BindL(config, "石像鬼", "石化-石头-雕像-诅咒", 0.05f,
-                    "【石化】低档雕像分支增加的诅咒（0.05 = 5 点）。默认 0.05。");
+                    "【석화】낮은 단계 조각상 효과에서 증가하는 저주 수치입니다 (0.05 = 5 포인트). 기본값 0.05.");
                 StoneStatuePetrifyClear = BindL(config, "石像鬼", "石化-石头-雕像-清空石化", 100,
-                    "【石化】雕像分支清空的石化值（100 = 清零）。默认 100。");
+                    "【석화】조각상 효과가 발동하면 제거되는 석화 수치입니다 (100 = 완전히 제거). 기본값 100.");
 
-                // ---------------- 【破壳】 ----------------
+                // ---------------- 【껍질 깨기】 ----------------
                 ShellIntervalSeconds = BindL(config, "石像鬼", "破壳-间隔", 20f,
-                    "【破壳】每隔多少秒检测一次（秒）。默认 20。设为 0 关闭。");
+                    "【껍질 깨기】몇 초마다 조건을 확인할지 설정합니다 (초). 기본값 20. 0으로 설정하면 비활성화합니다.");
                 ShellCooldownSeconds = BindL(config, "石像鬼", "破壳-冷却", 180f,
-                    "【破壳】每次成功触发后的冷却时长（秒）。冷却期间不再检测石化，也不会再次触发。默认 180。");
+                    "【껍질 깨기】효과가 성공적으로 발동한 뒤 적용되는 재사용 대기시간입니다 (초). 대기시간 동안에는 석화 수치를 확인하지 않으며 다시 발동하지 않습니다. 기본값 180.");
                 ShellPetrifyThreshold = BindL(config, "石像鬼", "破壳-石化阈值", 80,
-                    "【破壳】石化必须大于该值才触发（百分比整数）。默认 80（即 >80）。");
+                    "【껍질 깨기】석화 수치가 이 값보다 높아야 발동합니다 (정수 퍼센트). 기본값 80 (즉, 80 초과).");
                 ShellPetrifyClear = BindL(config, "石像鬼", "破壳-清空石化", 100,
-                    "【破壳】触发时清空的石化值（100 = 清零）。默认 100。");
+                    "【껍질 깨기】효과 발동 시 제거되는 석화 수치입니다 (100 = 완전히 제거). 기본값 100.");
                 ShellRadius = BindL(config, "石像鬼", "破壳-半径", 15f,
-                    "【破壳】效果半径（米），含自己。默认 15。");
+                    "【껍질 깨기】효과 범위입니다 (미터). 자신도 범위에 포함됩니다. 기본값 15.");
                 ShellDrowsyReduce = BindL(config, "石像鬼", "破壳-困倦削减", 1.00f,
-                    "【破壳】为半径内所有玩家削减的困倦（1.00 = 100 点）。默认 1.00。");
+                    "【껍질 깨기】범위 안의 모든 플레이어에게 감소시키는 졸음 수치입니다 (1.00 = 100 포인트). 기본값 1.00.");
                 ShellStaminaGain = BindL(config, "石像鬼", "破壳-额外体力", 20f,
-                    "【破壳】为半径内所有玩家增加的额外体力。默认 20。");
+                    "【껍질 깨기】범위 안의 모든 플레이어에게 증가시키는 추가 체력입니다. 기본값 20.");
                 ShellInvincible = BindL(config, "石像鬼", "破壳-无敌", true,
-                    "【破壳】触发时是否给自身一次无敌。默认 true。");
+                    "【껍질 깨기】효과 발동 시 자신에게 무적 효과를 한 번 부여할지 설정합니다. 기본값 true.");
                 ShellSprint = BindL(config, "石像鬼", "破壳-加速", true,
-                    "【破壳】触发时是否给自身一次加速。默认 true。");
+                    "【껍질 깨기】효과 발동 시 자신에게 가속 효과를 한 번 부여할지 설정합니다. 기본값 true.");
                 ShellInfiniteStamina = BindL(config, "石像鬼", "破壳-无限体力", true,
-                    "【破壳】触发时是否给自身一次无限体力。默认 true。");
+                    "【껍질 깨기】효과 발동 시 자신에게 무한 체력 효과를 한 번 부여할지 설정합니다. 기본값 true.");
 
-                // ---------------- 【畏光】 ----------------
+                // ---------------- 【빛 공포증】 ----------------
                 LightIntervalSeconds = BindL(config, "石像鬼", "畏光-间隔", 10f,
-                    "【畏光】每隔多少秒检测一次白天与困倦（秒）。默认 10。设为 0 关闭。");
+                    "【빛 공포증】몇 초마다 낮인지와 졸음 수치를 확인할지 설정합니다 (초). 기본값 10. 0으로 설정하면 비활성화합니다.");
                 LightLowPetrifyThreshold = BindL(config, "石像鬼", "畏光-低石化阈值", 30,
-                    "【畏光】仅当自身石化低于该值时才在白天叠加困倦（百分比整数）。默认 30。");
+                    "【빛 공포증】자신의 석화 수치가 이 값보다 낮을 때만 낮 동안 졸음이 증가합니다 (정수 퍼센트). 기본값 30.");
                 LightDayDrowsy = BindL(config, "石像鬼", "畏光-白天困倦", 0.15f,
-                    "【畏光】白天且石化低于阈值时，每次检测增加的困倦（0.15 = 15 点）。默认 0.15。");
+                    "【빛 공포증】낮이고 석화 수치가 임계값보다 낮을 때 검사할 때마다 증가하는 졸음 수치입니다 (0.15 = 15 포인트). 기본값 0.15.");
                 LightDrowsyThreshold = BindL(config, "石像鬼", "畏光-困倦阈值", 0.50f,
-                    "【畏光】困倦达到该值时，额外增加损伤与石化（0.50 = 50 点）。默认 0.50。");
+                    "【빛 공포증】졸음 수치가 이 값에 도달하면 부상과 석화 수치가 추가로 증가합니다 (0.50 = 50 포인트). 기본값 0.50.");
                 LightDrowsyInjury = BindL(config, "石像鬼", "畏光-困倦损伤", 0.025f,
-                    "【畏光】困倦达到阈值时增加的损伤（0.025 = 2.5 点）。默认 0.025。");
+                    "【빛 공포증】졸음이 임계값에 도달했을 때 증가하는 부상 수치입니다 (0.025 = 2.5 포인트). 기본값 0.025.");
                 LightDrowsyPetrify = BindL(config, "石像鬼", "畏光-困倦石化", 10,
-                    "【畏光】困倦达到阈值时增加的石化值（百分比整数）。默认 10。");
+                    "【빛 공포증】졸음이 임계값에 도달했을 때 증가하는 석화 수치입니다 (정수 퍼센트). 기본값 10.");
 
-                // ---------------- 【守护】 ----------------
+                // ---------------- 【수호】 ----------------
                 GuardIntervalSeconds = BindL(config, "石像鬼", "守护-间隔", 60f,
-                    "【守护】每隔多少秒检测一次（秒）。默认 60。设为 0 关闭。");
+                    "【수호】몇 초마다 효과를 확인할지 설정합니다 (초). 기본값 60. 0으로 설정하면 비활성화합니다.");
                 GuardPetrifyThreshold = BindL(config, "石像鬼", "守护-石化阈值", 60,
-                    "【守护】自身石化达到该值时触发（百分比整数）。默认 60。");
+                    "【수호】자신의 석화 수치가 이 값에 도달하면 발동합니다 (정수 퍼센트). 기본값 60.");
                 GuardRadius = BindL(config, "石像鬼", "守护-半径", 20f,
-                    "【守护】作用半径（米），不含自己。默认 20。");
+                    "【수호】효과가 적용되는 범위입니다 (미터). 자신은 포함되지 않습니다. 기본값 20.");
                 GuardInjuryReduce = BindL(config, "石像鬼", "守护-损伤削减", 0.05f,
-                    "【守护】为半径内其他玩家削减的损伤（0.05 = 5 点）。默认 0.05。");
+                    "【수호】범위 안의 다른 플레이어에게 감소시키는 부상 수치입니다 (0.05 = 5 포인트). 기본값 0.05.");
                 GuardInvincible = BindL(config, "石像鬼", "守护-无敌", true,
-                    "【守护】是否给半径内其他玩家各一次无敌。默认 true。");
+                    "【수호】범위 안의 다른 플레이어에게 각각 무적 효과를 한 번 부여할지 설정합니다. 기본값 true.");
             }
         }
 
         // ===============================================================
         // 炼金术士（Alchemist）：【等价交换】/【能量汲取】/【贤者之石】/【禁忌炼成】
         // ===============================================================
-        public class AlchemistConfig
+                public class AlchemistConfig
         {
             public ConfigEntry<bool> Enabled { get; private set; }
             public ConfigEntry<int> MaxPlayers { get; private set; }
             public ConfigEntry<int> MinPlayers { get; private set; }
             public ConfigEntry<int> Weight { get; private set; }
 
-            // ---------------- 【等价交换】：工具拾取 → 随机负面 + 随机转化 ----------------
+            // ---------------- 【등가교환】: 도구 획득 → 무작위 부정 효과 + 무작위 변환 ----------------
             public ConfigEntry<float> EquivCooldownSeconds { get; private set; }
             public ConfigEntry<string> EquivToolItems { get; private set; }
             public ConfigEntry<string> EquivStatusPool { get; private set; }
@@ -3448,7 +3701,7 @@ DrowsyClearAmount = BindL(config, "先驱", "高代谢-加速后清除困倦", 0
             public ConfigEntry<float> ConvertDollChance { get; private set; }
             public ConfigEntry<string> ConvertDollItems { get; private set; }
 
-            // ---------------- 【能量汲取】：可食用物品销毁 → 削减负面 + 额外体力；每 N 次额外奖励 ----------------
+            // ---------------- 【에너지 흡수】: 식용 아이템 파괴 → 부정 효과 감소 + 추가 체력 / 일정 횟수마다 추가 보상 ----------------
             public ConfigEntry<string> DrainExemptItems { get; private set; }
             public ConfigEntry<string> DrainExtraEdibleItems { get; private set; }
             public ConfigEntry<float> DrainCooldownSeconds { get; private set; }
@@ -3463,7 +3716,7 @@ DrowsyClearAmount = BindL(config, "先驱", "高代谢-加速后清除困倦", 0
             public ConfigEntry<float> DrainDynamiteChance { get; private set; }
             public ConfigEntry<string> DrainDynamiteItem { get; private set; }
 
-            // ---------------- 【贤者之石】：每收集 N 个石头触发一次特殊炼制 ----------------
+            // ---------------- 【현자의 돌】: 돌을 N개 모을 때마다 특별한 연성 발동 ----------------
             public ConfigEntry<int> SageThreshold { get; private set; }
             public ConfigEntry<float> SageStatueChance { get; private set; }
             public ConfigEntry<string> SageStatueItem { get; private set; }
@@ -3475,7 +3728,7 @@ DrowsyClearAmount = BindL(config, "先驱", "高代谢-加速后清除困倦", 0
             public ConfigEntry<float> SageCleanseStamina { get; private set; }
             public ConfigEntry<bool> SageCleanseInvincible { get; private set; }
 
-            // ---------------- 【禁忌炼成】：背起玩家时的两种炼成结果 ----------------
+            // ---------------- 【금단의 연성】: 플레이어를 등에 업었을 때 발생하는 두 가지 연성 결과 ----------------
             public ConfigEntry<float> ForbiddenIntervalSeconds { get; private set; }
             public ConfigEntry<float> ForbiddenSkeletonChance { get; private set; }
             public ConfigEntry<float> ForbiddenSelfCurse { get; private set; }
@@ -3484,158 +3737,158 @@ DrowsyClearAmount = BindL(config, "先驱", "高代谢-加速后清除困倦", 0
 
             public void Initialize(ConfigFile config)
             {
-                Enabled = BindL(config, "炼金术士", "启用职业", true, "是否启用炼金术士职业。");
+                Enabled = BindL(config, "炼金术士", "启用职业", true, "연금술사 직업을 활성화할지 여부입니다.");
                 MaxPlayers = BindL(config, "炼金术士", "最大人数", 1,
-                    "炼金术士最多分配给几名玩家。设为 0 表示不限制。默认 1。");
+                    "연금술사를 최대 몇 명의 플레이어에게 배정할지 설정합니다. 0으로 설정하면 제한이 없습니다. 기본값 1.");
                 MinPlayers = BindL(config, "炼金术士", "最小人数", 0,
-                    "炼金术士最少分配给几名玩家。人数不足时会优先补齐该职业。");
+                    "연금술사를 최소 몇 명의 플레이어에게 배정할지 설정합니다. 인원이 부족하면 이 직업을 우선 배정합니다.");
                 Weight = BindL(config, "炼金术士", "抽取权重", 10,
-                    "随机分配时炼金术士被抽中的权重。默认 10。");
+                    "무작위 직업 배정 시 연금술사가 선택될 확률 가중치입니다. 기본값 10.");
 
-                // ---------------- 【等价交换】 ----------------
+                // ---------------- 【등가교환】 ----------------
                 EquivCooldownSeconds = BindL(config, "炼金术士", "等价交换-冷却", 5f,
-                    "【等价交换】两次触发之间的冷却（秒）。默认 5。设为 0 关闭冷却。");
+                    "【등가교환】효과가 두 번 발동하는 사이의 대기시간입니다 (초). 기본값 5. 0으로 설정하면 대기시간이 사라집니다.");
                 EquivToolItems = BindL(config, "炼金术士", "等价交换-工具物品池",
                     "RopeSpool,ClimbingSpike,RopeShooter,ChainShooter,RescueHook," +
                     "Anti-Rope Spool,RopeShooterAnti,Bandages,FirstAidKit," +
                     "Antidote,Balloon,Dynamite,Lantern,Candle,MagicBean,ScoutCannonItem,PortableStovetopItem," +
                     "Heat Pack,Sunscreen,Parasol,Glider,Parachute,Binoculars,Compass,Pirate Compass," +
                     "Bugle,RitualDagger",
-                    "【等价交换】只有「拾取」这些「工具物品」时才触发（英文逗号分隔的预制体名）。\n" +
-                    "从背包 / 滑稽背包中取出物品**不会**触发（只认拾取动作）。\n" +
-                    "默认：绳索 / 岩钉 / 绳索炮 / 锁链发射器 / 救援抓钩 / 反重绳索 / 反重绳索炮 /\n" +
-                    "绷带 / 急救箱 / 解毒剂 / 气球 / 炸药 / 提灯 / 烛台 / 魔豆 / 童子军大炮 / 便携烤炉 /\n" +
-                    "暖宝宝 / 防晒喷雾 / 太阳伞 / 滑翔伞 / 自动降落伞 / 望远镜 / 罗盘 / 海盗罗盘 / 小号 / 仪式匕首。");
+                    "【등가교환】이 목록에 포함된 '도구 아이템'을 직접 주웠을 때만 발동합니다 (영문 쉼표로 구분된 프리팹 이름).\n" +
+                    "가방이나 우스꽝스러운 가방에서 아이템을 꺼내는 동작은 발동하지 않습니다 (직접 줍는 동작만 인식).\n" +
+                    "기본값: 밧줄 / 등반용 말뚝 / 밧줄 발사기 / 사슬 발사기 / 구조용 갈고리 / 반중력 밧줄 / 반중력 밧줄 발사기 /\n" +
+                    "붕대 / 구급상자 / 해독제 / 풍선 / 다이너마이트 / 랜턴 / 양초 / 마법콩 / 정찰병 대포 / 휴대용 조리기구 /\n" +
+                    "핫팩 / 자외선 차단제 / 양산 / 글라이더 / 낙하산 / 쌍안경 / 나침반 / 해적 나침반 / 나팔 / 의식용 단검.");
                 EquivStatusPool = BindL(config, "炼金术士", "等价交换-负面状态池",
                     "Injury,Hunger,Poison,Spores,Hot,Cold,Web,Curse,Petrify",
-                    "【等价交换】每次触发时，从状态池中随机抽取 1 种负面状态并增加（STATUSTYPE 名，英文逗号分隔）。\n" +
-                    "默认：损伤 / 饥饿 / 中毒 / 孢子 / 炎热 / 寒冷 / 蛛网 / 诅咒 / 石化。\n" +
-                    "无法识别的名字会被跳过（并在日志中提示一次）。");
+                    "【등가교환】효과가 발동할 때마다 상태 목록에서 무작위 부정 상태 1개를 선택해 증가시킵니다 (STATUSTYPE 이름, 영문 쉼표로 구분).\n" +
+                    "기본값: 부상 / 허기 / 중독 / 포자 / 더위 / 추위 / 거미줄 / 저주 / 석화.\n" +
+                    "인식할 수 없는 이름은 건너뜁니다 (로그에 한 번 안내됩니다).");
                 EquivStatusAmount = BindL(config, "炼金术士", "等价交换-负面增加", 0.10f,
-                    "【等价交换】每次触发的负面状态增加量（0.10 = 10 点）。默认 0.10。\n" +
-                    "石化按整数百分比结算，10 点即 +10 石化。");
+                    "【등가교환】효과가 발동할 때마다 증가하는 부정 상태 수치입니다 (0.10 = 10 포인트). 기본값 0.10.\n" +
+                    "석화는 정수 퍼센트로 계산하며, 10 포인트는 석화 +10을 의미합니다.");
 
                 ConvertStoneStickChance = BindL(config, "炼金术士", "等价交换-转换-石头木棍概率", 0.30f,
-                    "【等价交换】工具被转化为「石头」（该组物品池默认只有 Stone）的概率。默认 0.30。");
+                    "【등가교환】도구가 '돌'로 변환될 확률입니다 (이 그룹의 기본 아이템 목록에는 Stone만 포함됩니다). 기본값 0.30.");
                 ConvertStoneStickItems = BindL(config, "炼金术士", "等价交换-转换-石头木棍物品", "Stone",
-                    "【等价交换】该组结果里等概率随机抽取的物品（英文逗号分隔）。默认 Stone（石头）。");
+                    "【등가교환】해당 그룹의 결과 중 동일한 확률로 무작위 선택할 아이템입니다 (영문 쉼표로 구분). 기본값 Stone (돌).");
                 ConvertRootBeanChance = BindL(config, "炼金术士", "等价交换-转换-药材魔豆概率", 0.25f,
-                    "【等价交换】工具被转化为「药用根茎 / 魔豆」的概率。默认 0.25。");
+                    "【등가교환】도구가 '약용 뿌리 / 마법콩'으로 변환될 확률입니다. 기본값 0.25.");
                 ConvertRootBeanItems = BindL(config, "炼金术士", "等价交换-转换-药材魔豆物品", "MedicinalRoot,MagicBean",
-                    "【等价交换】该组结果里等概率随机抽取的物品。默认 MedicinalRoot,MagicBean。");
+                    "【등가교환】해당 그룹의 결과 중 동일한 확률로 무작위 선택할 아이템입니다. 기본값 MedicinalRoot,MagicBean.");
                 ConvertRopeDrinkChance = BindL(config, "炼金术士", "等价交换-转换-绳索饮料概率", 0.15f,
-                    "【等价交换】工具被转化为「绳索 / 能量饮料 / 运动饮料」的概率。默认 0.15。");
+                    "【등가교환】도구가 '밧줄 / 에너지 음료 / 스포츠 음료'로 변환될 확률입니다. 기본값 0.15.");
                 ConvertRopeDrinkItems = BindL(config, "炼金术士", "等价交换-转换-绳索饮料物品",
                     "RopeSpool,Energy Drink,Sports Drink",
-                    "【等价交换】该组结果里等概率随机抽取的物品。默认 RopeSpool,Energy Drink,Sports Drink。");
+                    "【등가교환】해당 그룹의 결과 중 동일한 확률로 무작위 선택할 아이템입니다. 기본값 RopeSpool,Energy Drink,Sports Drink.");
                 ConvertClimbToolChance = BindL(config, "炼金术士", "等价交换-转换-攀爬道具概率", 0.10f,
-                    "【等价交换】工具被转化为「岩钉 / 绳索炮 / 锁链发射器 / 童子军大炮 / 救援抓钩」的概率。默认 0.10。");
+                    "【등가교환】도구가 '등반용 말뚝 / 밧줄 발사기 / 사슬 발사기 / 정찰병 대포 / 구조용 갈고리'로 변환될 확률입니다. 기본값 0.10.");
                 ConvertClimbToolItems = BindL(config, "炼金术士", "等价交换-转换-攀爬道具物品",
                     "ClimbingSpike,RopeShooter,ChainShooter,ScoutCannonItem,RescueHook",
-                    "【等价交换】该组结果里等概率随机抽取的物品。");
+                    "【등가교환】해당 그룹의 결과 중 동일한 확률로 무작위 선택할 아이템입니다.");
                 ConvertBalloonChance = BindL(config, "炼金术士", "等价交换-转换-气球概率", 0.075f,
-                    "【等价交换】工具被转化为「气球 / 一束气球」的概率。默认 0.075。");
+                    "【등가교환】도구가 '풍선 / 풍선 다발'로 변환될 확률입니다. 기본값 0.075.");
                 ConvertBalloonItems = BindL(config, "炼金术士", "等价交换-转换-气球物品", "Balloon,BalloonBunch",
-                    "【等价交换】该组结果里等概率随机抽取的物品。");
+                    "【등가교환】해당 그룹의 결과 중 동일한 확률로 무작위 선택할 아이템입니다.");
                 ConvertAntiGravityChance = BindL(config, "炼金术士", "等价交换-转换-反重道具概率", 0.05f,
-                    "【等价交换】工具被转化为「反重绳索 / 反重绳索炮 / 反重力炮 / 曼德拉草」的概率。默认 0.05。");
+                    "【등가교환】도구가 '반중력 밧줄 / 반중력 밧줄 발사기 / 반중력 대포 / 맨드레이크'로 변환될 확률입니다. 기본값 0.05.");
                 ConvertAntiGravityItems = BindL(config, "炼金术士", "等价交换-转换-反重道具物品",
                     "Anti-Rope Spool,RopeShooterAnti,AntiZooka,Mandrake",
-                    "【等价交换】该组结果里等概率随机抽取的物品。");
+                    "【등가교환】해당 그룹의 결과 중 동일한 확률로 무작위 선택할 아이템입니다.");
                 ConvertPandoraChance = BindL(config, "炼金术士", "等价交换-转换-潘多拉概率", 0.03f,
-                    "【等价交换】工具被转化为「潘多拉餐盒」的概率。默认 0.03。");
+                    "【등가교환】도구가 '판도라 상자'로 변환될 확률입니다. 기본값 0.03.");
                 ConvertPandoraItems = BindL(config, "炼金术士", "等价交换-转换-潘多拉物品", "PandorasBox",
-                    "【等价交换】该组结果里等概率随机抽取的物品。默认 PandorasBox。");
+                    "【등가교환】해당 그룹의 결과 중 동일한 확률로 무작위 선택할 아이템입니다. 기본값 PandorasBox.");
                 ConvertExplosiveChance = BindL(config, "炼金术士", "等价交换-转换-炸药水晶概率", 0.025f,
-                    "【等价交换】工具被转化为「炸药 / 奇怪水晶」的概率。默认 0.025。");
+                    "【등가교환】도구가 '다이너마이트 / 이상한 수정'으로 변환될 확률입니다. 기본값 0.025.");
                 ConvertExplosiveItems = BindL(config, "炼金术士", "等价交换-转换-炸药水晶物品",
                     "Dynamite,Strange Gem",
-                    "【等价交换】该组结果里等概率随机抽取的物品。");
+                    "【등가교환】해당 그룹의 결과 중 동일한 확률로 무작위 선택할 아이템입니다.");
                 ConvertStatueChance = BindL(config, "炼金术士", "等价交换-转换-童军雕像概率", 0.01f,
-                    "【等价交换】工具被转化为「童军雕像」的概率。默认 0.01。");
+                    "【등가교환】도구가 '정찰병 조각상'으로 변환될 확률입니다. 기본값 0.01.");
                 ConvertStatueItems = BindL(config, "炼金术士", "等价交换-转换-童军雕像物品", "ScoutEffigy",
-                    "【等价交换】该组结果里等概率随机抽取的物品。默认 ScoutEffigy。");
+                    "【등가교환】해당 그룹의 결과 중 동일한 확률로 무작위 선택할 아이템입니다. 기본값 ScoutEffigy.");
                 ConvertDollChance = BindL(config, "炼金术士", "等价交换-转换-古老玩偶概率", 0.01f,
-                    "【等价交换】工具被转化为「古老玩偶」的概率。默认 0.01。");
+                    "【등가교환】도구가 '고대 인형'으로 변환될 확률입니다. 기본값 0.01.");
                 ConvertDollItems = BindL(config, "炼金术士", "等价交换-转换-古老玩偶物品", "AncientIdol",
-                    "【等价交换】该组结果里等概率随机抽取的物品。默认 AncientIdol。");
+                    "【등가교환】해당 그룹의 결과 중 동일한 확률로 무작위 선택할 아이템입니다. 기본값 AncientIdol.");
 
-                // ---------------- 【能量汲取】 ----------------
+                // ---------------- 【에너지 흡수】 ----------------
                 DrainExemptItems = BindL(config, "炼金术士", "能量汲取-豁免物品",
                     "Mushroom Glow,Sports Drink,MedicinalRoot,Mandrake,PandorasBox,Cure-All",
-                    "【能量汲取】这些物品即使可食用也不会被销毁，按正常拾取处理（英文逗号分隔）。\n" +
-                    "默认：诡异菇、运动饮料、药用根茎、曼德拉草、潘多拉餐盒、万灵药。");
+                    "【에너지 흡수】이 아이템들은 식용 아이템이더라도 파괴되지 않고 일반적인 획득 방식으로 처리됩니다 (영문 쉼표로 구분).\n" +
+                    "기본값: 발광 버섯, 스포츠 음료, 약용 뿌리, 맨드레이크, 판도라 상자, 만병통치약.");
                 DrainExtraEdibleItems = BindL(config, "炼金术士", "能量汲取-额外食物物品", "AloeVera",
-                    "【能量汲取】除原版「恢复饥饿 / 食物标签 / 已烤制」判定外，额外视为可食用物品的预制体名（英文逗号分隔）。\n" +
-                    "默认 AloeVera（芦荟）。");
+                    "【에너지 흡수】게임 기본 식용 판정인 '허기 회복 / 음식 태그 / 조리 완료' 조건 외에 추가로 식용 아이템으로 취급할 프리팹 이름입니다 (영문 쉼표로 구분).\n" +
+                    "기본값 AloeVera (알로에).");
                 DrainCooldownSeconds = BindL(config, "炼金术士", "能量汲取-冷却", 3f,
-                    "【能量汲取】两次触发之间的冷却（秒）。默认 3。设为 0 关闭冷却。");
+                    "【에너지 흡수】효과가 두 번 발동하는 사이의 대기시간입니다 (초). 기본값 3. 0으로 설정하면 대기시간이 사라집니다.");
                 DrainStatusReduce = BindL(config, "炼金术士", "能量汲取-负面削减", 0.025f,
-                    "【能量汲取】每次销毁可食用物品时，自身可治愈负面状态的削减量（0.025 = 2.5 点）。\n" +
-                    "覆盖损伤 / 饥饿 / 寒冷 / 中毒 / 诅咒 / 困倦 / 炎热 / 孢子 / 蛛网 / 捕蝇草；\n" +
-                    "石化由单独的「能量汲取-石化削减」结算。默认 0.025。");
+                    "【에너지 흡수】식용 아이템을 파괴할 때마다 자신에게 적용되는 부정 상태 감소량입니다 (0.025 = 2.5 포인트).\n" +
+                    "적용 대상: 부상 / 허기 / 추위 / 중독 / 저주 / 졸음 / 더위 / 포자 / 거미줄 / 파리지옥.\n" +
+                    "석화는 별도의 '에너지 흡수-석화 감소' 설정으로 계산합니다. 기본값 0.025.");
                 DrainPetrifyReduce = BindL(config, "炼金术士", "能量汲取-石化削减", 3,
-                    "【能量汲取】每次销毁可食用物品时，自身石化削减的点数（百分比整数）。默认 3。设为 0 不削减石化。");
+                    "【에너지 흡수】식용 아이템을 파괴할 때마다 자신에게서 감소하는 석화 수치입니다 (정수 퍼센트). 기본값 3. 0으로 설정하면 석화가 감소하지 않습니다.");
                 DrainStamina = BindL(config, "炼金术士", "能量汲取-额外体力", 0.05f,
-                    "【能量汲取】每次销毁可食用物品时，自身增加的额外体力（0.05 = 5 点）。默认 0.05。");
+                    "【에너지 흡수】식용 아이템을 파괴할 때마다 자신에게 증가하는 추가 체력입니다 (0.05 = 5 포인트). 기본값 0.05.");
                 DrainRewardEvery = BindL(config, "炼金术士", "能量汲取-触发次数", 12,
-                    "【能量汲取】每触发多少次进行一次额外奖励判定。默认 12。设为 0 关闭奖励判定。\n" +
-                    "连续拾取与上一次相同的可食用物品时，该次拾取不计入次数累计（避免原地刷同一种食物）。");
+                    "【에너지 흡수】몇 번 발동할 때마다 추가 보상 판정을 진행할지 설정합니다. 기본값 12. 0으로 설정하면 보상 판정을 비활성화합니다.\n" +
+                    "직전에 획득한 것과 같은 식용 아이템을 연속으로 주우면 횟수에 포함되지 않습니다 (같은 음식을 한자리에서 반복 획득하는 행위 방지).");
                 DrainPandoraChance = BindL(config, "炼金术士", "能量汲取-潘多拉概率", 0.40f,
-                    "【能量汲取】额外奖励判定中，获得「潘多拉餐盒」的概率。默认 0.40。");
+                    "【에너지 흡수】추가 보상 판정에서 '판도라 상자'를 획득할 확률입니다. 기본값 0.40.");
                 DrainPandoraItem = BindL(config, "炼金术士", "能量汲取-潘多拉物品", "PandorasBox",
-                    "【能量汲取】该奖励的物品预制体名。默认 PandorasBox。");
+                    "【에너지 흡수】해당 보상의 아이템 프리팹 이름입니다. 기본값 PandorasBox.");
                 DrainCureAllChance = BindL(config, "炼金术士", "能量汲取-万灵药概率", 0.50f,
-                    "【能量汲取】额外奖励判定中，获得「万灵药」的概率。默认 0.50。");
+                    "【에너지 흡수】추가 보상 판정에서 '만병통치약'을 획득할 확률입니다. 기본값 0.50.");
                 DrainCureAllItem = BindL(config, "炼金术士", "能量汲取-万灵药物品", "Cure-All",
-                    "【能量汲取】该奖励的物品预制体名。默认 Cure-All。");
+                    "【에너지 흡수】해당 보상의 아이템 프리팹 이름입니다. 기본값 Cure-All.");
                 DrainDynamiteChance = BindL(config, "炼金术士", "能量汲取-炸药概率", 0.10f,
-                    "【能量汲取】额外奖励判定中，获得「炸药」的概率。默认 0.10。");
+                    "【에너지 흡수】추가 보상 판정에서 '다이너마이트'를 획득할 확률입니다. 기본값 0.10.");
                 DrainDynamiteItem = BindL(config, "炼金术士", "能量汲取-炸药物品", "Dynamite",
-                    "【能量汲取】该奖励的物品预制体名。默认 Dynamite。\n" +
-                    "奖励统一优先放入空物品栏；三个物品栏都满时直接塞入主手并立刻握持。");
+                    "【에너지 흡수】해당 보상의 아이템 프리팹 이름입니다. 기본값 Dynamite.\n" +
+                    "보상은 빈 인벤토리 슬롯에 우선 배치됩니다. 세 슬롯이 모두 가득 차 있으면 주 손에 바로 넣고 즉시 들게 합니다.");
 
-                // ---------------- 【贤者之石】 ----------------
+                // ---------------- 【현자의 돌】 ----------------
                 SageThreshold = BindL(config, "炼金术士", "贤者之石-触发数量", 12,
-                    "【贤者之石】通过【等价交换】累计获得多少个石头后触发一次特殊炼制。默认 12。设为 0 关闭。");
+                    "【현자의 돌】【등가교환】으로 돌을 누적해서 몇 개 획득하면 특별 연성을 발동할지 설정합니다. 기본값 12. 0으로 설정하면 비활성화합니다.");
                 SageStatueChance = BindL(config, "炼金术士", "贤者之石-童军雕像概率", 0.25f,
-                    "【贤者之石】第 N 个石头变为「童军雕像」的概率。默认 0.25。");
+                    "【현자의 돌】N번째 돌이 '정찰병 조각상'으로 변환될 확률입니다. 기본값 0.25.");
                 SageStatueItem = BindL(config, "炼金术士", "贤者之石-童军雕像物品", "ScoutEffigy",
-                    "【贤者之石】该结果的物品预制体名。默认 ScoutEffigy。");
+                    "【현자의 돌】해당 결과의 아이템 프리팹 이름입니다. 기본값 ScoutEffigy.");
                 SageDollChance = BindL(config, "炼金术士", "贤者之石-古老玩偶概率", 0.10f,
-                    "【贤者之石】第 N 个石头变为「古老玩偶」的概率。默认 0.10。");
+                    "【현자의 돌】N번째 돌이 '고대 인형'으로 변환될 확률입니다. 기본값 0.10.");
                 SageDollItem = BindL(config, "炼金术士", "贤者之石-古老玩偶物品", "AncientIdol",
-                    "【贤者之石】该结果的物品预制体名。默认 AncientIdol。");
+                    "【현자의 돌】해당 결과의 아이템 프리팹 이름입니다. 기본값 AncientIdol.");
                 SageGemChance = BindL(config, "炼金术士", "贤者之石-童军宝石概率", 0.05f,
-                    "【贤者之石】第 N 个石头变为「童军宝石（五选一）」的概率。默认 0.05。");
+                    "【현자의 돌】N번째 돌이 '정찰병 보석(5종 중 1개)'으로 변환될 확률입니다. 기본값 0.05.");
                 SageGemItems = BindL(config, "炼金术士", "贤者之石-童军宝石物品",
                     "Amulet_Healing,Amulet_SuperJump,Amulet_Clone,Amulet_InfiniteStamina,ScoutsHonor",
-                    "【贤者之石】该结果里等概率随机抽取的童军宝石（英文逗号分隔）。\n" +
-                    "默认：童军的毅力 / 进取 / 盛情 / 野心 / 荣耀。");
+                    "【현자의 돌】해당 결과로 동일한 확률로 무작위 선택할 정찰병 보석입니다 (영문 쉼표로 구분).\n" +
+                    "기본값: 정찰병의 끈기 / 진취 / 호의 / 야망 / 명예.");
                 SageCleanseEnabled = BindL(config, "炼金术士", "贤者之石-清负-启用", true,
-                    "【贤者之石】剩余概率（不与上面三项命中时）：石头消失，清空自身所有负面状态、增加额外体力并获得一次无敌。默认 true。");
+                    "【현자의 돌】나머지 확률 (위의 세 가지 결과에 해당하지 않을 때): 돌이 사라지고 자신의 모든 부정 상태를 제거하며 추가 체력을 얻고 무적 효과를 한 번 획득합니다. 기본값 true.");
                 SageCleanseStamina = BindL(config, "炼金术士", "贤者之石-清负-额外体力", 1f,
-                    "【贤者之石】清负分支增加的额外体力（1.0 = 100 点）。默认 1.0。");
+                    "【현자의 돌】부정 상태 제거 효과가 발동할 때 증가하는 추가 체력입니다 (1.0 = 100 포인트). 기본값 1.0.");
                 SageCleanseInvincible = BindL(config, "炼金术士", "贤者之石-清负-无敌", true,
-                    "【贤者之石】清负分支是否额外获得一次无敌。默认 true。");
+                    "【현자의 돌】부정 상태 제거 효과가 발동할 때 추가로 무적 효과를 한 번 얻을지 설정합니다. 기본값 true.");
 
-                // ---------------- 【禁忌炼成】 ----------------
+                // ---------------- 【금단의 연성】 ----------------
                 ForbiddenIntervalSeconds = BindL(config, "炼金术士", "禁忌炼成-检测间隔", 0.5f,
-                    "【禁忌炼成】每隔多少秒检测一次「是否背起了另一名玩家」（秒）。默认 0.5。设为 0 关闭该效果。");
+                    "【금단의 연성】다른 플레이어를 등에 업었는지 몇 초마다 확인할지 설정합니다 (초). 기본값 0.5. 0으로 설정하면 이 효과를 비활성화합니다.");
                 ForbiddenSkeletonChance = BindL(config, "炼金术士", "禁忌炼成-骷髅概率", 0.70f,
-                    "【禁忌炼成】背起玩家时，把该玩家直接变为骷髅的概率；其余概率走「诅咒头骨 + 僵尸」分支。默认 0.70。");
+                    "【금단의 연성】플레이어를 등에 업었을 때 해당 플레이어를 즉시 해골로 변환할 확률입니다. 나머지 확률은 '저주받은 해골 + 좀비' 분기로 처리됩니다. 기본값 0.70.");
                 ForbiddenSelfCurse = BindL(config, "炼金术士", "禁忌炼成-自身诅咒", 0.20f,
-                    "【禁忌炼成】「变为骷髅」分支中，自身增加的诅咒（0.20 = 20 点）。默认 0.20。");
+                    "【금단의 연성】'해골로 변환' 분기에서 자신에게 증가하는 저주 수치입니다 (0.20 = 20 포인트). 기본값 0.20.");
                 ForbiddenSkullItem = BindL(config, "炼金术士", "禁忌炼成-诅咒头骨物品", "Cursed Skull",
-                    "【禁忌炼成】「诅咒头骨 + 僵尸」分支中，强制被背者使用的物品预制体名。默认 Cursed Skull。");
+                    "【금단의 연성】'저주받은 해골 + 좀비' 분기에서 등에 업힌 플레이어에게 강제로 사용되는 아이템 프리팹 이름입니다. 기본값 Cursed Skull.");
                 ForbiddenZombieItem = BindL(config, "炼金术士", "禁忌炼成-僵尸物品", "MushroomZombie",
-                    "【禁忌炼成】「诅咒头骨 + 僵尸」分支中，在被背者原地生成的僵尸预制体名。默认 MushroomZombie。");
+                    "【금단의 연성】'저주받은 해골 + 좀비' 분기에서 등에 업힌 플레이어가 있던 자리에 생성되는 좀비 프리팹 이름입니다. 기본값 MushroomZombie.");
             }
         }
 
-        /// <summary>
-        /// 捣蛋鬼（Trickster）：【发糖】/【捣蛋】/【蛀牙】。
-        /// 数值口径：状态量 0.025 = 显示 2.5 点；额外体力 0.05 = 5 点。
+                /// <summary>
+        /// 장난꾸러기(Trickster): 【사탕 나눠주기】/【장난】/【충치】.
+        /// 수치 기준: 상태량 0.025 = 표시상 2.5점, 추가 체력 0.05 = 5점.
         /// </summary>
         public class TricksterConfig
         {
@@ -3644,7 +3897,7 @@ DrowsyClearAmount = BindL(config, "先驱", "高代谢-加速后清除困倦", 0
             public ConfigEntry<int> MinPlayers { get; private set; }
             public ConfigEntry<int> Weight { get; private set; }
 
-            // ---------------- 【发糖】 ----------------
+            // ---------------- 【사탕 나눠주기】 ----------------
             public ConfigEntry<float> SugarIntervalSeconds { get; private set; }
             public ConfigEntry<float> SugarRadius { get; private set; }
             public ConfigEntry<float> SugarSelfStaminaPerPlayer { get; private set; }
@@ -3653,11 +3906,11 @@ DrowsyClearAmount = BindL(config, "先驱", "高代谢-加速后清除困倦", 0
             public ConfigEntry<int> CandyWeightMarshmallow { get; private set; }
             public ConfigEntry<int> CandyWeightLollipop { get; private set; }
 
-            // ---------------- 拾取变糖 ----------------
+            // ---------------- 사탕으로 변환 ----------------
             public ConfigEntry<float> PickupCandyChance { get; private set; }
             public ConfigEntry<string> PickupCandyBlacklist { get; private set; }
 
-            // ---------------- 【捣蛋】 ----------------
+            // ---------------- 【장난】 ----------------
             public ConfigEntry<float> TrickDrowsy { get; private set; }
             public ConfigEntry<float> TrickTransferChance { get; private set; }
             public ConfigEntry<int> TrickPandoraCount { get; private set; }
@@ -3665,67 +3918,70 @@ DrowsyClearAmount = BindL(config, "先驱", "高代谢-加速后清除困倦", 0
             public ConfigEntry<float> TrickTransferIntervalSeconds { get; private set; }
             public ConfigEntry<float> TrickSelfDrowsy { get; private set; }
 
-            // ---------------- 【蛀牙】 ----------------
+            // ---------------- 【충치】 ----------------
             public ConfigEntry<string> CavityItems { get; private set; }
             public ConfigEntry<float> CavityInjury { get; private set; }
 
             public void Initialize(ConfigFile config)
             {
-                Enabled = BindL(config, "捣蛋鬼", "启用职业", true, "是否启用捣蛋鬼职业。");
+                Enabled = BindL(config, "捣蛋鬼", "启用职业", true, "장난꾸러기 직업을 활성화할지 여부입니다.");
                 MaxPlayers = BindL(config, "捣蛋鬼", "最大人数", 2,
-                    "捣蛋鬼最多分配给几名玩家。设为 0 表示不限制。默认 2。");
+                    "장난꾸러기를 배정할 최대 플레이어 수입니다. 0으로 설정하면 제한이 없습니다. 기본값은 2입니다.");
                 MinPlayers = BindL(config, "捣蛋鬼", "最小人数", 0,
-                    "捣蛋鬼最少分配给几名玩家。人数不足时会优先补齐该职业。");
+                    "장난꾸러기를 배정할 최소 플레이어 수입니다. 인원이 부족하면 이 직업을 우선 배정합니다.");
                 Weight = BindL(config, "捣蛋鬼", "抽取权重", 5,
-                    "随机分配时捣蛋鬼被抽中的权重。默认 5。");
+                    "무작위 직업 배정에서 장난꾸러기가 선택될 가중치입니다. 기본값은 5입니다.");
 
-                // ---------------- 【发糖】 ----------------
+                // ---------------- 【사탕 나눠주기】 ----------------
                 SugarIntervalSeconds = BindL(config, "捣蛋鬼", "发糖-触发间隔", 123f,
-                    "【发糖】每隔多少秒自动为自身半径内的玩家发一次糖（秒）。默认 123。设为 0 关闭本效果。");
+                    "【사탕 나눠주기】몇 초마다 자신의 주변 플레이어에게 자동으로 사탕을 나눠줄지 설정합니다. 기본값은 123초이며, 0으로 설정하면 효과가 비활성화됩니다.");
                 SugarRadius = BindL(config, "捣蛋鬼", "发糖-半径", 30f,
-                    "【发糖】作用半径（米），半径内**不包括自己**的其他玩家每人判定一次。默认 30。");
+                    "【사탕 나눠주기】효과가 적용되는 반경(미터)입니다. 반경 안에 있는 자신을 제외한 다른 플레이어마다 한 번씩 판정합니다. 기본값은 30입니다.");
                 SugarSelfStaminaPerPlayer = BindL(config, "捣蛋鬼", "发糖-自身每人额外体力", 0.05f,
-                    "【发糖】每成功使一名玩家获得糖果，自身增加的额外体力（0.05 = 5 点）。默认 0.05。");
+                    "【사탕 나눠주기】다른 플레이어 한 명에게 사탕을 주는 데 성공할 때마다 자신이 얻는 추가 체력입니다. (0.05 = 5점) 기본값은 0.05입니다.");
                 CandyPool = BindL(config, "捣蛋鬼", "糖果池", "TrailMix,Marshmallow,Lollipop",
-                    "【发糖】可发放的糖果物品池（英文逗号分隔的预制体名，权重见下方三项）。默认：\n" +
-                    "TrailMix 混合坚果 / Marshmallow 棉花糖 / Lollipop 大棒棒糖。\n" +
-                    "填错或留空时退回「混合坚果 / 棉花糖 / 大棒棒糖」的默认三项。");
-                CandyWeightTrailMix = BindL(config, "捣蛋鬼", "糖果权重-混合坚果", 5, "【发糖】混合坚果 TrailMix 的抽取权重。默认 5。");
-                CandyWeightMarshmallow = BindL(config, "捣蛋鬼", "糖果权重-棉花糖", 3, "【发糖】棉花糖 Marshmallow 的抽取权重。默认 3。");
-                CandyWeightLollipop = BindL(config, "捣蛋鬼", "糖果权重-大棒棒糖", 1, "【发糖】大棒棒糖 Lollipop 的抽取权重。默认 1。");
+                    "【사탕 나눠주기】나눠줄 사탕 아이템 목록입니다. (영문 쉼표로 구분한 프리팹 이름이며, 가중치는 아래 세 항목에서 설정합니다.) 기본값:\n" +
+                    "TrailMix 혼합 견과류 / Marshmallow 마시멜로 / Lollipop 대형 막대사탕.\n" +
+                    "잘못 입력하거나 비워 두면 기본 사탕 3종인 혼합 견과류 / 마시멜로 / 대형 막대사탕으로 대체됩니다.");
+                CandyWeightTrailMix = BindL(config, "捣蛋鬼", "糖果权重-混合坚果", 5,
+                    "【사탕 나눠주기】혼합 견과류 TrailMix가 선택될 가중치입니다. 기본값은 5입니다.");
+                CandyWeightMarshmallow = BindL(config, "捣蛋鬼", "糖果权重-棉花糖", 3,
+                    "【사탕 나눠주기】마시멜로 Marshmallow가 선택될 가중치입니다. 기본값은 3입니다.");
+                CandyWeightLollipop = BindL(config, "捣蛋鬼", "糖果权重-大棒棒糖", 1,
+                    "【사탕 나눠주기】대형 막대사탕 Lollipop이 선택될 가중치입니다. 기본값은 1입니다.");
 
-                // ---------------- 拾取变糖 ----------------
+                // ---------------- 획득 아이템 사탕으로 변환 ----------------
                 PickupCandyChance = BindL(config, "捣蛋鬼", "拾取变糖概率", 1f,
-                    "拾取**可食用物品**时把它替换为随机糖果的概率。默认 1（必定替换），设为 0 关闭。\n" +
-                    "糖果从「糖果池」按同一套权重抽取；命中「拾取变糖黑名单」的物品不受影响。");
+                    "획득한 **먹을 수 있는 아이템**을 무작위 사탕으로 교체할 확률입니다. 기본값은 1(100%)이며, 0으로 설정하면 비활성화됩니다.\n" +
+                    "사탕은 동일한 가중치 규칙에 따라 「사탕 목록」에서 선택됩니다. 「획득 아이템 사탕 변환 제외 목록」에 포함된 아이템은 영향을 받지 않습니다.");
                 PickupCandyBlacklist = BindL(config, "捣蛋鬼", "拾取变糖黑名单",
                     "Mushroom Glow,TrailMix,Marshmallow,Lollipop,Cure-All,PandorasBox",
-                    "拾取这些物品时不替换为糖果（英文逗号分隔的预制体名）。默认：\n" +
-                    "诡异菇 / 混合坚果 / 棉花糖 / 大棒棒糖 / 万灵药 / 潘多拉餐盒。\n" +
-                    "前四种是转职触发物与糖果本身（避免自替换），后两种是药剂与魔盒。");
+                    "이 목록에 있는 아이템을 획득해도 사탕으로 교체되지 않습니다. (영문 쉼표로 구분한 프리팹 이름) 기본값:\n" +
+                    "기묘한 버섯 / 혼합 견과류 / 마시멜로 / 대형 막대사탕 / 만능 치료제 / 판도라 상자.\n" +
+                    "앞의 네 가지는 전직 발동 아이템과 사탕 자체이므로 자기 자신으로 교체되는 것을 방지합니다. 나머지 두 가지는 치료제와 마법 상자입니다.");
 
-                // ---------------- 【捣蛋】 ----------------
+                // ---------------- 【장난】 ----------------
                 TrickDrowsy = BindL(config, "捣蛋鬼", "捣蛋-困倦", 0.15f,
-                    "【捣蛋】受影响的玩家物品栏已满时，改为增加的困倦（0.15 = 15 点）。默认 0.15。");
+                    "【장난】영향을 받은 플레이어의 인벤토리가 가득 찬 경우 대신 증가시키는 졸음 수치입니다. (0.15 = 15점) 기본값은 0.15입니다.");
                 TrickTransferChance = BindL(config, "捣蛋鬼", "捣蛋-转移概率", 0.70f,
-                    "【捣蛋】特殊判定中「转移物品」的概率；其余概率走「连续施加潘多拉」分支。默认 0.70。");
+                    "【장난】특수 판정에서 「아이템 옮기기」가 선택될 확률입니다. 나머지 확률은 「판도라 효과 연속 적용」 분기로 진행됩니다. 기본값은 0.70입니다.");
                 TrickPandoraCount = BindL(config, "捣蛋鬼", "捣蛋-潘多拉次数", 3,
-                    "【捣蛋】潘多拉分支对该玩家连续施加潘多拉效果的次数。默认 3。设为 0 关闭该分支。");
+                    "【장난】판도라 분기에서 해당 플레이어에게 판도라 효과를 연속으로 적용하는 횟수입니다. 기본값은 3이며, 0으로 설정하면 이 분기가 비활성화됩니다.");
                 TrickPandoraIntervalSeconds = BindL(config, "捣蛋鬼", "捣蛋-潘多拉间隔", 1f,
-                    "【捣蛋】潘多拉分支相邻两次施加的间隔（秒）。默认 1。");
+                    "【장난】판도라 효과를 연속 적용할 때 각 적용 사이의 간격(초)입니다. 기본값은 1초입니다.");
                 TrickTransferIntervalSeconds = BindL(config, "捣蛋鬼", "捣蛋-转移间隔", 1f,
-                    "【捣蛋】相邻两次「转移物品」的最小间隔（秒）。默认 1。\n" +
-                    "一次发糖可能同时捣蛋多名玩家；若同一帧连续转移，物品栏 / 背包的同步尚未完成，\n" +
-                    "多件物品可能因容量判定重叠而丢失。用队列按该间隔依次发放可避免。");
+                    "【장난】아이템을 옮기는 작업 사이에 적용되는 최소 간격(초)입니다. 기본값은 1초입니다.\n" +
+                    "한 번 사탕을 나눠줄 때 여러 플레이어에게 동시에 장난을 칠 수 있습니다. 같은 프레임에 아이템을 연속으로 옮기면 인벤토리와 배낭의 동기화가 완료되기 전에 용량 판정이 겹쳐 여러 아이템이 사라질 수 있습니다.\n" +
+                    "대기열을 사용해 설정한 간격에 따라 순서대로 처리하면 이를 방지할 수 있습니다.");
                 TrickSelfDrowsy = BindL(config, "捣蛋鬼", "捣蛋-自身困倦", 0.05f,
-                    "【捣蛋】每影响一名玩家（无论走转移还是潘多拉），自身增加的困倦（0.05 = 5 点）。默认 0.05。");
+                    "【장난】한 명의 플레이어에게 영향을 줄 때마다(아이템 옮기기와 판도라 효과 모두 포함) 자신에게 추가되는 졸음 수치입니다. (0.05 = 5점) 기본값은 0.05입니다.");
 
-                // ---------------- 【蛀牙】 ----------------
+                // ---------------- 【충치】 ----------------
                 CavityItems = BindL(config, "捣蛋鬼", "蛀牙-物品", "Marshmallow,Lollipop",
-                    "【蛀牙】食用这些物品时自身受到损伤（英文逗号分隔的预制体名）。\n" +
-                    "默认：棉花糖 Marshmallow / 大棒棒糖 Lollipop。");
+                    "【충치】이 아이템을 먹으면 자신이 피해를 입습니다. (영문 쉼표로 구분한 프리팹 이름)\n" +
+                    "기본값: 마시멜로 Marshmallow / 대형 막대사탕 Lollipop.");
                 CavityInjury = BindL(config, "捣蛋鬼", "蛀牙-损伤", 0.025f,
-                    "【蛀牙】每次食用上述物品后自身增加的损伤（0.025 = 2.5 点）。默认 0.025。");
+                    "【충치】위 아이템을 먹을 때마다 자신에게 추가되는 피해 수치입니다. (0.025 = 2.5점) 기본값은 0.025입니다.");
             }
         }
     }
