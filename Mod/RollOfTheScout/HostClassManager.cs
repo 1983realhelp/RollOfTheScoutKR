@@ -1624,7 +1624,7 @@ namespace RollOfTheScout
         private const float BackflipWarnLeadSeconds = 10f;
 
         /// <summary>强制后空翻预警（中英双语；**只发给对应职业的玩家本人**，见 ShowToastTargeted）。</summary>
-        private const string BackflipWarnText = "！即将强制后空翻！\n! Forced backflip incoming !";
+        private const string BackflipWarnText = "곧 강제로 공중제비를 합니다!";
         private GUIStyle _toastStyle;
         /// <summary>IMGUI 回退路径：每条提示的实际排版高度（复用列表，避免每帧分配）。</summary>
         private readonly List<float> _toastHeights = new List<float>();
@@ -17067,8 +17067,7 @@ namespace RollOfTheScout
                     Plugin.Log.LogInfo(
                         $"[RollOfTheScout] 混乱传送：{Nick(character)} 改为检测 {rotated}（随机抽取）。");
                     ShowToastTargeted(character,
-                        $"Chaos Enderman {ChaosDisplayName(character)} [Teleport] Checked status updated to: {ChaosStatusNameEn(rotated)}\n"
-                        + $"混沌末影人 {ChaosDisplayName(character)}【传送】检测状态更新为：{ChaosStatusNameZh(rotated)}");
+                        $"혼돈 엔더맨 {ChaosDisplayName(character)}의 【순간이동】 감지 상태가 변경되었습니다: {ChaosStatusNameZh(rotated)}");
                 }
 
                 // 状态池被配置改动后，旧下标可能越界：重新随机选一种。
@@ -17083,8 +17082,7 @@ namespace RollOfTheScout
 
                     var type = pool[state.StatusIndex];
                     ShowToastTargeted(character,
-                        $"Chaos Enderman {ChaosDisplayName(character)} [Teleport] Checked status this round: {ChaosStatusNameEn(type)}\n"
-                        + $"混沌末影人 {ChaosDisplayName(character)}【传送】本轮判定检测状态：{ChaosStatusNameZh(type)}");
+                        $"혼돈 엔더맨 {ChaosDisplayName(character)}의 【순간이동】 이번 회차 감지 상태: {ChaosStatusNameZh(type)}");
                     float current = GetChaosStatusValue(character, type);
                     // 触发条件：相比上一次检测「有变化」（增加或减少都算），而非只认增加。
                     bool changed = state.Baseline.TryGetValue(type, out float previous)
@@ -17416,16 +17414,16 @@ namespace RollOfTheScout
         {
             switch (type)
             {
-                case CharacterAfflictions.STATUSTYPE.Injury: return "损伤";
-                case CharacterAfflictions.STATUSTYPE.Hot: return "炎热";
-                case CharacterAfflictions.STATUSTYPE.Cold: return "寒冷";
-                case CharacterAfflictions.STATUSTYPE.Poison: return "中毒";
-                case CharacterAfflictions.STATUSTYPE.Spores: return "孢子";
-                case CharacterAfflictions.STATUSTYPE.Thorns: return "荆棘";
-                case CharacterAfflictions.STATUSTYPE.Drowsy: return "困倦";
-                case CharacterAfflictions.STATUSTYPE.Curse: return "诅咒";
-                case CharacterAfflictions.STATUSTYPE.Petrify: return "石化";
-                case CharacterAfflictions.STATUSTYPE.Arrow: return "箭";
+                case CharacterAfflictions.STATUSTYPE.Injury: return "부상";
+                case CharacterAfflictions.STATUSTYPE.Hot: return "더위";
+                case CharacterAfflictions.STATUSTYPE.Cold: return "추위";
+                case CharacterAfflictions.STATUSTYPE.Poison: return "중독";
+                case CharacterAfflictions.STATUSTYPE.Spores: return "포자";
+                case CharacterAfflictions.STATUSTYPE.Thorns: return "가시";
+                case CharacterAfflictions.STATUSTYPE.Drowsy: return "졸음";
+                case CharacterAfflictions.STATUSTYPE.Curse: return "저주";
+                case CharacterAfflictions.STATUSTYPE.Petrify: return "석화";
+                case CharacterAfflictions.STATUSTYPE.Arrow: return "화살";
                 default: return type.ToString();
             }
         }
