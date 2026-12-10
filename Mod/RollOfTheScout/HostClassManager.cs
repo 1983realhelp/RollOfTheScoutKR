@@ -2418,7 +2418,7 @@ namespace RollOfTheScout
 
             Plugin.Log.LogInfo(
                 $"[RollOfTheScout] 封印解放：童军领队的灵魂已解放，清除在场所有玩家的全部负面状态并 +{stamina * 100f:0.#} 额外体力。");
-            ShowToast("Scoutmaster's souls freed — the whole field is purified!\n封印解放：童军领队的灵魂已解放，全场净化！");
+                ShowToast("봉인 해방: 정찰대장의 영혼이 해방되어 모든 플레이어가 정화되었습니다!");
         }
 
         /// <summary>
@@ -6341,7 +6341,7 @@ namespace RollOfTheScout
             if (stamina != 0f) HostApi.BoostExtraStamina(pacifist, stamina);
             Plugin.Log.LogInfo(
                 $"[RollOfTheScout] 和平？：{Nick(pacifist)} 踢中玩家，额外体力+{stamina * 100f:0.#}。");
-            ShowToast($"Pacifism?: {Nick(pacifist)} kicked a player\n和平？：{Nick(pacifist)} 踢中玩家");
+                ShowToast($"평화주의자: {Nick(pacifist)}의 발차기가 플레이어에게 적중했습니다.");
         }
 
         private void AwardPacifistMiss(Character pacifist)
@@ -6353,7 +6353,7 @@ namespace RollOfTheScout
             if (drowsy > 0f) HostApi.ApplyStatus(pacifist, CharacterAfflictions.STATUSTYPE.Drowsy, drowsy);
             Plugin.Log.LogInfo(
                 $"[RollOfTheScout] 和平？：{Nick(pacifist)} 踢人未踢中玩家，额外体力-{stamina * 100f:0.#}、困倦+{drowsy * 100f:0.#}。");
-            ShowToast($"Pacifism?: {Nick(pacifist)} missed the kick\n和平？：{Nick(pacifist)} 踢空");
+                ShowToast($"평화주의자: {Nick(pacifist)}의 발차기가 빗나갔습니다.");
         }
 
         /// <summary>由 Photon 玩家（旗标的 Owner）反查场景中的 Character。</summary>
@@ -6975,8 +6975,7 @@ namespace RollOfTheScout
 
             Plugin.Log.LogInfo($"[RollOfTheScout] 黑魔法：{Nick(mage)} 触发第 {index} 个效果【{effect}】。");
             if (ModConfig.General.MageEffectNotify.Value)
-                ShowToast($"Mage · Black Magic: {Nick(mage)} triggered #{index} 【{effect}】\n"
-                    + $"法师·黑魔法：{Nick(mage)} 触发第 {index} 个【{effect}】");
+                ShowToast($"마법사: {Nick(mage)}의 흑마법 {index}번째 효과가 발동했습니다.");
             ApplyMageSkeletonEffect(mage, effect);
 
             // 判定是否继续连锁
@@ -7017,8 +7016,7 @@ namespace RollOfTheScout
             string effect = WeightedPicker.Pick(pool);
             Plugin.Log.LogInfo($"[RollOfTheScout] 魔法卷轴：{Nick(mage)} 触发【{effect}】。");
             if (ModConfig.General.MageEffectNotify.Value)
-                ShowToast($"Mage · Scroll: {Nick(mage)} triggered 【{MageEffectEnglish(effect)}】\n"
-                + $"法师·魔法卷轴：{Nick(mage)} 触发【{effect}】");
+                ShowToast($"마법사: {Nick(mage)}가 마법 두루마리 효과를 발동했습니다.");
             switch (effect)
             {
                 case "强化": DoMageBuff(mage); break;
@@ -11532,9 +11530,7 @@ namespace RollOfTheScout
 
                 // 中英双语提示（提示层/附属模组都会显示两行）
                 ShowToast(
-                    $"MilesSoul {Nick(character)} has collected all Scout Gems and received the 【Scout's Power】 inspiration.\n"
-                    + $"残魂 {Nick(character)} 已集齐童军宝石，获得【童军的力量】激励。");
-
+                    $"마일스의 잔혼: {Nick(character)}가 모든 정찰대 보석을 모아 【정찰대의 힘】 효과를 획득했습니다.");
                 Plugin.Log.LogInfo(
                     $"[RollOfTheScout] 童军的力量：{Nick(character)} 已集齐四种童军宝石，清除非诅咒的全部负面状态（含石化），并获得无敌 + 加速。");
             }
