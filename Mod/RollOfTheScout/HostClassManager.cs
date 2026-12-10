@@ -1957,9 +1957,8 @@ namespace RollOfTheScout
             Plugin.Log.LogInfo(
                 $"[RollOfTheScout] 转职：{Nick(character)} {source}，职业 {ClassLedger.Describe(oldType)} → " +
                 $"{ClassLedger.Describe(newType)}（本局已转职 {_reclassUsed[id]}/{maxCount} 次）。");
-            ShowToast(
-                $"{Nick(character)} reclassed: {ClassLedger.DescribeEnglish(oldType)} → {ClassLedger.DescribeEnglish(newType)}\n"
-                + $"{Nick(character)} 转职：{ClassLedger.Describe(oldType)} → {ClassLedger.Describe(newType)}");
+                ShowToast(
+                $"{Nick(character)} 전직: {ClassLedger.Describe(oldType)} → {ClassLedger.Describe(newType)}");
         }
 
         /// <summary>
@@ -2310,8 +2309,7 @@ namespace RollOfTheScout
                 $"[RollOfTheScout] 模因污染：{Nick(character)} 食用了「{item.gameObject.name}」，职业 " +
                 $"{ClassLedger.Describe(oldType)} → 待皓。");
             ShowToast(
-                $"{Nick(character)} meme infection: {ClassLedger.DescribeEnglish(oldType)} → Daihao\n"
-                + $"{Nick(character)} 模因污染：{ClassLedger.Describe(oldType)} → 待皓");
+                $"{Nick(character)} 밈 감염: {ClassLedger.Describe(oldType)} → {ClassLedger.Describe(ClassType.Daihao)}");
         }
 
         /// <summary>
@@ -4537,8 +4535,7 @@ namespace RollOfTheScout
                     $"[RollOfTheScout] 乐队·转职：{Nick(character)} 身背乐器且附近有乐队成员（已连续 {streak} 次检测），" +
                     $"职业 {ClassLedger.Describe(oldType)} → 乐队成员（{chance * 100f:0.#}% 判定命中）。");
                 ShowToast(
-                $"{Nick(character)} band reclass: {ClassLedger.DescribeEnglish(oldType)} → Band\n"
-                + $"{Nick(character)} 乐队·转职：{ClassLedger.Describe(oldType)} → 乐队成员");
+                    $"{Nick(character)} 밴드 전직: {ClassLedger.Describe(oldType)} → {ClassLedger.Describe(ClassType.Band)}");
             }
         }
 
@@ -5253,8 +5250,7 @@ namespace RollOfTheScout
         private void NotifyAssignment(Character character, ClassType type)
         {
             ShowToast(
-                $"{Nick(character)} class: {ClassLedger.DescribeEnglish(type)}\n"
-                + $"{Nick(character)} 的职业：{ClassLedger.Describe(type)}");
+                $"{Nick(character)}의 직업: {ClassLedger.Describe(type)}");
         }
 
         private static string Nick(Character character)
@@ -15034,8 +15030,7 @@ namespace RollOfTheScout
             Plugin.Log.LogInfo(
                 $"[RollOfTheScout] 区块链：{Nick(target)} 孢子过量，职业 {ClassLedger.Describe(oldType)} → 区。");
             ShowToast(
-                $"{Nick(target)} blockchain: {ClassLedger.DescribeEnglish(oldType)} → Qu\n"
-                + $"{Nick(target)} 区块链：{ClassLedger.Describe(oldType)} → 区");
+                $"{Nick(target)} 블록체인: {ClassLedger.Describe(oldType)} → {ClassLedger.Describe(ClassType.Qu)}");
             return true;
         }
 
@@ -16048,8 +16043,7 @@ namespace RollOfTheScout
                     $"，立即给予并持续到下一次检测。");
                 if (ModConfig.Programmer.CheatCopyNotify.Value)
                     ShowToast(
-                $"【Cheat 开挂】: Programmer {Nick(p)} copied \"{ClassLedger.DescribeEnglish(srcClass)}\" 【{effect}】\n"
-                + $"【开挂】：程序员 {Nick(p)} 获得“{ClassLedger.Describe(srcClass)}”【{effect}】效果");
+                        $"【치트】프로그램 복사: {Nick(p)}가 {ClassLedger.Describe(srcClass)}의 효과 【{effect}】를 획득했습니다.");
             }
         }
 
